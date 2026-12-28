@@ -60,7 +60,8 @@ export async function verifyGoogleToken(credential: string): Promise<GoogleUserI
 }
 
 export async function upsertGoogleUser(info: GoogleUserInfo): Promise<AuthUser> {
-  const initialRole: UserRole = adminEmailSet.has(info.email) ? 'admin' : 'student';
+  const isEnvAdmin = adminEmailSet.has(info.email);
+  const initialRole: UserRole = isEnvAdmin ? 'admin' : 'student';
 
   const rows = (await sql`
     INSERT INTO users (google_sub, email, full_name, avatar_url, role)
@@ -73,6 +74,7 @@ export async function upsertGoogleUser(info: GoogleUserInfo): Promise<AuthUser> 
                      ELSE users.full_name
                    END,
       avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url),
+      role       = CASE WHEN ${isEnvAdmin} THEN 'admin' ELSE users.role END,
       updated_at = NOW()
     RETURNING id, email, full_name, avatar_url, role, is_active
   `) as AuthUser[];
@@ -147,6 +149,17 @@ export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   }
   if (!user.is_active) {
     throw new HTTPException(403, { message: 'Tài khoản đã bị khóa.' });
+  }
+
+  // Tự đồng bộ quyền admin nếu email có trong biến môi trường ADMIN_EMAILS
+  if (user.role !== 'admin' && adminEmailSet.has(user.email.trim().toLowerCase())) {
+    await sql`
+      UPDATE users
+      SET role = 'admin',
+          updated_at = NOW()
+      WHERE id = ${user.id}
+    `;
+    user.role = 'admin';
   }
 
   c.set('user', user);
