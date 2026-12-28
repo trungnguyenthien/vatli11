@@ -58,10 +58,17 @@ function loadGsiScript() {
 
 async function fetchConfig() {
   if (googleClientId) return googleClientId;
-  const { ok, data } = await apiJson('/api/auth/config');
-  if (ok && data && data.googleClientId) {
-    googleClientId = data.googleClientId;
+  const { ok, status, data } = await apiJson('/api/auth/config');
+  if (status === 404) {
+    throw new Error('Không tìm thấy Backend API (/api/auth/config → 404). Hãy chạy bằng npm run dev hoặc kiểm tra cấu hình deploy Vercel.');
   }
+  if (!ok) {
+    throw new Error(`Backend API lỗi (HTTP ${status}) — kiểm tra log máy chủ và đủ biến môi trường (VD: DATABASE_URL).`);
+  }
+  if (!data || !data.googleClientId) {
+    throw new Error('Máy chủ chưa cấu hình Google OAuth (GOOGLE_CLIENT_ID).');
+  }
+  googleClientId = data.googleClientId;
   return googleClientId;
 }
 
@@ -187,10 +194,6 @@ async function openModal() {
 
   try {
     const clientId = await fetchConfig();
-    if (!clientId) {
-      setMsg('Máy chủ chưa cấu hình Google OAuth (GOOGLE_CLIENT_ID).', true);
-      return;
-    }
     await loadGsiScript();
     const container = modal.querySelector('#vl11GsiBtn');
     if (!container) return;
