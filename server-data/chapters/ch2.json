@@ -1,0 +1,429 @@
+{
+  "schemaVersion": "1.0",
+  "id": 2,
+  "code": "ch2",
+  "kind": "chapter",
+  "romanNumeral": null,
+  "sortOrder": 2,
+  "color": "#0ea5a4",
+  "icon": "🌊",
+  "title": {
+    "vi": "Sóng",
+    "en": "Waves"
+  },
+  "description": {
+    "vi": "Mô tả sóng, sóng điện từ, giao thoa, sóng dừng.",
+    "en": null
+  },
+  "chapterTestCode": "ch2-test",
+  "lessons": [
+    {
+      "id": "2.1",
+      "displayNo": null,
+      "sortOrder": 1,
+      "title": {
+        "vi": "Mô tả sóng",
+        "en": "Describing waves"
+      },
+      "goal": {
+        "vi": "Nêu được các đặc trưng của sóng; vận dụng λ = vT; phân biệt sóng ngang và sóng dọc.",
+        "en": null
+      },
+      "simKey": "wave",
+      "quizTestCode": "ch2-l2.1-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong2_Bai1_song_ngu.pptx",
+      "pdfUrls": [
+        "docs/ai_b8.pdf"
+      ],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<h3>1. Sóng cơ</h3><p>Sóng cơ là dao động cơ lan truyền trong môi trường. Sóng <b>truyền năng lượng và pha dao động</b>, các phần tử môi trường chỉ dao động quanh VTCB chứ không bị truyền đi. Sóng cơ không truyền được trong chân không.</p>\n<h3>2. Các đặc trưng</h3>\n<ul><li><b>Biên độ A</b>, <b>chu kì T</b>, <b>tần số f</b> của sóng bằng của nguồn.</li><li><b>Bước sóng λ</b>: quãng đường sóng truyền trong một chu kì; cũng là khoảng cách gần nhất giữa hai điểm dao động cùng pha.</li></ul>\n<div class=\"fm\">λ = vT = <span class=\"fr\"><span>v</span><span>f</span></span>  ⇔  v = λf<small>v: tốc độ truyền sóng (phụ thuộc môi trường)</small></div>\n<div class=\"fm\">Δφ = <span class=\"fr\"><span>2πd</span><span>λ</span></span><small>độ lệch pha của hai điểm trên phương truyền cách nhau d</small></div>\n<h3>3. Sóng ngang và sóng dọc</h3>\n<table class=\"t\"><tr><th></th><th>Sóng ngang</th><th>Sóng dọc</th></tr><tr><td>Phần tử dao động</td><td>vuông góc phương truyền</td><td>cùng phương truyền</td></tr><tr><td>Ví dụ</td><td>sóng trên dây, sóng mặt nước, sóng điện từ</td><td>sóng âm trong không khí, sóng trên lò xo</td></tr><tr><td>Truyền trong</td><td>chất rắn, mặt chất lỏng</td><td>rắn, lỏng, khí</td></tr></table>\n<h3>4. Cường độ sóng</h3><div class=\"fm\">I = <span class=\"fr\"><span>E</span><span>S·t</span></span> = <span class=\"fr\"><span>P</span><span>S</span></span><small>đơn vị W/m²</small></div>\n<div class=\"note tip\">Khi sóng phát ra từ nguồn điểm, năng lượng phân bố trên mặt cầu: I giảm tỉ lệ nghịch với bình phương khoảng cách.</div></div>",
+        "en": "<div class=\"prose\">\n<h3>1. Mechanical waves</h3><p>A mechanical wave is an oscillation that propagates through a medium. A wave <b>transfers energy and phase of oscillation</b>; the particles of the medium only oscillate about their equilibrium positions and are not carried along. Mechanical waves cannot travel through a vacuum.</p>\n<h3>2. Characteristics</h3>\n<ul><li>The <b>amplitude A</b>, <b>period T</b> and <b>frequency f</b> of the wave are those of the source.</li><li>The <b>wavelength λ</b> is the distance the wave travels in one period; it is also the shortest distance between two points oscillating in phase.</li></ul>\n<div class=\"fm\">λ = vT = <span class=\"fr\"><span>v</span><span>f</span></span>  ⇔  v = λf<small>v: wave speed (depends on the medium)</small></div>\n<div class=\"fm\">Δφ = <span class=\"fr\"><span>2πd</span><span>λ</span></span><small>phase difference of two points on the line of propagation a distance d apart</small></div>\n<h3>3. Transverse and longitudinal waves</h3>\n<table class=\"t\"><tr><th></th><th>Transverse wave</th><th>Longitudinal wave</th></tr><tr><td>Particles oscillate</td><td>perpendicular to the direction of propagation</td><td>parallel to the direction of propagation</td></tr><tr><td>Examples</td><td>waves on a string, water surface waves, electromagnetic waves</td><td>sound in air, waves on a spring</td></tr><tr><td>Travel in</td><td>solids, on the surface of liquids</td><td>solids, liquids, gases</td></tr></table>\n<h3>4. Wave intensity</h3><div class=\"fm\">I = <span class=\"fr\"><span>E</span><span>S·t</span></span> = <span class=\"fr\"><span>P</span><span>S</span></span><small>unit W/m²</small></div>\n<div class=\"note tip\">For a point source the energy spreads over a sphere: the intensity decreases in proportion to the inverse square of the distance.</div></div>"
+      },
+      "summaryEn": "A mechanical wave transfers energy through a medium without transporting matter. The wavelength λ is the distance travelled by the wave in one period: λ = vT = v/f. In a transverse wave particles vibrate perpendicular to the direction of propagation; in a longitudinal wave they vibrate parallel to it.",
+      "vocab": [
+        {
+          "vi": "sóng cơ",
+          "en": "mechanical wave"
+        },
+        {
+          "vi": "bước sóng",
+          "en": "wavelength"
+        },
+        {
+          "vi": "sóng ngang",
+          "en": "transverse wave"
+        },
+        {
+          "vi": "sóng dọc",
+          "en": "longitudinal wave"
+        },
+        {
+          "vi": "tốc độ truyền sóng",
+          "en": "wave speed"
+        },
+        {
+          "vi": "cường độ sóng",
+          "en": "wave intensity"
+        },
+        {
+          "vi": "môi trường",
+          "en": "medium"
+        }
+      ],
+      "examples": [
+        {
+          "id": "2.1-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Sóng âm có f = 50 Hz truyền trong không khí với v = 340 m/s. Tính bước sóng.",
+            "en": "A sound wave with f = 50 Hz travels in air at v = 340 m/s. Find the wavelength."
+          },
+          "hint": {
+            "vi": "λ = v/f.",
+            "en": "λ = v/f."
+          },
+          "solution": {
+            "vi": "λ = 340/50 = 6,8 m.",
+            "en": "λ = 340/50 = 6.8 m."
+          }
+        },
+        {
+          "id": "2.1-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Phao nhô lên cao 6 lần trong 15 s; hai đỉnh sóng liên tiếp cách nhau 2,4 m. Tính tốc độ truyền sóng.",
+            "en": "A float rises 6 times in 15 s, and two successive wave crests are 2.4 m apart. Find the wave speed."
+          },
+          "hint": {
+            "vi": "6 lần nhô lên ứng với 5 chu kì.",
+            "en": "6 rises correspond to 5 periods."
+          },
+          "solution": {
+            "vi": "5T = 15 s ⇒ T = 3 s; λ = 2,4 m ⇒ v = λ/T = 0,8 m/s.",
+            "en": "5T = 15 s ⇒ T = 3 s; λ = 2.4 m ⇒ v = λ/T = 0.8 m/s."
+          }
+        },
+        {
+          "id": "2.1-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Hai điểm trên phương truyền sóng cách nhau 0,25 m, bước sóng 1 m. Tính độ lệch pha.",
+            "en": "Two points on the line of propagation are 0.25 m apart and the wavelength is 1 m. Find the phase difference."
+          },
+          "hint": {
+            "vi": "Δφ = 2πd/λ.",
+            "en": "Δφ = 2πd/λ."
+          },
+          "solution": {
+            "vi": "Δφ = 2π·0,25/1 = π/2 rad (vuông pha).",
+            "en": "Δφ = 2π·0.25/1 = π/2 rad (in quadrature)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "displayNo": null,
+      "sortOrder": 2,
+      "title": {
+        "vi": "Sóng điện từ",
+        "en": "Electromagnetic waves"
+      },
+      "goal": {
+        "vi": "Nêu được bản chất, tính chất sóng điện từ; sắp xếp thang sóng; dùng c = λf.",
+        "en": null
+      },
+      "simKey": "em",
+      "quizTestCode": "ch2-l2.2-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong2_Bai2_song_ngu.pptx",
+      "pdfUrls": [
+        "docs/ai_b11.pdf"
+      ],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<ul><li>Sóng điện từ là <b>điện trường và từ trường biến thiên</b> lan truyền trong không gian; hai trường vuông góc nhau và cùng vuông góc phương truyền ⇒ là <b>sóng ngang</b>.</li>\n<li>Truyền được trong <b>chân không</b> với tốc độ c = 3·10<sup>8</sup> m/s.</li></ul>\n<div class=\"fm\">c = λf<small>trong chân không</small></div>\n<h3>Thang sóng điện từ (bước sóng giảm dần →)</h3>\n<p>Sóng vô tuyến → Hồng ngoại → Ánh sáng nhìn thấy (0,38–0,76 µm) → Tử ngoại → Tia X → Tia gamma.</p>\n<div class=\"note tip\">Bước sóng càng ngắn thì tần số càng lớn, năng lượng photon càng lớn, khả năng đâm xuyên càng mạnh (tia X, gamma).</div>\n<p>Dùng thí nghiệm bên dưới: trượt thanh bước sóng để xem vùng sóng và ứng dụng.</p></div>",
+        "en": "<div class=\"prose\">\n<ul><li>An electromagnetic wave is a propagation of <b>varying electric and magnetic fields</b> through space; the two fields are perpendicular to each other and to the direction of propagation ⇒ it is a <b>transverse wave</b>.</li>\n<li>It travels in a <b>vacuum</b> at c = 3·10<sup>8</sup> m/s.</li></ul>\n<div class=\"fm\">c = λf<small>in a vacuum</small></div>\n<h3>The electromagnetic spectrum (wavelength decreasing →)</h3>\n<p>Radio waves → Infrared → Visible light (0.38–0.76 µm) → Ultraviolet → X-rays → Gamma rays.</p>\n<div class=\"note tip\">The shorter the wavelength, the higher the frequency, the larger the photon energy and the stronger the penetrating power (X-rays, gamma rays).</div>\n<p>Use the experiment below: slide the wavelength bar to see the region of the spectrum and its applications.</p></div>"
+      },
+      "summaryEn": "Electromagnetic waves are oscillating electric and magnetic fields that propagate through space. They are transverse waves, travel in vacuum at c = 3×10⁸ m/s and satisfy c = λf. The spectrum includes radio waves, microwaves, infrared, visible light, ultraviolet, X-rays and gamma rays.",
+      "vocab": [
+        {
+          "vi": "sóng điện từ",
+          "en": "electromagnetic wave"
+        },
+        {
+          "vi": "điện trường",
+          "en": "electric field"
+        },
+        {
+          "vi": "từ trường",
+          "en": "magnetic field"
+        },
+        {
+          "vi": "hồng ngoại",
+          "en": "infrared"
+        },
+        {
+          "vi": "tử ngoại",
+          "en": "ultraviolet"
+        },
+        {
+          "vi": "tia X",
+          "en": "X-ray"
+        },
+        {
+          "vi": "ánh sáng nhìn thấy",
+          "en": "visible light"
+        },
+        {
+          "vi": "chân không",
+          "en": "vacuum"
+        }
+      ],
+      "examples": [
+        {
+          "id": "2.2-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Đài phát thanh phát sóng ở tần số 100 MHz. Tính bước sóng trong không khí (c = 3·10<sup>8</sup> m/s).",
+            "en": "A radio station broadcasts at 100 MHz. Find the wavelength in air (c = 3·10<sup>8</sup> m/s)."
+          },
+          "hint": {
+            "vi": "λ = c/f, đổi MHz sang Hz.",
+            "en": "λ = c/f; convert MHz to Hz."
+          },
+          "solution": {
+            "vi": "λ = 3·10<sup>8</sup>/10<sup>8</sup> = 3 m.",
+            "en": "λ = 3·10<sup>8</sup>/10<sup>8</sup> = 3 m."
+          }
+        },
+        {
+          "id": "2.2-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Ánh sáng đỏ có λ = 0,75 µm. Tính tần số.",
+            "en": "Red light has λ = 0.75 µm. Find its frequency."
+          },
+          "hint": {
+            "vi": "f = c/λ.",
+            "en": "f = c/λ."
+          },
+          "solution": {
+            "vi": "f = 3·10<sup>8</sup>/(0,75·10<sup>−6</sup>) = 4·10<sup>14</sup> Hz.",
+            "en": "f = 3·10<sup>8</sup>/(0.75·10<sup>−6</sup>) = 4·10<sup>14</sup> Hz."
+          }
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "displayNo": null,
+      "sortOrder": 3,
+      "title": {
+        "vi": "Giao thoa sóng",
+        "en": "Interference of waves"
+      },
+      "goal": {
+        "vi": "Xác định cực đại, cực tiểu giao thoa; đếm số cực đại trên đoạn nối hai nguồn; tính khoảng vân Young và đếm vân.",
+        "en": null
+      },
+      "simKey": "interf",
+      "quizTestCode": "ch2-l2.3-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong2_Bai3_song_ngu.pptx",
+      "pdfUrls": [
+        "docs/ai_b12.pdf"
+      ],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<h3>1. Giao thoa sóng nước</h3>\n<p>Hai nguồn <b>kết hợp</b>: cùng phương, cùng tần số, độ lệch pha không đổi. Gọi d<sub>1</sub>, d<sub>2</sub> là khoảng cách từ M đến hai nguồn cùng pha.</p>\n<div class=\"fm\">Cực đại: d<sub>2</sub> − d<sub>1</sub> = kλ</div><div class=\"fm\">Cực tiểu: d<sub>2</sub> − d<sub>1</sub> = (k + ½)λ<small>k nguyên</small></div>\n<ul><li>Khoảng cách giữa hai cực đại (hoặc hai cực tiểu) liên tiếp trên đoạn nối hai nguồn: <b>λ/2</b>.</li>\n<li>Số cực đại trên AB: −AB/λ < k < AB/λ. Số cực tiểu: −AB/λ − ½ < k < AB/λ − ½.</li></ul>\n<h3>2. Giao thoa ánh sáng (Young)</h3>\n<div class=\"fm\">i = <span class=\"fr\"><span>λD</span><span>a</span></span><small>vân sáng: x = k·i ; vân tối: x = (k + ½)·i</small></div>\n<div class=\"note\"><b>Đếm vân trên vùng rộng L (vân trung tâm ở giữa):</b> lấy n = L/(2i) = m + p (m nguyên, p phần thập phân).<br>• Số vân sáng N<sub>s</sub> = 2m + 1.<br>• Số vân tối N<sub>t</sub> = 2m + 2 nếu p ≥ 0,5; N<sub>t</sub> = 2m nếu p < 0,5.</div></div>",
+        "en": "<div class=\"prose\">\n<h3>1. Interference of water waves</h3>\n<p>Two <b>coherent</b> sources have the same direction of oscillation, the same frequency and a constant phase difference. Let d<sub>1</sub> and d<sub>2</sub> be the distances from M to two in-phase sources.</p>\n<div class=\"fm\">Maximum: d<sub>2</sub> − d<sub>1</sub> = kλ</div><div class=\"fm\">Minimum: d<sub>2</sub> − d<sub>1</sub> = (k + ½)λ<small>k is an integer</small></div>\n<ul><li>The distance between two adjacent maxima (or minima) on the segment joining the sources is <b>λ/2</b>.</li>\n<li>Number of maxima on AB: −AB/λ < k < AB/λ. Number of minima: −AB/λ − ½ < k < AB/λ − ½.</li></ul>\n<h3>2. Interference of light (Young)</h3>\n<div class=\"fm\">i = <span class=\"fr\"><span>λD</span><span>a</span></span><small>bright fringe: x = k·i ; dark fringe: x = (k + ½)·i</small></div>\n<div class=\"note\"><b>Counting fringes in a region of width L (central fringe in the middle):</b> take n = L/(2i) = m + p (m the integer part, p the fractional part).<br>• Number of bright fringes N<sub>b</sub> = 2m + 1.<br>• Number of dark fringes N<sub>d</sub> = 2m + 2 if p ≥ 0.5; N<sub>d</sub> = 2m if p < 0.5.</div></div>"
+      },
+      "summaryEn": "Two coherent sources (same frequency, constant phase difference) produce interference. For in-phase sources, a point is a maximum when the path difference d₂ − d₁ = kλ, and a minimum when d₂ − d₁ = (k + ½)λ. In Young's experiment the fringe spacing is i = λD/a.",
+      "vocab": [
+        {
+          "vi": "giao thoa",
+          "en": "interference"
+        },
+        {
+          "vi": "nguồn kết hợp",
+          "en": "coherent sources"
+        },
+        {
+          "vi": "cực đại",
+          "en": "maximum (antinode line)"
+        },
+        {
+          "vi": "cực tiểu",
+          "en": "minimum"
+        },
+        {
+          "vi": "hiệu đường đi",
+          "en": "path difference"
+        },
+        {
+          "vi": "khoảng vân",
+          "en": "fringe spacing"
+        },
+        {
+          "vi": "vân sáng",
+          "en": "bright fringe"
+        },
+        {
+          "vi": "vân tối",
+          "en": "dark fringe"
+        }
+      ],
+      "examples": [
+        {
+          "id": "2.3-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Hai nguồn cùng pha A, B cách nhau 9 cm, f = 20 Hz, v = 40 cm/s. Tính số cực đại trên đoạn AB.",
+            "en": "Two in-phase sources A and B are 9 cm apart, f = 20 Hz and v = 40 cm/s. Find the number of maxima on AB."
+          },
+          "hint": {
+            "vi": "Tính λ = v/f rồi giải −AB/λ < k < AB/λ.",
+            "en": "Find λ = v/f, then solve −AB/λ < k < AB/λ."
+          },
+          "solution": {
+            "vi": "λ = 2 cm; AB/λ = 4,5 ⇒ −4,5 < k < 4,5 ⇒ k = −4,…,4 ⇒ 9 cực đại.",
+            "en": "λ = 2 cm; AB/λ = 4.5 ⇒ −4.5 < k < 4.5 ⇒ k = −4, …, 4 ⇒ 9 maxima."
+          }
+        },
+        {
+          "id": "2.3-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Điểm M có d<sub>1</sub> = 10 cm, d<sub>2</sub> = 13 cm, λ = 1,5 cm (hai nguồn cùng pha). M thuộc cực đại hay cực tiểu?",
+            "en": "A point M has d<sub>1</sub> = 10 cm, d<sub>2</sub> = 13 cm and λ = 1.5 cm (two in-phase sources). Is M a maximum or a minimum?"
+          },
+          "hint": {
+            "vi": "Tính (d<sub>2</sub> − d<sub>1</sub>)/λ.",
+            "en": "Compute (d<sub>2</sub> − d<sub>1</sub>)/λ."
+          },
+          "solution": {
+            "vi": "(13 − 10)/1,5 = 2 (số nguyên) ⇒ cực đại bậc 2.",
+            "en": "(13 − 10)/1.5 = 2 (an integer) ⇒ a maximum of order 2."
+          }
+        },
+        {
+          "id": "2.3-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Young: λ = 0,5 µm, a = 1 mm, D = 2 m. Tính i; với vùng giao thoa rộng L = 12,5 mm, đếm số vân sáng và vân tối.",
+            "en": "Young's experiment: λ = 0.5 µm, a = 1 mm, D = 2 m. Find i; for an interference region of width L = 12.5 mm, count the bright and dark fringes."
+          },
+          "hint": {
+            "vi": "i = λD/a; n = L/(2i) = m + p.",
+            "en": "i = λD/a; n = L/(2i) = m + p."
+          },
+          "solution": {
+            "vi": "i = 0,5·10<sup>−6</sup>·2/10<sup>−3</sup> = 1 mm. n = 12,5/2 = 6,25 ⇒ m = 6, p = 0,25 < 0,5 ⇒ N<sub>s</sub> = 13, N<sub>t</sub> = 2m = 12.",
+            "en": "i = 0.5·10<sup>−6</sup>·2/10<sup>−3</sup> = 1 mm. n = 12.5/2 = 6.25 ⇒ m = 6, p = 0.25 < 0.5 ⇒ 13 bright fringes and 2m = 12 dark fringes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "displayNo": null,
+      "sortOrder": 4,
+      "title": {
+        "vi": "Sóng dừng",
+        "en": "Standing waves"
+      },
+      "goal": {
+        "vi": "Giải thích sóng dừng; xác định điều kiện sóng dừng trên dây; tính bước sóng, tần số, tốc độ truyền sóng.",
+        "en": null
+      },
+      "simKey": "standing",
+      "quizTestCode": "ch2-l2.4-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong2_Bai4_song_ngu.pptx",
+      "pdfUrls": [
+        "docs/ai_b13.pdf"
+      ],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<p>Sóng dừng là sóng tạo bởi sự giao thoa giữa sóng tới và sóng phản xạ trên cùng phương truyền. <b>Nút</b>: điểm đứng yên. <b>Bụng</b>: điểm dao động biên độ cực đại.</p>\n<ul><li>Hai nút (hoặc hai bụng) liên tiếp cách nhau <b>λ/2</b>; nút – bụng gần nhất cách nhau <b>λ/4</b>.</li><li>Đầu cố định là nút; đầu tự do là bụng.</li></ul>\n<div class=\"fm\">Hai đầu cố định: l = k·<span class=\"fr\"><span>λ</span><span>2</span></span>  (k bụng, k + 1 nút)</div>\n<div class=\"fm\">Một đầu cố định, một đầu tự do: l = (2k + 1)·<span class=\"fr\"><span>λ</span><span>4</span></span><small>(k + 1 bụng, k + 1 nút)</small></div>\n<div class=\"note tip\">Tốc độ truyền sóng trên dây v = λf. Khoảng thời gian giữa hai lần liên tiếp dây duỗi thẳng là T/2.</div></div>",
+        "en": "<div class=\"prose\">\n<p>A standing wave is produced by the interference of an incident wave and its reflection along the same line. A <b>node</b> is a point at rest. An <b>antinode</b> is a point oscillating with maximum amplitude.</p>\n<ul><li>Two adjacent nodes (or antinodes) are <b>λ/2</b> apart; a node and the nearest antinode are <b>λ/4</b> apart.</li><li>A fixed end is a node; a free end is an antinode.</li></ul>\n<div class=\"fm\">Both ends fixed: l = k·<span class=\"fr\"><span>λ</span><span>2</span></span>  (k antinodes, k + 1 nodes)</div>\n<div class=\"fm\">One end fixed, one end free: l = (2k + 1)·<span class=\"fr\"><span>λ</span><span>4</span></span><small>(k + 1 antinodes, k + 1 nodes)</small></div>\n<div class=\"note tip\">The wave speed on the string is v = λf. The time between two successive moments when the string is straight is T/2.</div></div>"
+      },
+      "summaryEn": "A standing wave forms when an incident wave and its reflection interfere. Nodes stay at rest and antinodes oscillate with maximum amplitude. Adjacent nodes are λ/2 apart. For a string fixed at both ends l = kλ/2; with one end free l = (2k + 1)λ/4.",
+      "vocab": [
+        {
+          "vi": "sóng dừng",
+          "en": "standing wave"
+        },
+        {
+          "vi": "nút sóng",
+          "en": "node"
+        },
+        {
+          "vi": "bụng sóng",
+          "en": "antinode"
+        },
+        {
+          "vi": "sóng tới",
+          "en": "incident wave"
+        },
+        {
+          "vi": "sóng phản xạ",
+          "en": "reflected wave"
+        },
+        {
+          "vi": "đầu cố định",
+          "en": "fixed end"
+        },
+        {
+          "vi": "đầu tự do",
+          "en": "free end"
+        }
+      ],
+      "examples": [
+        {
+          "id": "2.4-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Dây dài 1,2 m, hai đầu cố định, có 4 bụng sóng, f = 50 Hz. Tính λ và v.",
+            "en": "A string 1.2 m long, fixed at both ends, has 4 antinodes and f = 50 Hz. Find λ and v."
+          },
+          "hint": {
+            "vi": "l = kλ/2 với k = số bụng.",
+            "en": "l = kλ/2 with k = the number of antinodes."
+          },
+          "solution": {
+            "vi": "1,2 = 4·λ/2 ⇒ λ = 0,6 m; v = λf = 30 m/s.",
+            "en": "1.2 = 4·λ/2 ⇒ λ = 0.6 m; v = λf = 30 m/s."
+          }
+        },
+        {
+          "id": "2.4-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Dây dài 0,9 m, một đầu cố định, một đầu tự do, có 3 bụng. Tính λ.",
+            "en": "A string 0.9 m long, with one end fixed and one end free, has 3 antinodes. Find λ."
+          },
+          "hint": {
+            "vi": "l = (2k+1)λ/4 với số bụng = k + 1.",
+            "en": "l = (2k + 1)λ/4, with the number of antinodes = k + 1."
+          },
+          "solution": {
+            "vi": "3 bụng ⇒ k = 2 ⇒ l = 5λ/4 ⇒ λ = 4·0,9/5 = 0,72 m.",
+            "en": "3 antinodes ⇒ k = 2 ⇒ l = 5λ/4 ⇒ λ = 4·0.9/5 = 0.72 m."
+          }
+        },
+        {
+          "id": "2.4-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Trên dây có sóng dừng, khoảng cách giữa hai nút liên tiếp là 5 cm, f = 100 Hz. Tính tốc độ truyền sóng.",
+            "en": "On a string with a standing wave, two adjacent nodes are 5 cm apart and f = 100 Hz. Find the wave speed."
+          },
+          "hint": {
+            "vi": "Khoảng cách hai nút liên tiếp là λ/2.",
+            "en": "The distance between two adjacent nodes is λ/2."
+          },
+          "solution": {
+            "vi": "λ/2 = 5 cm ⇒ λ = 10 cm = 0,1 m ⇒ v = 0,1·100 = 10 m/s.",
+            "en": "λ/2 = 5 cm ⇒ λ = 10 cm = 0.1 m ⇒ v = 0.1·100 = 10 m/s."
+          }
+        }
+      ]
+    }
+  ]
+}

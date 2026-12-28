@@ -1,0 +1,1063 @@
+{
+  "schemaVersion": "1.0",
+  "chapterId": 7,
+  "chapterCode": "cd3",
+  "tests": [
+    {
+      "code": "cd3-l7.1-quiz",
+      "chapterId": 7,
+      "lessonCode": "7.1",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh CĐ III - Bài 7",
+        "en": "Quick Quiz CĐ III - Bài 7"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd3-l7.1-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Cảm biến là thiết bị",
+            "en": "A sensor is a device that"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "khuếch đại công suất của nguồn điện",
+              "en": "amplifies the power of a source"
+            },
+            {
+              "index": 1,
+              "vi": "cảm nhận trạng thái hay quá trình vật lí, hóa học, sinh học và biến đổi thành tín hiệu điện",
+              "en": "senses a physical, chemical or biological state or process and converts it into an electrical signal"
+            },
+            {
+              "index": 2,
+              "vi": "chỉ đo nhiệt độ",
+              "en": "only measures temperature"
+            },
+            {
+              "index": 3,
+              "vi": "chuyển tín hiệu điện thành ánh sáng",
+              "en": "converts an electrical signal into light"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Đó là định nghĩa cảm biến.",
+            "en": "That is the definition of a sensor."
+          }
+        },
+        {
+          "code": "cd3-l7.1-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện trở của quang điện trở khi được chiếu sáng mạnh so với khi ở trong tối",
+            "en": "The resistance of a photoresistor in strong light compared with in the dark is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "lớn hơn",
+              "en": "larger"
+            },
+            {
+              "index": 1,
+              "vi": "nhỏ hơn",
+              "en": "smaller"
+            },
+            {
+              "index": 2,
+              "vi": "bằng nhau",
+              "en": "equal"
+            },
+            {
+              "index": 3,
+              "vi": "bằng vô cùng",
+              "en": "infinite"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Ánh sáng càng mạnh, điện trở càng nhỏ (vài trăm Ω so với vài MΩ).",
+            "en": "The stronger the light, the smaller the resistance (a few hundred Ω against a few MΩ)."
+          }
+        },
+        {
+          "code": "cd3-l7.1-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi nhiệt độ tăng, điện trở của nhiệt điện trở NTC",
+            "en": "When the temperature rises, the resistance of an NTC thermistor"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng",
+              "en": "increases"
+            },
+            {
+              "index": 1,
+              "vi": "giảm",
+              "en": "decreases"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays constant"
+            },
+            {
+              "index": 3,
+              "vi": "tăng rồi giảm đều đặn",
+              "en": "first increases then decreases steadily"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "NTC có hệ số nhiệt âm: nhiệt độ tăng thì R giảm.",
+            "en": "An NTC has a negative temperature coefficient: R falls as T rises."
+          }
+        },
+        {
+          "code": "cd3-l7.1-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Linh kiện thường dùng để bảo vệ thiết bị khỏi quá nhiệt là",
+            "en": "A component often used to protect equipment against overheating is a"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "quang điện trở",
+              "en": "photoresistor"
+            },
+            {
+              "index": 1,
+              "vi": "NTC",
+              "en": "NTC"
+            },
+            {
+              "index": 2,
+              "vi": "PTC",
+              "en": "PTC"
+            },
+            {
+              "index": 3,
+              "vi": "micro",
+              "en": "microphone"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "PTC tăng điện trở mạnh khi quá nhiệt nên hạn chế dòng điện.",
+            "en": "A PTC raises its resistance sharply when it overheats, which limits the current."
+          }
+        },
+        {
+          "code": "cd3-l7.1-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Vì sao cần mạch chia áp (hoặc mạch cầu) cho cảm biến điện trở?",
+            "en": "Why is a potential divider (or bridge) needed for a resistive sensor?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Để giảm điện trở cảm biến",
+              "en": "To reduce the sensor resistance"
+            },
+            {
+              "index": 1,
+              "vi": "Để chuyển sự thay đổi điện trở thành tín hiệu điện áp cho mạch đo, điều khiển",
+              "en": "To convert the change in resistance into a voltage signal for measuring and control circuits"
+            },
+            {
+              "index": 2,
+              "vi": "Để tăng nhiệt độ cảm biến",
+              "en": "To raise the temperature of the sensor"
+            },
+            {
+              "index": 3,
+              "vi": "Để giảm nhiễu từ trường Trái Đất",
+              "en": "To reduce noise from the Earth's magnetic field"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Mạch đo, điều khiển cần tín hiệu điện áp.",
+            "en": "Measuring and control circuits need a voltage signal."
+          }
+        }
+      ]
+    },
+    {
+      "code": "cd3-l7.2-quiz",
+      "chapterId": 7,
+      "lessonCode": "7.2",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh CĐ III - Bài 8",
+        "en": "Quick Quiz CĐ III - Bài 8"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd3-l7.2-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hệ số khuếch đại của bộ khuếch đại được tính bằng",
+            "en": "The gain of an amplifier is calculated as"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "K = U<sub>v</sub>/U<sub>r</sub>",
+              "en": "K = U<sub>in</sub>/U<sub>out</sub>"
+            },
+            {
+              "index": 1,
+              "vi": "K = U<sub>r</sub>/U<sub>v</sub>",
+              "en": "K = U<sub>out</sub>/U<sub>in</sub>"
+            },
+            {
+              "index": 2,
+              "vi": "K = U<sub>r</sub> − U<sub>v</sub>",
+              "en": "K = U<sub>out</sub> − U<sub>in</sub>"
+            },
+            {
+              "index": 3,
+              "vi": "K = U<sub>r</sub>·U<sub>v</sub>",
+              "en": "K = U<sub>out</sub>·U<sub>in</sub>"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "K là tỉ số điện áp ra trên điện áp vào.",
+            "en": "K is the ratio of the output voltage to the input voltage."
+          }
+        },
+        {
+          "code": "cd3-l7.2-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Op-amp lí tưởng có hệ số khuếch đại",
+            "en": "An ideal op-amp has a gain equal to"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "bằng 1",
+              "en": "1"
+            },
+            {
+              "index": 1,
+              "vi": "bằng 0",
+              "en": "0"
+            },
+            {
+              "index": 2,
+              "vi": "bằng vô cùng",
+              "en": "infinity"
+            },
+            {
+              "index": 3,
+              "vi": "bằng điện áp nguồn",
+              "en": "the supply voltage"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "K → ∞ (thực tế cỡ vài trăm nghìn).",
+            "en": "K → ∞ (in practice several hundred thousand)."
+          }
+        },
+        {
+          "code": "cd3-l7.2-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện áp ra của op-amp",
+            "en": "The output voltage of an op-amp"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "có thể lớn tùy ý nếu K đủ lớn",
+              "en": "can be arbitrarily large if K is large enough"
+            },
+            {
+              "index": 1,
+              "vi": "không thể vượt quá điện áp nguồn cấp",
+              "en": "cannot exceed the supply voltage"
+            },
+            {
+              "index": 2,
+              "vi": "luôn bằng 0",
+              "en": "is always zero"
+            },
+            {
+              "index": 3,
+              "vi": "luôn bằng điện áp vào",
+              "en": "always equals the input voltage"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Đầu ra bị giới hạn (bão hòa) ở khoảng ±V<sub>cc</sub>.",
+            "en": "The output saturates at about ±V<sub>cc</sub>."
+          }
+        },
+        {
+          "code": "cd3-l7.2-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi ghép relay với lối ra op-amp, người ta mắc thêm diode để",
+            "en": "When a relay is connected to the op-amp output, a diode is added so that"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "relay chỉ đóng khi điện áp ra dương",
+              "en": "the relay closes only when the output voltage is positive"
+            },
+            {
+              "index": 1,
+              "vi": "tăng điện áp ra",
+              "en": "the output voltage increases"
+            },
+            {
+              "index": 2,
+              "vi": "giảm điện trở relay",
+              "en": "the relay resistance decreases"
+            },
+            {
+              "index": 3,
+              "vi": "relay luôn đóng",
+              "en": "the relay is always closed"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Không có diode, điện áp ra âm cũng cấp dòng cho cuộn dây làm relay đóng.",
+            "en": "Without the diode, a negative output voltage would also drive the coil and close the relay."
+          }
+        },
+        {
+          "code": "cd3-l7.2-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi nối LED vào lối ra op-amp phải mắc nối tiếp với LED",
+            "en": "When an LED is connected to an op-amp output it must be connected in series with"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "một tụ điện",
+              "en": "a capacitor"
+            },
+            {
+              "index": 1,
+              "vi": "một điện trở",
+              "en": "a resistor"
+            },
+            {
+              "index": 2,
+              "vi": "một cuộn cảm",
+              "en": "an inductor"
+            },
+            {
+              "index": 3,
+              "vi": "không cần linh kiện nào",
+              "en": "no component is needed"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Điện trở hạn chế dòng để không hỏng LED và op-amp.",
+            "en": "The resistor limits the current so that the LED and the op-amp are not damaged."
+          }
+        }
+      ]
+    },
+    {
+      "code": "cd3-l7.3-quiz",
+      "chapterId": 7,
+      "lessonCode": "7.3",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh CĐ III - Bài 9",
+        "en": "Quick Quiz CĐ III - Bài 9"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd3-l7.3-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sơ đồ khối chung của một thiết bị tự động dùng cảm biến là",
+            "en": "The general block diagram of an automatic device using a sensor is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "relay → cảm biến → op-amp → thiết bị",
+              "en": "relay → sensor → op-amp → appliance"
+            },
+            {
+              "index": 1,
+              "vi": "cảm biến → op-amp (so sánh) → relay/còi → thiết bị",
+              "en": "sensor → op-amp (comparator) → relay/buzzer → appliance"
+            },
+            {
+              "index": 2,
+              "vi": "op-amp → thiết bị → cảm biến",
+              "en": "op-amp → appliance → sensor"
+            },
+            {
+              "index": 3,
+              "vi": "thiết bị → relay → cảm biến",
+              "en": "appliance → relay → sensor"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Cảm biến tạo tín hiệu, op-amp so sánh với ngưỡng, relay hoặc còi điều khiển thiết bị.",
+            "en": "The sensor produces the signal, the op-amp compares it with the threshold, and a relay or buzzer controls the appliance."
+          }
+        },
+        {
+          "code": "cd3-l7.3-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Trong mạch tự động chiếu sáng, khi trời tối thì",
+            "en": "In the automatic lighting circuit, when it gets dark"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "điện trở quang điện trở giảm, đèn tắt",
+              "en": "the photoresistor resistance falls and the lamp goes off"
+            },
+            {
+              "index": 1,
+              "vi": "điện trở quang điện trở tăng, U<sub>s</sub> vượt U<sub>0</sub>, relay đóng, đèn sáng",
+              "en": "the photoresistor resistance rises, U<sub>s</sub> exceeds U<sub>0</sub>, the relay closes and the lamp is on"
+            },
+            {
+              "index": 2,
+              "vi": "U<sub>s</sub> nhỏ hơn U<sub>0</sub>, đèn sáng",
+              "en": "U<sub>s</sub> is smaller than U<sub>0</sub> and the lamp is on"
+            },
+            {
+              "index": 3,
+              "vi": "relay bị hỏng",
+              "en": "the relay breaks"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Trời tối R<sub>S</sub> lớn làm U<sub>s</sub> &gt; U<sub>0</sub>, đầu ra mức cao, relay đóng.",
+            "en": "In the dark R<sub>S</sub> is large, so U<sub>s</sub> &gt; U<sub>0</sub>, the output is high and the relay closes."
+          }
+        },
+        {
+          "code": "cd3-l7.3-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Trong mạch báo rò rỉ khí, khi có khí rò rỉ thì",
+            "en": "In the gas-leak alarm, when gas leaks out"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "điện trở cảm biến tăng đột ngột",
+              "en": "the sensor resistance rises suddenly"
+            },
+            {
+              "index": 1,
+              "vi": "điện trở cảm biến giảm đột ngột làm U<sub>s</sub> vượt U<sub>0</sub> và còi kêu",
+              "en": "the sensor resistance falls suddenly, U<sub>s</sub> exceeds U<sub>0</sub> and the buzzer sounds"
+            },
+            {
+              "index": 2,
+              "vi": "op-amp ngừng hoạt động",
+              "en": "the op-amp stops working"
+            },
+            {
+              "index": 3,
+              "vi": "U<sub>0</sub> tự giảm",
+              "en": "U<sub>0</sub> falls by itself"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "R<sub>S</sub> giảm ⇒ U<sub>s</sub> = ℰR<sub>2</sub>/(R<sub>S</sub> + R<sub>2</sub>) tăng ⇒ vượt ngưỡng.",
+            "en": "R<sub>S</sub> falls ⇒ U<sub>s</sub> = ℰR<sub>2</sub>/(R<sub>S</sub> + R<sub>2</sub>) rises ⇒ it crosses the threshold."
+          }
+        },
+        {
+          "code": "cd3-l7.3-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Trong mạch van nước tự động dùng hồng ngoại, khi đưa tay gần vòi thì",
+            "en": "In the automatic water tap that uses infrared, when a hand is brought near the tap"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "hồng ngoại phản xạ mạnh, điện trở diode thu giảm, U<sub>s</sub> &gt; U<sub>0</sub>, relay đóng, van mở",
+              "en": "more infrared is reflected, the receiving diode resistance falls, U<sub>s</sub> &gt; U<sub>0</sub>, the relay closes and the valve opens"
+            },
+            {
+              "index": 1,
+              "vi": "hồng ngoại bị chặn hoàn toàn, van đóng",
+              "en": "the infrared is completely blocked and the valve closes"
+            },
+            {
+              "index": 2,
+              "vi": "diode phát ngừng phát sáng",
+              "en": "the emitting diode stops emitting"
+            },
+            {
+              "index": 3,
+              "vi": "nguồn bị ngắt",
+              "en": "the supply is cut off"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Hồng ngoại phản xạ vào diode thu càng mạnh thì điện trở của nó càng giảm.",
+            "en": "The stronger the reflected infrared reaching the receiving diode, the smaller its resistance."
+          }
+        },
+        {
+          "code": "cd3-l7.3-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Vì sao phải hiệu chuẩn vôn kế khi dùng làm mạch đo nhiệt độ?",
+            "en": "Why must the voltmeter be calibrated when it is used in a thermometer circuit?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Để vôn kế đo được dòng điện",
+              "en": "So that it can measure current"
+            },
+            {
+              "index": 1,
+              "vi": "Để gắn mỗi điện áp ra với một giá trị nhiệt độ, vạch lại thang đo bằng nhiệt kế chuẩn",
+              "en": "To assign each output voltage to a temperature value, re-marking the scale with a standard thermometer"
+            },
+            {
+              "index": 2,
+              "vi": "Để giảm điện áp nguồn",
+              "en": "To reduce the supply voltage"
+            },
+            {
+              "index": 3,
+              "vi": "Để tăng điện trở NTC",
+              "en": "To increase the NTC resistance"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Vôn kế đo điện áp, cần đổi thang sang đơn vị nhiệt độ.",
+            "en": "The voltmeter measures voltage, so its scale must be converted to temperature units."
+          }
+        }
+      ]
+    },
+    {
+      "code": "cd3-test",
+      "chapterId": 7,
+      "lessonCode": null,
+      "testType": "chapter_test",
+      "title": {
+        "vi": "Kiểm tra Chuyên đề III: Mở đầu điện tử học",
+        "en": "Topic III Test: Introduction to electronics"
+      },
+      "timeLimitSec": 720,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd3-test-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Cặp nhiệt điện là cảm biến",
+            "en": "A thermocouple is a sensor that"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "biến đổi trực tiếp nhiệt độ thành tín hiệu điện",
+              "en": "converts temperature directly into an electrical signal"
+            },
+            {
+              "index": 1,
+              "vi": "biến đổi nhiệt độ thành sự thay đổi điện trở",
+              "en": "converts temperature into a change in resistance"
+            },
+            {
+              "index": 2,
+              "vi": "chỉ hoạt động khi có ánh sáng",
+              "en": "works only when there is light"
+            },
+            {
+              "index": 3,
+              "vi": "không tạo ra tín hiệu điện",
+              "en": "produces no electrical signal"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Cặp nhiệt điện phát sinh suất điện động nhiệt điện: chuyển đổi trực tiếp.",
+            "en": "A thermocouple generates a thermoelectric emf: a direct conversion."
+          }
+        },
+        {
+          "code": "cd3-test-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Khi cường độ ánh sáng chiếu vào quang điện trở tăng thì điện trở của nó",
+            "en": "When the light intensity falling on a photoresistor increases, its resistance"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng",
+              "en": "increases"
+            },
+            {
+              "index": 1,
+              "vi": "giảm",
+              "en": "decreases"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays constant"
+            },
+            {
+              "index": 3,
+              "vi": "bằng 0",
+              "en": "becomes zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Ánh sáng làm bứt electron tự do nên điện trở giảm.",
+            "en": "Light frees electrons, so the resistance falls."
+          }
+        },
+        {
+          "code": "cd3-test-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Nhiệt điện trở NTC khác PTC ở chỗ",
+            "en": "An NTC thermistor differs from a PTC in that"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "NTC có điện trở giảm khi nhiệt độ tăng, PTC có điện trở tăng",
+              "en": "an NTC has a resistance that falls as temperature rises, a PTC's rises"
+            },
+            {
+              "index": 1,
+              "vi": "NTC có điện trở tăng khi nhiệt độ tăng",
+              "en": "an NTC has a resistance that rises as temperature rises"
+            },
+            {
+              "index": 2,
+              "vi": "cả hai đều không phụ thuộc nhiệt độ",
+              "en": "neither depends on temperature"
+            },
+            {
+              "index": 3,
+              "vi": "NTC chỉ dùng ở nhiệt độ âm",
+              "en": "an NTC is used only at negative temperatures"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "NTC: hệ số nhiệt âm; PTC: hệ số nhiệt dương.",
+            "en": "NTC: negative temperature coefficient; PTC: positive temperature coefficient."
+          }
+        },
+        {
+          "code": "cd3-test-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Cảm biến R<sub>S</sub> = 20 kΩ nối tiếp R = 10 kΩ vào nguồn 6 V. Điện áp trên R<sub>S</sub> là",
+            "en": "A sensor R<sub>S</sub> = 20 kΩ is in series with R = 10 kΩ across 6 V. The voltage across R<sub>S</sub> is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2 V",
+              "en": "2 V"
+            },
+            {
+              "index": 1,
+              "vi": "3 V",
+              "en": "3 V"
+            },
+            {
+              "index": 2,
+              "vi": "4 V",
+              "en": "4 V"
+            },
+            {
+              "index": 3,
+              "vi": "6 V",
+              "en": "6 V"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "U<sub>RS</sub> = 6·20/30 = 4 V.",
+            "en": "U<sub>RS</sub> = 6·20/30 = 4 V."
+          }
+        },
+        {
+          "code": "cd3-test-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Bộ khuếch đại nhận điện áp vào 0,2 V và cho điện áp ra 10 V. Hệ số khuếch đại là",
+            "en": "An amplifier has an input of 0.2 V and an output of 10 V. Its gain is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,02",
+              "en": "0.02"
+            },
+            {
+              "index": 1,
+              "vi": "2",
+              "en": "2"
+            },
+            {
+              "index": 2,
+              "vi": "50",
+              "en": "50"
+            },
+            {
+              "index": 3,
+              "vi": "200",
+              "en": "200"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "K = 10/0,2 = 50.",
+            "en": "K = 10/0.2 = 50."
+          }
+        },
+        {
+          "code": "cd3-test-q6",
+          "sortOrder": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tính chất nào sau đây KHÔNG thuộc op-amp lí tưởng?",
+            "en": "Which of the following is NOT a property of an ideal op-amp?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Hệ số khuếch đại bằng vô cùng",
+              "en": "Infinite gain"
+            },
+            {
+              "index": 1,
+              "vi": "Không có thời gian trễ",
+              "en": "No delay"
+            },
+            {
+              "index": 2,
+              "vi": "Không gây nhiễu",
+              "en": "No noise"
+            },
+            {
+              "index": 3,
+              "vi": "Điện áp ra có thể lớn hơn nhiều lần điện áp nguồn",
+              "en": "An output voltage many times larger than the supply voltage"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 3
+          },
+          "explanation": {
+            "vi": "Thực tế điện áp ra luôn bị giới hạn bởi điện áp nguồn.",
+            "en": "In reality the output voltage is always limited by the supply voltage."
+          }
+        },
+        {
+          "code": "cd3-test-q7",
+          "sortOrder": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Op-amp dùng làm bộ so sánh: khi U<sub>+</sub> lớn hơn U<sub>−</sub> thì đầu ra",
+            "en": "An op-amp is used as a comparator: when U<sub>+</sub> is greater than U<sub>−</sub> the output is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "ở mức thấp (−V<sub>cc</sub>)",
+              "en": "at the low level (−V<sub>cc</sub>)"
+            },
+            {
+              "index": 1,
+              "vi": "ở mức cao (+V<sub>cc</sub>)",
+              "en": "at the high level (+V<sub>cc</sub>)"
+            },
+            {
+              "index": 2,
+              "vi": "bằng 0",
+              "en": "zero"
+            },
+            {
+              "index": 3,
+              "vi": "bằng U<sub>+</sub> − U<sub>−</sub>",
+              "en": "equal to U<sub>+</sub> − U<sub>−</sub>"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Chênh lệch dương nhân với K rất lớn làm đầu ra bão hòa ở +V<sub>cc</sub>.",
+            "en": "The positive difference multiplied by the very large K saturates the output at +V<sub>cc</sub>."
+          }
+        },
+        {
+          "code": "cd3-test-q8",
+          "sortOrder": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Diode mắc cùng relay ở lối ra op-amp có tác dụng",
+            "en": "The diode used with a relay at the op-amp output"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "cho relay đóng cả khi điện áp ra âm",
+              "en": "lets the relay close even when the output is negative"
+            },
+            {
+              "index": 1,
+              "vi": "chỉ cho relay đóng khi điện áp ra dương",
+              "en": "lets the relay close only when the output is positive"
+            },
+            {
+              "index": 2,
+              "vi": "tăng điện áp nguồn",
+              "en": "increases the supply voltage"
+            },
+            {
+              "index": 3,
+              "vi": "thay cho điện trở hạn dòng",
+              "en": "replaces the current-limiting resistor"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Diode chỉ cho dòng đi theo một chiều.",
+            "en": "A diode lets current pass in one direction only."
+          }
+        },
+        {
+          "code": "cd3-test-q9",
+          "sortOrder": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Op-amp có lối ra +12 V, LED có U = 2 V, dòng 20 mA. Điện trở mắc nối tiếp với LED là",
+            "en": "An op-amp output is +12 V; the LED has U = 2 V and a current of 20 mA. The series resistor is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "100 Ω",
+              "en": "100 Ω"
+            },
+            {
+              "index": 1,
+              "vi": "500 Ω",
+              "en": "500 Ω"
+            },
+            {
+              "index": 2,
+              "vi": "600 Ω",
+              "en": "600 Ω"
+            },
+            {
+              "index": 3,
+              "vi": "700 Ω",
+              "en": "700 Ω"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "R = (12 − 2)/0,02 = 500 Ω.",
+            "en": "R = (12 − 2)/0.02 = 500 Ω."
+          }
+        },
+        {
+          "code": "cd3-test-q10",
+          "sortOrder": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Trong mạch tự động bật lò sưởi dùng NTC thay cho quang điện trở, lò sưởi bật khi",
+            "en": "In the automatic heater circuit that uses an NTC instead of the photoresistor, the heater switches on when"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "nhiệt độ cao",
+              "en": "the temperature is high"
+            },
+            {
+              "index": 1,
+              "vi": "nhiệt độ thấp vì R<sub>NTC</sub> lớn làm U<sub>s</sub> vượt U<sub>0</sub>",
+              "en": "the temperature is low, because a large R<sub>NTC</sub> makes U<sub>s</sub> exceed U<sub>0</sub>"
+            },
+            {
+              "index": 2,
+              "vi": "nhiệt độ bằng 100 °C",
+              "en": "the temperature is 100 °C"
+            },
+            {
+              "index": 3,
+              "vi": "không bao giờ",
+              "en": "never"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Lạnh thì R<sub>NTC</sub> tăng, U<sub>s</sub> &gt; U<sub>0</sub>, relay đóng, lò sưởi bật.",
+            "en": "When it is cold R<sub>NTC</sub> rises, U<sub>s</sub> &gt; U<sub>0</sub>, the relay closes and the heater switches on."
+          }
+        }
+      ]
+    }
+  ]
+}

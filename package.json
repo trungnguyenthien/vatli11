@@ -7,7 +7,9 @@
   },
   "scripts": {
     "dev": "tsx watch server/dev.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "convert:data": "tsx scripts/convert-data-to-json.ts",
+    "validate:data": "tsx scripts/validate-data.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",

@@ -13,6 +13,8 @@ import {
 } from './auth.js';
 import { config } from './config.js';
 import { sql } from './db.js';
+import { attemptsRouter } from './routers/attempts.js';
+import { chaptersRouter } from './routers/chapters.js';
 
 const googleLoginSchema = z.object({
   credential: z.string().min(1, 'Thiếu Google credential.'),
@@ -47,6 +49,9 @@ app.onError((err, c) => {
   }
   return c.json({ error: 'Lỗi máy chủ nội bộ.' }, 500);
 });
+
+app.route('/', chaptersRouter);
+app.route('/', attemptsRouter);
 
 app.get('/health', async (c) => {
   try {

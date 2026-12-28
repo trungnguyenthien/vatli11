@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1.0",
+  "id": 5,
+  "code": "cd1",
+  "kind": "topic",
+  "romanNumeral": "I",
+  "sortOrder": 5,
+  "color": "#0284c7",
+  "icon": "🪐",
+  "title": {
+    "vi": "Trường hấp dẫn",
+    "en": "The gravitational field"
+  },
+  "description": {
+    "vi": "Định luật vạn vật hấp dẫn, cường độ trường hấp dẫn, thế năng hấp dẫn, tốc độ vũ trụ và vệ tinh địa tĩnh.",
+    "en": null
+  },
+  "chapterTestCode": "cd1-test",
+  "lessons": [
+    {
+      "id": "5.1",
+      "displayNo": 1,
+      "sortOrder": 1,
+      "title": {
+        "vi": "Trường hấp dẫn",
+        "en": "The gravitational field"
+      },
+      "goal": {
+        "vi": "Phát biểu và vận dụng định luật vạn vật hấp dẫn; nêu khái niệm trường hấp dẫn; tính g ở các độ cao và khối lượng Trái Đất.",
+        "en": null
+      },
+      "simKey": "orbit",
+      "quizTestCode": "cd1-l5.1-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe1_Bai1_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p>Mọi vật có khối lượng đều tạo ra xung quanh nó một <b>trường hấp dẫn</b>. Đó là dạng vật chất tác dụng <b>lực hấp dẫn</b> lên vật có khối lượng đặt trong nó.</p>\n<h3>Định luật vạn vật hấp dẫn (Newton, 1687)</h3>\n<p>Hai vật hút nhau với lực tỉ lệ thuận với tích hai khối lượng và tỉ lệ nghịch với bình phương khoảng cách giữa chúng.</p>\n<div class=\"fm\">F<sub>hd</sub> = G <span class=\"fr\"><span>m<sub>1</sub>m<sub>2</sub></span><span>r²</span></span><small>G = 6,67·10<sup>−11</sup> N·m²/kg²; r: khoảng cách giữa hai tâm</small></div>\n<ul><li>Áp dụng cho <b>chất điểm</b> hoặc <b>hình cầu đồng chất</b> (khối lượng coi như tập trung ở tâm).</li>\n<li>Hai lực hấp dẫn cùng độ lớn, ngược chiều (định luật III Newton): quả táo hút Trái Đất bằng đúng lực Trái Đất hút quả táo.</li>\n<li>Trọng lực là trường hợp riêng của lực hấp dẫn giữa Trái Đất và vật.</li></ul>\n<h3>Chuyển động trong trường hấp dẫn của Trái Đất</h3>\n<p>Thí nghiệm tưởng tượng của Newton: bắn đạn đại bác theo phương ngang từ đỉnh núi, vận tốc càng lớn đạn rơi càng xa. Khi v ≈ <b>8 km/s</b> đạn bay vòng quanh Trái Đất. Lực hấp dẫn khi đó đóng vai trò <b>lực hướng tâm</b>, giải thích chuyển động của Mặt Trăng, vệ tinh, hành tinh.</p>\n<div class=\"fm\">g = <span class=\"fr\"><span>G·M</span><span>(R + h)²</span></span> ,  g<sub>0</sub> = <span class=\"fr\"><span>G·M</span><span>R²</span></span> ≈ 9,81 m/s²<small>càng lên cao g càng giảm; M = g<sub>0</sub>R²/G ≈ 6,0·10<sup>24</sup> kg</small></div>\n<div class=\"note tip\">Thí nghiệm Cavendish đo được hằng số G nên còn gọi là “phép cân Trái Đất”. Thủy triều (do Mặt Trăng, Mặt Trời) và hố đen ở tâm Thiên Hà là những bằng chứng cho thấy trường hấp dẫn là có thật.</div></div>",
+        "en": "<div class=\"prose\"><p>Every body with mass produces a <b>gravitational field</b> around it. This field is a form of matter that exerts a <b>gravitational force</b> on any mass placed in it.</p>\n<h3>Law of universal gravitation (Newton, 1687)</h3>\n<p>Two bodies attract each other with a force proportional to the product of their masses and inversely proportional to the square of the distance between them.</p>\n<div class=\"fm\">F<sub>hd</sub> = G <span class=\"fr\"><span>m<sub>1</sub>m<sub>2</sub></span><span>r²</span></span><small>G = 6.67·10<sup>−11</sup> N·m²/kg²; r is the distance between the centres</small></div>\n<ul><li>The formula applies to <b>point masses</b> or to <b>uniform spheres</b> (the mass acts as if concentrated at the centre).</li>\n<li>The two forces are equal in magnitude and opposite (Newton's third law): the apple pulls the Earth with the same force as the Earth pulls the apple.</li>\n<li>Weight is the special case of the gravitational force between the Earth and a body.</li></ul>\n<h3>Motion in the Earth's gravitational field</h3>\n<p>Newton's thought experiment: a cannonball fired horizontally from a mountain top lands farther away as its speed increases. At about <b>8 km/s</b> it goes round the Earth. Gravity then acts as the <b>centripetal force</b>, which explains the motion of the Moon, satellites and planets.</p>\n<div class=\"fm\">g = <span class=\"fr\"><span>G·M</span><span>(R + h)²</span></span> ,  g<sub>0</sub> = <span class=\"fr\"><span>G·M</span><span>R²</span></span> ≈ 9.81 m/s²<small>g decreases with height; M = g<sub>0</sub>R²/G ≈ 6.0·10<sup>24</sup> kg</small></div>\n<div class=\"note tip\">The Cavendish experiment measured G, so it is often called \"weighing the Earth\". Tides (the Moon and the Sun) and a black hole at the centre of our galaxy are further evidence that a gravitational field is real.</div></div>"
+      },
+      "summaryEn": "Every body with mass produces a gravitational field around it. Two bodies attract each other with a force F = Gm₁m₂/r², where G = 6.67·10⁻¹¹ N·m²/kg². Weight is the special case of the force between the Earth and a body. Near the Earth g = GM/(R + h)², which gives g₀ ≈ 9.81 m/s² at the surface and decreases with height.",
+      "vocab": [
+        {
+          "vi": "trường hấp dẫn",
+          "en": "gravitational field"
+        },
+        {
+          "vi": "lực hấp dẫn",
+          "en": "gravitational force"
+        },
+        {
+          "vi": "định luật vạn vật hấp dẫn",
+          "en": "law of universal gravitation"
+        },
+        {
+          "vi": "hằng số hấp dẫn",
+          "en": "gravitational constant"
+        },
+        {
+          "vi": "gia tốc rơi tự do",
+          "en": "free-fall acceleration"
+        },
+        {
+          "vi": "lực hướng tâm",
+          "en": "centripetal force"
+        },
+        {
+          "vi": "thủy triều",
+          "en": "tide"
+        },
+        {
+          "vi": "hố đen",
+          "en": "black hole"
+        }
+      ],
+      "examples": [
+        {
+          "id": "5.1-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Hai quả cầu giống nhau, mỗi quả 3 kg, bán kính 10 cm, tâm cách nhau 80 cm. Tính lực hấp dẫn giữa chúng và so với trọng lượng của mỗi quả cầu (g = 9,8 m/s²).",
+            "en": "Two identical spheres of mass 3 kg and radius 10 cm have their centres 80 cm apart. Find the gravitational force between them and compare it with the weight of one sphere (g = 9.8 m/s²)."
+          },
+          "hint": {
+            "vi": "Dùng F = Gm²/r² với r là khoảng cách hai tâm (0,8 m); trọng lượng P = mg.",
+            "en": "Use F = Gm²/r² with r the distance between the centres (0.8 m); weight P = mg."
+          },
+          "solution": {
+            "vi": "F = 6,67·10<sup>−11</sup>·3·3/0,8² ≈ 9,4·10<sup>−10</sup> N. Trọng lượng P = 3·9,8 = 29,4 N, lớn gấp ≈ 3,1·10<sup>10</sup> lần F. Lực hấp dẫn giữa hai vật nhỏ rất yếu vì G rất bé và khối lượng nhỏ; chỉ đáng kể khi một vật có khối lượng cỡ thiên thể.",
+            "en": "F = 6.67·10<sup>−11</sup>·3·3/0.8² ≈ 9.4·10<sup>−10</sup> N. The weight is P = 3·9.8 = 29.4 N, about 3.1·10<sup>10</sup> times larger than F. The force between small bodies is tiny because G is very small; it is noticeable only when one body has the mass of a celestial body."
+          }
+        },
+        {
+          "id": "5.1-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Cho g<sub>0</sub> = 9,81 m/s² tại mặt đất và bán kính Trái Đất R = 6400 km. Tính khối lượng Trái Đất.",
+            "en": "Given g<sub>0</sub> = 9.81 m/s² at the surface and the Earth's radius R = 6400 km, find the mass of the Earth."
+          },
+          "hint": {
+            "vi": "Ở mặt đất, mg<sub>0</sub> = GmM/R², suy ra M = g<sub>0</sub>R²/G.",
+            "en": "At the surface mg<sub>0</sub> = GmM/R², so M = g<sub>0</sub>R²/G."
+          },
+          "solution": {
+            "vi": "M = g<sub>0</sub>R²/G = 9,81·(6,4·10<sup>6</sup>)²/(6,67·10<sup>−11</sup>) ≈ 6,0·10<sup>24</sup> kg.",
+            "en": "M = g<sub>0</sub>R²/G = 9.81·(6.4·10<sup>6</sup>)²/(6.67·10<sup>−11</sup>) ≈ 6.0·10<sup>24</sup> kg."
+          }
+        },
+        {
+          "id": "5.1-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Tính gia tốc rơi tự do trên đỉnh Fansipan (h = 3,1 km) và đỉnh Everest (h = 8,8 km). Lấy g<sub>0</sub> = 9,81 m/s², R = 6400 km.",
+            "en": "Find the free-fall acceleration at the top of Fansipan (h = 3.1 km) and of Everest (h = 8.8 km). Take g<sub>0</sub> = 9.81 m/s² and R = 6400 km."
+          },
+          "hint": {
+            "vi": "g<sub>h</sub> = g<sub>0</sub>R²/(R + h)²; chú ý h ≪ R nên chỉ giảm rất ít.",
+            "en": "g<sub>h</sub> = g<sub>0</sub>R²/(R + h)²; note that h ≪ R, so g decreases only slightly."
+          },
+          "solution": {
+            "vi": "Fansipan: g = 9,81·6400²/6403,1² ≈ 9,80 m/s². Everest: g = 9,81·6400²/6408,8² ≈ 9,78 m/s². Lên cao thêm vài km, g chỉ giảm cỡ 0,3%.",
+            "en": "Fansipan: g = 9.81·6400²/6403.1² ≈ 9.80 m/s². Everest: g = 9.81·6400²/6408.8² ≈ 9.78 m/s². Climbing a few kilometres lowers g by only about 0.3 %."
+          }
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "displayNo": 2,
+      "sortOrder": 2,
+      "title": {
+        "vi": "Cường độ trường hấp dẫn",
+        "en": "Gravitational field strength"
+      },
+      "goal": {
+        "vi": "Nêu định nghĩa, biểu thức g = GM/r² và đơn vị của cường độ trường hấp dẫn; biểu diễn đường sức; giải thích trường hấp dẫn đều gần mặt đất.",
+        "en": null
+      },
+      "simKey": "gfield",
+      "quizTestCode": "cd1-l5.2-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe1_Bai2_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p>Lực hấp dẫn tác dụng lên vật đặt trong trường phụ thuộc khối lượng vật đó, nhưng tỉ số F<sub>hd</sub>/m thì không. Tỉ số này đặc trưng cho chính trường hấp dẫn.</p>\n<div class=\"fm\">g = <span class=\"fr\"><span>F<sub>hd</sub></span><span>m</span></span><small>cường độ trường hấp dẫn: đại lượng vectơ, đơn vị N/kg (= m/s²)</small></div>\n<p>Ở ngoài vật hình cầu đồng chất khối lượng M, cách tâm một khoảng r:</p>\n<div class=\"fm\">g = <span class=\"fr\"><span>G·M</span><span>r²</span></span>  ;  F<sub>hd</sub> = m g<small>g hướng vào tâm vật gây ra trường</small></div>\n<table class=\"t\"><tr><th>Thiên thể</th><th>Thủy tinh</th><th>Kim tinh</th><th>Trái Đất</th><th>Hỏa tinh</th><th>Mộc tinh</th><th>Thổ tinh</th></tr><tr><td>g (N/kg)</td><td>3,70</td><td>8,87</td><td>9,81</td><td>3,71</td><td>24,79</td><td>10,44</td></tr></table>\n<ul><li><b>Đường sức</b> là các nửa đường thẳng từ vô cùng hướng vào tâm vật; càng gần vật, g càng lớn nên đường sức càng dày.</li>\n<li><b>Trường hấp dẫn đều:</b> trong vùng không gian nhỏ g không đổi, đường sức là các đường thẳng song song, cách đều (vùng gần mặt đất).</li>\n<li>Ở độ cao h so với mặt đất: g = GM/(R + h)². Khi h ≪ R thì g ≈ g<sub>0</sub> = GM/R² ≈ 9,81 N/kg.</li></ul>\n<div class=\"note tip\">Do Trái Đất tự quay, vật còn chịu lực quán tính li tâm mω²r. Lực này rất nhỏ so với lực hấp dẫn nên gần mặt đất g<sub>0</sub> ≈ g.</div></div>",
+        "en": "<div class=\"prose\"><p>The gravitational force on a mass placed at a point depends on that mass, but the ratio F<sub>hd</sub>/m does not. This ratio describes the field itself.</p>\n<div class=\"fm\">g = <span class=\"fr\"><span>F<sub>hd</sub></span><span>m</span></span><small>gravitational field strength: a vector, unit N/kg (= m/s²)</small></div>\n<p>Outside a uniform sphere of mass M, at distance r from its centre:</p>\n<div class=\"fm\">g = <span class=\"fr\"><span>G·M</span><span>r²</span></span>  ;  F<sub>hd</sub> = m g<small>g points towards the centre of the body</small></div>\n<table class=\"t\"><tr><th>Body</th><th>Mercury</th><th>Venus</th><th>Earth</th><th>Mars</th><th>Jupiter</th><th>Saturn</th></tr><tr><td>g (N/kg)</td><td>3.70</td><td>8.87</td><td>9.81</td><td>3.71</td><td>24.79</td><td>10.44</td></tr></table>\n<ul><li><b>Field lines</b> are straight half-lines coming from infinity towards the centre. They are denser where g is larger (closer to the body).</li>\n<li><b>Uniform field:</b> in a small region g is constant, so the field lines are parallel and equally spaced (the region near the ground).</li>\n<li>At height h above the Earth, g = GM/(R + h)². For h ≪ R, g ≈ g<sub>0</sub> = GM/R² ≈ 9.81 N/kg.</li></ul>\n<div class=\"note tip\">Because of the Earth's rotation, a body also feels a centrifugal inertial force mω²r. This is so small compared with gravity that g<sub>0</sub> ≈ g near the surface.</div></div>"
+      },
+      "summaryEn": "The gravitational field strength at a point is g = F_hd/m. It is a vector in N/kg (equivalent to m/s²) that points towards the centre of the body producing the field. Outside a uniform sphere g = GM/r². The field lines are straight lines directed towards the centre and are denser nearer the body. Close to the ground g is practically constant ≈ 9.81 N/kg, so the field is uniform.",
+      "vocab": [
+        {
+          "vi": "cường độ trường hấp dẫn",
+          "en": "gravitational field strength"
+        },
+        {
+          "vi": "đường sức",
+          "en": "field line"
+        },
+        {
+          "vi": "trường hấp dẫn đều",
+          "en": "uniform gravitational field"
+        },
+        {
+          "vi": "đại lượng vectơ",
+          "en": "vector quantity"
+        },
+        {
+          "vi": "thiên thể",
+          "en": "celestial body"
+        },
+        {
+          "vi": "lực quán tính li tâm",
+          "en": "centrifugal inertial force"
+        }
+      ],
+      "examples": [
+        {
+          "id": "5.2-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Tính cường độ trường hấp dẫn trên bề mặt Mặt Trăng. Biết M = 7,35·10<sup>22</sup> kg, R = 1,74·10<sup>6</sup> m.",
+            "en": "Find the gravitational field strength at the surface of the Moon. Given M = 7.35·10<sup>22</sup> kg and R = 1.74·10<sup>6</sup> m."
+          },
+          "hint": {
+            "vi": "g = GM/R².",
+            "en": "g = GM/R²."
+          },
+          "solution": {
+            "vi": "g = 6,67·10<sup>−11</sup>·7,35·10<sup>22</sup>/(1,74·10<sup>6</sup>)² ≈ 1,62 N/kg, bằng khoảng 1/6 giá trị trên Trái Đất.",
+            "en": "g = 6.67·10<sup>−11</sup>·7.35·10<sup>22</sup>/(1.74·10<sup>6</sup>)² ≈ 1.62 N/kg, about one sixth of the value on Earth."
+          }
+        },
+        {
+          "id": "5.2-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Tính tỉ số giữa cường độ trường hấp dẫn của Trái Đất tại tâm Mặt Trăng và của Mặt Trăng tại tâm Trái Đất (M<sub>TĐ</sub> ≈ 81 M<sub>MT</sub>). Vì sao tỉ số này khác 1 trong khi hai lực hấp dẫn bằng nhau?",
+            "en": "Find the ratio of the Earth's field strength at the centre of the Moon to the Moon's field strength at the centre of the Earth (M<sub>Earth</sub> ≈ 81 M<sub>Moon</sub>). Why is the ratio not 1 when the two forces are equal?"
+          },
+          "hint": {
+            "vi": "Cùng khoảng cách r, g chỉ phụ thuộc khối lượng gây ra trường.",
+            "en": "At the same distance r, g depends only on the mass producing the field."
+          },
+          "solution": {
+            "vi": "g<sub>TĐ</sub>/g<sub>MT</sub> = (GM<sub>TĐ</sub>/r²)/(GM<sub>MT</sub>/r²) = M<sub>TĐ</sub>/M<sub>MT</sub> = 81. Hai lực F = mg bằng nhau vì khối lượng vật chịu lực khác nhau (F = M<sub>MT</sub>g<sub>TĐ</sub> = M<sub>TĐ</sub>g<sub>MT</sub>), còn cường độ trường là lực trên mỗi kilôgam.",
+            "en": "g<sub>E</sub>/g<sub>M</sub> = (GM<sub>E</sub>/r²)/(GM<sub>M</sub>/r²) = M<sub>E</sub>/M<sub>M</sub> = 81. The forces F = mg are equal because they act on different masses (F = M<sub>M</sub>g<sub>E</sub> = M<sub>E</sub>g<sub>M</sub>), while field strength is the force per kilogram."
+          }
+        },
+        {
+          "id": "5.2-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Một học sinh khối lượng 60 kg. Tính trọng lượng của em trên Trái Đất (g = 9,81 N/kg) và trên Mộc tinh (g = 24,79 N/kg).",
+            "en": "A student has a mass of 60 kg. Find the student's weight on Earth (g = 9.81 N/kg) and on Jupiter (g = 24.79 N/kg)."
+          },
+          "hint": {
+            "vi": "P = mg; khối lượng không đổi, chỉ có g thay đổi.",
+            "en": "P = mg; the mass stays the same, only g changes."
+          },
+          "solution": {
+            "vi": "Trên Trái Đất: P = 60·9,81 ≈ 589 N. Trên Mộc tinh: P = 60·24,79 ≈ 1487 N, gấp ≈ 2,5 lần. Khối lượng vẫn là 60 kg.",
+            "en": "On Earth: P = 60·9.81 ≈ 589 N. On Jupiter: P = 60·24.79 ≈ 1487 N, about 2.5 times larger. The mass is still 60 kg."
+          }
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "displayNo": 3,
+      "sortOrder": 3,
+      "title": {
+        "vi": "Thế hấp dẫn và thế năng hấp dẫn",
+        "en": "Gravitational potential and potential energy"
+      },
+      "goal": {
+        "vi": "Nêu khái niệm lực thế; biểu thức thế năng hấp dẫn W = −GMm/r và thế hấp dẫn Φ = −GM/r; tính tốc độ vũ trụ cấp 1; mô tả vệ tinh địa tĩnh.",
+        "en": null
+      },
+      "simKey": "orbit",
+      "quizTestCode": "cd1-l5.3-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe1_Bai3_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><h3>1. Công của trọng lực – trường thế</h3>\n<p>Vật khối lượng m dịch chuyển từ B đến C, công của trọng lực A = mgh<sub>B</sub> − mgh<sub>C</sub>. Công này <b>không phụ thuộc đường đi</b>, chỉ phụ thuộc vị trí đầu và cuối. Lực có đặc điểm đó gọi là <b>lực thế</b>; lực hấp dẫn, lực đàn hồi, lực tĩnh điện đều là lực thế.</p>\n<h3>2. Thế năng hấp dẫn và thế hấp dẫn</h3>\n<div class=\"fm\">W = −<span class=\"fr\"><span>G·M·m</span><span>r</span></span><small>mốc ở vô cùng; gần mặt đất W = mgh</small></div>\n<div class=\"fm\">Φ = <span class=\"fr\"><span>W</span><span>m</span></span> = −<span class=\"fr\"><span>G·M</span><span>r</span></span><small>thế hấp dẫn, đơn vị J/kg; W = mΦ</small></div>\n<ul><li>W và Φ đều âm: phải thực hiện công mới đưa vật ra xa vô cùng được.</li><li>Các điểm cách đều tâm có cùng thế hấp dẫn: mặt đẳng thế là các mặt cầu.</li></ul>\n<h3>3. Tốc độ vũ trụ và vệ tinh</h3>\n<p>Chuyển động tròn quanh Trái Đất: lực hấp dẫn đóng vai trò lực hướng tâm, GMm/r² = mv²/r.</p>\n<div class=\"fm\">v<sub>1</sub> = √<span class=\"ov\"><span class=\"fr\"><span>G·M</span><span>R</span></span></span> = √<span class=\"ov\">gR</span> ≈ 7,9 km/s<small>tốc độ vũ trụ cấp 1 (bay sát mặt đất); cấp 2: v<sub>2</sub> = √(2gR) ≈ 11,2 km/s; cấp 3 ≈ 16,7 km/s</small></div>\n<ul><li><b>LEO</b> 200–2000 km; <b>MEO</b> 2000–35 786 km; <b>GEO</b> (địa tĩnh) cách xích đạo 35 786 km; <b>HEO</b> trên 35 786 km.</li>\n<li>Vệ tinh địa tĩnh: quỹ đạo tròn trên xích đạo, chu kì 24 h nên luôn “đứng yên” so với mặt đất (Vinasat-1, Vinasat-2 dùng cho viễn thông, thời tiết).</li></ul></div>",
+        "en": "<div class=\"prose\"><h3>1. Work of gravity – conservative field</h3>\n<p>When a body of mass m moves from B to C, the work of gravity is A = mgh<sub>B</sub> − mgh<sub>C</sub>. It does <b>not depend on the path</b>, only on the end points. Such a force is a <b>conservative force</b>; gravity, the elastic force and the electrostatic force are all conservative.</p>\n<h3>2. Gravitational potential energy and potential</h3>\n<div class=\"fm\">W = −<span class=\"fr\"><span>G·M·m</span><span>r</span></span><small>zero of energy at infinity; near the ground W = mgh</small></div>\n<div class=\"fm\">Φ = <span class=\"fr\"><span>W</span><span>m</span></span> = −<span class=\"fr\"><span>G·M</span><span>r</span></span><small>gravitational potential, unit J/kg; W = mΦ</small></div>\n<ul><li>W and Φ are negative: work must be done to take the body away to infinity.</li><li>Points at the same distance from the centre have the same potential: the equipotential surfaces are spheres.</li></ul>\n<h3>3. Cosmic speeds and satellites</h3>\n<p>For a circular orbit gravity is the centripetal force: GMm/r² = mv²/r.</p>\n<div class=\"fm\">v<sub>1</sub> = √<span class=\"ov\"><span class=\"fr\"><span>G·M</span><span>R</span></span></span> = √<span class=\"ov\">gR</span> ≈ 7.9 km/s<small>first cosmic speed (orbit just above the ground); second: v<sub>2</sub> = √(2gR) ≈ 11.2 km/s; third ≈ 16.7 km/s</small></div>\n<ul><li><b>LEO</b> 200–2000 km; <b>MEO</b> 2000–35 786 km; <b>GEO</b> (geostationary) 35 786 km above the equator; <b>HEO</b> above 35 786 km.</li>\n<li>A geostationary satellite orbits above the equator with a period of 24 h, so it appears fixed above one point (Vinasat-1, Vinasat-2 for communications and weather).</li></ul></div>"
+      },
+      "summaryEn": "The work of gravity depends only on the initial and final positions, so gravity is a conservative force and its field is a conservative field. Taking zero at infinity, the gravitational potential energy is W = −GMm/r and the gravitational potential is Φ = −GM/r, in J/kg, with W = mΦ. The first cosmic speed is v₁ = √(gR) ≈ 7.9 km/s; the second is √2 times larger, about 11.2 km/s. A geostationary satellite moves in a circular orbit above the equator with a period of 24 h.",
+      "vocab": [
+        {
+          "vi": "thế năng hấp dẫn",
+          "en": "gravitational potential energy"
+        },
+        {
+          "vi": "thế hấp dẫn",
+          "en": "gravitational potential"
+        },
+        {
+          "vi": "lực thế",
+          "en": "conservative force"
+        },
+        {
+          "vi": "tốc độ vũ trụ cấp 1",
+          "en": "first cosmic (orbital) speed"
+        },
+        {
+          "vi": "vệ tinh địa tĩnh",
+          "en": "geostationary satellite"
+        },
+        {
+          "vi": "quỹ đạo",
+          "en": "orbit"
+        },
+        {
+          "vi": "mặt đẳng thế",
+          "en": "equipotential surface"
+        }
+      ],
+      "examples": [
+        {
+          "id": "5.3-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Tính thế hấp dẫn tại một điểm trên bề mặt Trái Đất (M = 6,0·10<sup>24</sup> kg, R = 6400 km) và trên bề mặt Mặt Trăng (M = 7,35·10<sup>22</sup> kg, R = 1740 km).",
+            "en": "Find the gravitational potential at a point on the surface of the Earth (M = 6.0·10<sup>24</sup> kg, R = 6400 km) and on the surface of the Moon (M = 7.35·10<sup>22</sup> kg, R = 1740 km)."
+          },
+          "hint": {
+            "vi": "Φ = −GM/R, nhớ đổi km sang m.",
+            "en": "Φ = −GM/R; remember to convert km to m."
+          },
+          "solution": {
+            "vi": "Trái Đất: Φ = −6,67·10<sup>−11</sup>·6,0·10<sup>24</sup>/(6,4·10<sup>6</sup>) ≈ −6,25·10<sup>7</sup> J/kg. Mặt Trăng: Φ = −6,67·10<sup>−11</sup>·7,35·10<sup>22</sup>/(1,74·10<sup>6</sup>) ≈ −2,82·10<sup>6</sup> J/kg.",
+            "en": "Earth: Φ = −6.67·10<sup>−11</sup>·6.0·10<sup>24</sup>/(6.4·10<sup>6</sup>) ≈ −6.25·10<sup>7</sup> J/kg. Moon: Φ = −6.67·10<sup>−11</sup>·7.35·10<sup>22</sup>/(1.74·10<sup>6</sup>) ≈ −2.82·10<sup>6</sup> J/kg."
+          }
+        },
+        {
+          "id": "5.3-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Tính tốc độ vũ trụ cấp 1 của Mặt Trăng, biết g = 1,62 m/s² và R = 1740 km.",
+            "en": "Find the first cosmic speed for the Moon, given g = 1.62 m/s² and R = 1740 km."
+          },
+          "hint": {
+            "vi": "v<sub>1</sub> = √(gR) với R tính bằng mét.",
+            "en": "v<sub>1</sub> = √(gR) with R in metres."
+          },
+          "solution": {
+            "vi": "v<sub>1</sub> = √(1,62·1,74·10<sup>6</sup>) ≈ 1,68·10<sup>3</sup> m/s ≈ 1,68 km/s, nhỏ hơn nhiều so với 7,9 km/s của Trái Đất vì g và R của Mặt Trăng nhỏ hơn.",
+            "en": "v<sub>1</sub> = √(1.62·1.74·10<sup>6</sup>) ≈ 1.68·10<sup>3</sup> m/s ≈ 1.68 km/s, much smaller than the 7.9 km/s of the Earth because the Moon's g and R are smaller."
+          }
+        },
+        {
+          "id": "5.3-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Vệ tinh địa tĩnh bay ở độ cao 35 786 km so với mặt đất. Tính tốc độ dài và chu kì quay của nó. Lấy GM = g<sub>0</sub>R² với g<sub>0</sub> = 9,81 m/s², R = 6400 km.",
+            "en": "A geostationary satellite orbits at a height of 35 786 km above the ground. Find its orbital speed and period. Use GM = g<sub>0</sub>R² with g<sub>0</sub> = 9.81 m/s² and R = 6400 km."
+          },
+          "hint": {
+            "vi": "Bán kính quỹ đạo r = R + h; v = √(GM/r); T = 2πr/v.",
+            "en": "Orbit radius r = R + h; v = √(GM/r); T = 2πr/v."
+          },
+          "solution": {
+            "vi": "r = 6400 + 35 786 = 42 186 km = 4,2186·10<sup>7</sup> m. GM = 9,81·(6,4·10<sup>6</sup>)² ≈ 4,02·10<sup>14</sup>. v = √(4,02·10<sup>14</sup>/4,2186·10<sup>7</sup>) ≈ 3,09·10<sup>3</sup> m/s. T = 2πr/v ≈ 8,6·10<sup>4</sup> s ≈ 24 h, đúng bằng chu kì tự quay của Trái Đất.",
+            "en": "r = 6400 + 35 786 = 42 186 km = 4.2186·10<sup>7</sup> m. GM = 9.81·(6.4·10<sup>6</sup>)² ≈ 4.02·10<sup>14</sup>. v = √(4.02·10<sup>14</sup>/4.2186·10<sup>7</sup>) ≈ 3.09·10<sup>3</sup> m/s. T = 2πr/v ≈ 8.6·10<sup>4</sup> s ≈ 24 h, equal to the Earth's rotation period."
+          }
+        }
+      ]
+    }
+  ]
+}

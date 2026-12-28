@@ -1,0 +1,1063 @@
+{
+  "schemaVersion": "1.0",
+  "chapterId": 5,
+  "chapterCode": "cd1",
+  "tests": [
+    {
+      "code": "cd1-l5.1-quiz",
+      "chapterId": 5,
+      "lessonCode": "5.1",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh CĐ I - Bài 1",
+        "en": "Quick Quiz CĐ I - Bài 1"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd1-l5.1-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Định luật vạn vật hấp dẫn cho biết lực hấp dẫn giữa hai chất điểm",
+            "en": "The law of universal gravitation says the gravitational force between two point masses is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tỉ lệ thuận với khoảng cách giữa chúng",
+              "en": "proportional to the distance between them"
+            },
+            {
+              "index": 1,
+              "vi": "tỉ lệ nghịch với tích hai khối lượng",
+              "en": "inversely proportional to the product of the masses"
+            },
+            {
+              "index": 2,
+              "vi": "tỉ lệ thuận với tích hai khối lượng và nghịch với bình phương khoảng cách",
+              "en": "proportional to the product of the masses and inversely proportional to the square of the distance"
+            },
+            {
+              "index": 3,
+              "vi": "không phụ thuộc khối lượng",
+              "en": "independent of the masses"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "F = Gm<sub>1</sub>m<sub>2</sub>/r².",
+            "en": "F = Gm<sub>1</sub>m<sub>2</sub>/r²."
+          }
+        },
+        {
+          "code": "cd1-l5.1-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Quả táo rơi xuống đất. So sánh lực quả táo hút Trái Đất (F<sub>1</sub>) và lực Trái Đất hút quả táo (F<sub>2</sub>):",
+            "en": "An apple falls to the ground. Compare the force of the apple on the Earth (F<sub>1</sub>) with the force of the Earth on the apple (F<sub>2</sub>):"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "F<sub>1</sub> = F<sub>2</sub>",
+              "en": "F<sub>1</sub> = F<sub>2</sub>"
+            },
+            {
+              "index": 1,
+              "vi": "F<sub>1</sub> > F<sub>2</sub>",
+              "en": "F<sub>1</sub> > F<sub>2</sub>"
+            },
+            {
+              "index": 2,
+              "vi": "F<sub>1</sub> < F<sub>2</sub>",
+              "en": "F<sub>1</sub> < F<sub>2</sub>"
+            },
+            {
+              "index": 3,
+              "vi": "F<sub>1</sub> = 0",
+              "en": "F<sub>1</sub> = 0"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Hai lực là cặp lực – phản lực, cùng độ lớn. Ta thấy táo rơi vì khối lượng Trái Đất quá lớn nên gia tốc của nó không đáng kể.",
+            "en": "They form an action–reaction pair with equal magnitudes. We see only the apple fall because the Earth's huge mass makes its acceleration negligible."
+          }
+        },
+        {
+          "code": "cd1-l5.1-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị của hằng số hấp dẫn G là",
+            "en": "The unit of the gravitational constant G is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "N·kg/m²",
+              "en": "N·kg/m²"
+            },
+            {
+              "index": 1,
+              "vi": "N·m²/kg²",
+              "en": "N·m²/kg²"
+            },
+            {
+              "index": 2,
+              "vi": "N·m/kg",
+              "en": "N·m/kg"
+            },
+            {
+              "index": 3,
+              "vi": "kg·m/s²",
+              "en": "kg·m/s²"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "G = F·r²/(m<sub>1</sub>m<sub>2</sub>) nên đơn vị là N·m²/kg².",
+            "en": "G = F·r²/(m<sub>1</sub>m<sub>2</sub>), so its unit is N·m²/kg²."
+          }
+        },
+        {
+          "code": "cd1-l5.1-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Ở độ cao h = 2R so với mặt đất (R là bán kính Trái Đất), gia tốc rơi tự do bằng",
+            "en": "At a height h = 2R above the ground (R is the Earth's radius) the free-fall acceleration is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "g<sub>0</sub>/2",
+              "en": "g<sub>0</sub>/2"
+            },
+            {
+              "index": 1,
+              "vi": "g<sub>0</sub>/3",
+              "en": "g<sub>0</sub>/3"
+            },
+            {
+              "index": 2,
+              "vi": "g<sub>0</sub>/4",
+              "en": "g<sub>0</sub>/4"
+            },
+            {
+              "index": 3,
+              "vi": "g<sub>0</sub>/9",
+              "en": "g<sub>0</sub>/9"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 3
+          },
+          "explanation": {
+            "vi": "r = R + 2R = 3R nên g = g<sub>0</sub>/3² = g<sub>0</sub>/9 ≈ 1,09 m/s².",
+            "en": "r = R + 2R = 3R, so g = g<sub>0</sub>/3² = g<sub>0</sub>/9 ≈ 1.09 m/s²."
+          }
+        },
+        {
+          "code": "cd1-l5.1-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Thí nghiệm Cavendish cho phép xác định",
+            "en": "The Cavendish experiment made it possible to determine"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "gia tốc rơi tự do",
+              "en": "the free-fall acceleration"
+            },
+            {
+              "index": 1,
+              "vi": "hằng số hấp dẫn G",
+              "en": "the gravitational constant G"
+            },
+            {
+              "index": 2,
+              "vi": "tốc độ ánh sáng",
+              "en": "the speed of light"
+            },
+            {
+              "index": 3,
+              "vi": "bán kính Trái Đất",
+              "en": "the radius of the Earth"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Cavendish đo lực hút giữa các quả cầu chì, từ đó tính G và suy ra khối lượng Trái Đất.",
+            "en": "Cavendish measured the attraction between lead spheres, which gives G and hence the mass of the Earth."
+          }
+        }
+      ]
+    },
+    {
+      "code": "cd1-l5.2-quiz",
+      "chapterId": 5,
+      "lessonCode": "5.2",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh CĐ I - Bài 2",
+        "en": "Quick Quiz CĐ I - Bài 2"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd1-l5.2-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Cường độ trường hấp dẫn tại một điểm được định nghĩa là",
+            "en": "The gravitational field strength at a point is defined as"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "g = F<sub>hd</sub>·m",
+              "en": "g = F<sub>hd</sub>·m"
+            },
+            {
+              "index": 1,
+              "vi": "g = F<sub>hd</sub>/m",
+              "en": "g = F<sub>hd</sub>/m"
+            },
+            {
+              "index": 2,
+              "vi": "g = m/F<sub>hd</sub>",
+              "en": "g = m/F<sub>hd</sub>"
+            },
+            {
+              "index": 3,
+              "vi": "g = F<sub>hd</sub>/r",
+              "en": "g = F<sub>hd</sub>/r"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Là lực hấp dẫn tác dụng lên một đơn vị khối lượng: g = F<sub>hd</sub>/m.",
+            "en": "It is the gravitational force per unit mass: g = F<sub>hd</sub>/m."
+          }
+        },
+        {
+          "code": "cd1-l5.2-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị nào sau đây KHÔNG phải của cường độ trường hấp dẫn?",
+            "en": "Which of the following is NOT a unit of gravitational field strength?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "N/kg",
+              "en": "N/kg"
+            },
+            {
+              "index": 1,
+              "vi": "m/s²",
+              "en": "m/s²"
+            },
+            {
+              "index": 2,
+              "vi": "N·m",
+              "en": "N·m"
+            },
+            {
+              "index": 3,
+              "vi": "J/(kg·m)",
+              "en": "J/(kg·m)"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "N·m (= J) là đơn vị của công/năng lượng. N/kg = m/s² = J/(kg·m).",
+            "en": "N·m (= J) is a unit of work/energy. N/kg = m/s² = J/(kg·m)."
+          }
+        },
+        {
+          "code": "cd1-l5.2-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tăng khoảng cách từ tâm Trái Đất lên gấp đôi thì cường độ trường hấp dẫn",
+            "en": "If the distance from the centre of the Earth is doubled, the gravitational field strength"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 4 lần",
+              "en": "decreases 4 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "g ∝ 1/r².",
+            "en": "g ∝ 1/r²."
+          }
+        },
+        {
+          "code": "cd1-l5.2-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đường sức của trường hấp dẫn của một vật hình cầu đồng chất là",
+            "en": "The field lines of a uniform spherical body are"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "các đường tròn đồng tâm",
+              "en": "concentric circles"
+            },
+            {
+              "index": 1,
+              "vi": "các nửa đường thẳng hướng vào tâm vật",
+              "en": "straight half-lines directed towards the centre"
+            },
+            {
+              "index": 2,
+              "vi": "các đường thẳng song song cách đều",
+              "en": "equally spaced parallel lines"
+            },
+            {
+              "index": 3,
+              "vi": "các đường cong kín",
+              "en": "closed curves"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Vectơ g luôn hướng vào tâm vật gây ra trường.",
+            "en": "The vector g always points towards the centre of the body producing the field."
+          }
+        },
+        {
+          "code": "cd1-l5.2-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Trong vùng không gian nhỏ gần mặt đất, đường sức của trường hấp dẫn là",
+            "en": "In a small region near the ground, the gravitational field lines are"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "các đường tròn",
+              "en": "circles"
+            },
+            {
+              "index": 1,
+              "vi": "các đường thẳng song song, cách đều",
+              "en": "equally spaced parallel lines"
+            },
+            {
+              "index": 2,
+              "vi": "các đường thẳng cắt nhau",
+              "en": "intersecting lines"
+            },
+            {
+              "index": 3,
+              "vi": "các đường xoắn ốc",
+              "en": "spirals"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "g gần như không đổi nên trường hấp dẫn đều: đường sức song song, cách đều.",
+            "en": "g is practically constant, so the field is uniform: the field lines are parallel and equally spaced."
+          }
+        }
+      ]
+    },
+    {
+      "code": "cd1-l5.3-quiz",
+      "chapterId": 5,
+      "lessonCode": "5.3",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh CĐ I - Bài 3",
+        "en": "Quick Quiz CĐ I - Bài 3"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd1-l5.3-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Công của trọng lực khi vật dịch chuyển từ B đến C",
+            "en": "The work of gravity when a body moves from B to C"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "phụ thuộc hình dạng đường đi",
+              "en": "depends on the shape of the path"
+            },
+            {
+              "index": 1,
+              "vi": "chỉ phụ thuộc vị trí điểm đầu và điểm cuối",
+              "en": "depends only on the initial and final positions"
+            },
+            {
+              "index": 2,
+              "vi": "luôn bằng không",
+              "en": "is always zero"
+            },
+            {
+              "index": 3,
+              "vi": "phụ thuộc thời gian chuyển động",
+              "en": "depends on the time taken"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Trọng lực là lực thế: A = mgh<sub>B</sub> − mgh<sub>C</sub>.",
+            "en": "Gravity is a conservative force: A = mgh<sub>B</sub> − mgh<sub>C</sub>."
+          }
+        },
+        {
+          "code": "cd1-l5.3-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Biểu thức thế năng hấp dẫn của vật m trong trường của vật M (mốc ở vô cùng) là",
+            "en": "The gravitational potential energy of a mass m in the field of M (zero at infinity) is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "W = GMm/r",
+              "en": "W = GMm/r"
+            },
+            {
+              "index": 1,
+              "vi": "W = −GMm/r",
+              "en": "W = −GMm/r"
+            },
+            {
+              "index": 2,
+              "vi": "W = −GMm/r²",
+              "en": "W = −GMm/r²"
+            },
+            {
+              "index": 3,
+              "vi": "W = mgh",
+              "en": "W = mgh"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "W = −GMm/r (âm). W = mgh chỉ đúng gần mặt đất.",
+            "en": "W = −GMm/r (negative). W = mgh holds only near the ground."
+          }
+        },
+        {
+          "code": "cd1-l5.3-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị của thế hấp dẫn là",
+            "en": "The unit of gravitational potential is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "N/kg",
+              "en": "N/kg"
+            },
+            {
+              "index": 1,
+              "vi": "J",
+              "en": "J"
+            },
+            {
+              "index": 2,
+              "vi": "J/kg",
+              "en": "J/kg"
+            },
+            {
+              "index": 3,
+              "vi": "N·m",
+              "en": "N·m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Φ = W/m nên đơn vị J/kg (= m²/s²).",
+            "en": "Φ = W/m, so the unit is J/kg (= m²/s²)."
+          }
+        },
+        {
+          "code": "cd1-l5.3-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tốc độ vũ trụ cấp 1 của Trái Đất xấp xỉ",
+            "en": "The first cosmic speed of the Earth is approximately"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "3,1 km/s",
+              "en": "3.1 km/s"
+            },
+            {
+              "index": 1,
+              "vi": "7,9 km/s",
+              "en": "7.9 km/s"
+            },
+            {
+              "index": 2,
+              "vi": "11,2 km/s",
+              "en": "11.2 km/s"
+            },
+            {
+              "index": 3,
+              "vi": "16,7 km/s",
+              "en": "16.7 km/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "v<sub>1</sub> = √(gR) ≈ 7,9 km/s.",
+            "en": "v<sub>1</sub> = √(gR) ≈ 7.9 km/s."
+          }
+        },
+        {
+          "code": "cd1-l5.3-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Vệ tinh địa tĩnh có đặc điểm nào sau đây?",
+            "en": "Which of the following describes a geostationary satellite?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Quỹ đạo tròn trên xích đạo, chu kì 24 h",
+              "en": "Circular orbit above the equator, period 24 h"
+            },
+            {
+              "index": 1,
+              "vi": "Quỹ đạo elip qua hai cực, chu kì 90 phút",
+              "en": "Elliptical polar orbit, period 90 min"
+            },
+            {
+              "index": 2,
+              "vi": "Quỹ đạo tròn bay sát mặt đất",
+              "en": "Circular orbit just above the ground"
+            },
+            {
+              "index": 3,
+              "vi": "Đứng yên so với Mặt Trời",
+              "en": "At rest relative to the Sun"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Chu kì bằng chu kì tự quay của Trái Đất nên vệ tinh “đứng yên” so với mặt đất.",
+            "en": "Its period equals the Earth's rotation period, so it appears at rest relative to the ground."
+          }
+        }
+      ]
+    },
+    {
+      "code": "cd1-test",
+      "chapterId": 5,
+      "lessonCode": null,
+      "testType": "chapter_test",
+      "title": {
+        "vi": "Kiểm tra Chuyên đề I: Trường hấp dẫn",
+        "en": "Topic I Test: The gravitational field"
+      },
+      "timeLimitSec": 720,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "cd1-test-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tăng khối lượng của mỗi vật lên gấp đôi (khoảng cách không đổi) thì lực hấp dẫn giữa hai vật",
+            "en": "If the mass of each body is doubled (distance unchanged), the gravitational force between them"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "tăng 4 lần",
+              "en": "increases 4 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "F ∝ m<sub>1</sub>m<sub>2</sub> nên tăng 2·2 = 4 lần.",
+            "en": "F ∝ m<sub>1</sub>m<sub>2</sub>, so it increases 2·2 = 4 times."
+          }
+        },
+        {
+          "code": "cd1-test-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tăng khoảng cách giữa hai vật lên gấp 3 thì lực hấp dẫn giữa chúng",
+            "en": "If the distance between two bodies is tripled, the gravitational force between them"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "giảm 3 lần",
+              "en": "decreases 3 times"
+            },
+            {
+              "index": 1,
+              "vi": "giảm 6 lần",
+              "en": "decreases 6 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 9 lần",
+              "en": "decreases 9 times"
+            },
+            {
+              "index": 3,
+              "vi": "tăng 9 lần",
+              "en": "increases 9 times"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "F ∝ 1/r².",
+            "en": "F ∝ 1/r²."
+          }
+        },
+        {
+          "code": "cd1-test-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Cho g<sub>0</sub> = 9,81 m/s², R = 6400 km, G = 6,67·10<sup>−11</sup> N·m²/kg². Khối lượng Trái Đất xấp xỉ",
+            "en": "Given g<sub>0</sub> = 9.81 m/s², R = 6400 km, G = 6.67·10<sup>−11</sup> N·m²/kg², the mass of the Earth is approximately"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "6,0·10<sup>21</sup> kg",
+              "en": "6.0·10<sup>21</sup> kg"
+            },
+            {
+              "index": 1,
+              "vi": "6,0·10<sup>24</sup> kg",
+              "en": "6.0·10<sup>24</sup> kg"
+            },
+            {
+              "index": 2,
+              "vi": "6,0·10<sup>27</sup> kg",
+              "en": "6.0·10<sup>27</sup> kg"
+            },
+            {
+              "index": 3,
+              "vi": "9,8·10<sup>24</sup> kg",
+              "en": "9.8·10<sup>24</sup> kg"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "M = g<sub>0</sub>R²/G ≈ 6,0·10<sup>24</sup> kg.",
+            "en": "M = g<sub>0</sub>R²/G ≈ 6.0·10<sup>24</sup> kg."
+          }
+        },
+        {
+          "code": "cd1-test-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Cường độ trường hấp dẫn được đo bằng đơn vị",
+            "en": "Gravitational field strength is measured in"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "N·kg",
+              "en": "N·kg"
+            },
+            {
+              "index": 1,
+              "vi": "N/kg",
+              "en": "N/kg"
+            },
+            {
+              "index": 2,
+              "vi": "kg/N",
+              "en": "kg/N"
+            },
+            {
+              "index": 3,
+              "vi": "J·kg",
+              "en": "J·kg"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "g = F/m, đơn vị N/kg.",
+            "en": "g = F/m, so the unit is N/kg."
+          }
+        },
+        {
+          "code": "cd1-test-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Ở độ cao bằng bán kính Trái Đất (h = R) cường độ trường hấp dẫn của Trái Đất xấp xỉ (g<sub>0</sub> = 9,81 N/kg)",
+            "en": "At a height equal to the Earth's radius (h = R) the Earth's gravitational field strength is approximately (g<sub>0</sub> = 9.81 N/kg)"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "9,81 N/kg",
+              "en": "9.81 N/kg"
+            },
+            {
+              "index": 1,
+              "vi": "4,9 N/kg",
+              "en": "4.9 N/kg"
+            },
+            {
+              "index": 2,
+              "vi": "2,45 N/kg",
+              "en": "2.45 N/kg"
+            },
+            {
+              "index": 3,
+              "vi": "1,09 N/kg",
+              "en": "1.09 N/kg"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "r = 2R nên g = g<sub>0</sub>/4 ≈ 2,45 N/kg.",
+            "en": "r = 2R, so g = g<sub>0</sub>/4 ≈ 2.45 N/kg."
+          }
+        },
+        {
+          "code": "cd1-test-q6",
+          "sortOrder": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Vectơ cường độ trường hấp dẫn của Trái Đất tại một điểm luôn",
+            "en": "The vector of the Earth's gravitational field strength at a point always"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "hướng ra xa tâm Trái Đất",
+              "en": "points away from the centre of the Earth"
+            },
+            {
+              "index": 1,
+              "vi": "hướng vào tâm Trái Đất",
+              "en": "points towards the centre of the Earth"
+            },
+            {
+              "index": 2,
+              "vi": "tiếp tuyến với mặt đất",
+              "en": "is tangent to the ground"
+            },
+            {
+              "index": 3,
+              "vi": "hướng về phía Mặt Trăng",
+              "en": "points towards the Moon"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Lực hấp dẫn là lực hút nên g hướng vào tâm vật gây ra trường.",
+            "en": "Gravity is attractive, so g points towards the centre of the body producing the field."
+          }
+        },
+        {
+          "code": "cd1-test-q7",
+          "sortOrder": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Trên Mộc tinh g = 24,79 N/kg. Một người khối lượng 50 kg có trọng lượng xấp xỉ",
+            "en": "On Jupiter g = 24.79 N/kg. A person of mass 50 kg has a weight of about"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "490 N",
+              "en": "490 N"
+            },
+            {
+              "index": 1,
+              "vi": "1240 N",
+              "en": "1240 N"
+            },
+            {
+              "index": 2,
+              "vi": "124 N",
+              "en": "124 N"
+            },
+            {
+              "index": 3,
+              "vi": "2480 N",
+              "en": "2480 N"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "P = mg = 50·24,79 ≈ 1240 N.",
+            "en": "P = mg = 50·24.79 ≈ 1240 N."
+          }
+        },
+        {
+          "code": "cd1-test-q8",
+          "sortOrder": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tốc độ tối thiểu để một vật chuyển động tròn sát mặt đất quanh Trái Đất là",
+            "en": "The speed needed for a body to move in a circle just above the ground around the Earth is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "7,9 km/s",
+              "en": "7.9 km/s"
+            },
+            {
+              "index": 1,
+              "vi": "11,2 km/s",
+              "en": "11.2 km/s"
+            },
+            {
+              "index": 2,
+              "vi": "16,7 km/s",
+              "en": "16.7 km/s"
+            },
+            {
+              "index": 3,
+              "vi": "3,1 km/s",
+              "en": "3.1 km/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Tốc độ vũ trụ cấp 1: v<sub>1</sub> = √(gR) ≈ 7,9 km/s.",
+            "en": "The first cosmic speed: v<sub>1</sub> = √(gR) ≈ 7.9 km/s."
+          }
+        },
+        {
+          "code": "cd1-test-q9",
+          "sortOrder": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Vệ tinh địa tĩnh quay quanh Trái Đất với chu kì",
+            "en": "A geostationary satellite orbits the Earth with a period of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "1,5 giờ",
+              "en": "1.5 hours"
+            },
+            {
+              "index": 1,
+              "vi": "12 giờ",
+              "en": "12 hours"
+            },
+            {
+              "index": 2,
+              "vi": "24 giờ",
+              "en": "24 hours"
+            },
+            {
+              "index": 3,
+              "vi": "1 năm",
+              "en": "1 year"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Bằng chu kì tự quay của Trái Đất, 24 h.",
+            "en": "It equals the Earth's rotation period, 24 h."
+          }
+        },
+        {
+          "code": "cd1-test-q10",
+          "sortOrder": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Thế năng hấp dẫn W = −GMm/r mang dấu âm vì",
+            "en": "The gravitational potential energy W = −GMm/r is negative because"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "lực hấp dẫn là lực đẩy",
+              "en": "gravity is repulsive"
+            },
+            {
+              "index": 1,
+              "vi": "mốc thế năng được chọn ở vô cùng bằng 0",
+              "en": "the zero of energy is chosen at infinity"
+            },
+            {
+              "index": 2,
+              "vi": "khối lượng m âm",
+              "en": "the mass m is negative"
+            },
+            {
+              "index": 3,
+              "vi": "r âm",
+              "en": "r is negative"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Chọn W(∞) = 0; vật càng gần M thì năng lượng càng thấp hơn mốc nên W < 0.",
+            "en": "With W(∞) = 0, a body closer to M has less energy than at infinity, so W < 0."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿:root{
+:root{
   --bg:#eaf6ff;--card:#fff;--ink:#1c2333;--mute:#5d6882;--line:#e3e8f2;
   --brand:#4f46e5;--brand2:#06b6d4;--ok:#16a34a;--okbg:#e8f8ee;--bad:#dc2626;--badbg:#fdeceb;--warn:#f59e0b;
   --c1:#3b82f6;--c2:#0ea5a4;--c3:#f59e0b;--c4:#a855f7;
@@ -257,3 +257,9 @@ body:has(.modal.gate){overflow:hidden}
 .auth-logout:hover{filter:brightness(.97);transform:translateY(-1px)}
 [data-theme=dark] .auth-modal{background:rgba(2,6,23,.68)}
 [data-theme=dark] .auth-card{box-shadow:0 24px 60px rgba(0,0,0,.55)}
+
+/* Trạng thái lưu nháp bài kiểm tra */
+.draft-st{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+.draft-st.ok{background:var(--okbg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 28%,transparent)}
+.draft-st.saving{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 25%,transparent)}
+.draft-st.warn{background:var(--badbg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 28%,transparent)}

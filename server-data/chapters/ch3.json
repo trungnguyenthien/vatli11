@@ -1,0 +1,405 @@
+{
+  "schemaVersion": "1.0",
+  "id": 3,
+  "code": "ch3",
+  "kind": "chapter",
+  "romanNumeral": null,
+  "sortOrder": 3,
+  "color": "#f59e0b",
+  "icon": "⚡",
+  "title": {
+    "vi": "Điện trường",
+    "en": "Electric field"
+  },
+  "description": {
+    "vi": "Lực Coulomb, điện trường, điện thế, tụ điện.",
+    "en": null
+  },
+  "chapterTestCode": "ch3-test",
+  "lessons": [
+    {
+      "id": "3.1",
+      "displayNo": null,
+      "sortOrder": 1,
+      "title": {
+        "vi": "Lực tương tác giữa các điện tích",
+        "en": "Force between electric charges"
+      },
+      "goal": {
+        "vi": "Phát biểu và vận dụng định luật Coulomb; xác định phương, chiều lực tương tác.",
+        "en": null
+      },
+      "simKey": "coulomb",
+      "quizTestCode": "ch3-l3.1-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong3_Bai1_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<p>Có hai loại điện tích: dương và âm. <b>Cùng dấu thì đẩy, trái dấu thì hút.</b> Vật nhiễm điện do cọ xát (electron chuyển từ vật này sang vật khác), do tiếp xúc, do hưởng ứng.</p>\n<div class=\"fm\">F = k<span class=\"fr\"><span>|q<sub>1</sub>q<sub>2</sub>|</span><span>ε r²</span></span><small>k = 9·10<sup>9</sup> N·m²/C² ; ε = 1 trong chân không/không khí</small></div>\n<ul><li>Phương: đường thẳng nối hai điện tích. Độ lớn tỉ lệ với tích |q<sub>1</sub>q<sub>2</sub>| và <b>tỉ lệ nghịch với r²</b>.</li>\n<li>Đặt trong điện môi (ε > 1) lực giảm ε lần.</li></ul>\n<div class=\"note tip\">Đổi đơn vị: 1 µC = 10<sup>−6</sup> C; 1 nC = 10<sup>−9</sup> C; 1 cm = 10<sup>−2</sup> m.</div></div>",
+        "en": "<div class=\"prose\">\n<p>There are two kinds of electric charge: positive and negative. <b>Like charges repel, unlike charges attract.</b> A body becomes charged by friction (electrons move from one body to the other), by contact, or by induction.</p>\n<div class=\"fm\">F = k<span class=\"fr\"><span>|q<sub>1</sub>q<sub>2</sub>|</span><span>ε r²</span></span><small>k = 9·10<sup>9</sup> N·m²/C² ; ε = 1 in vacuum/air</small></div>\n<ul><li>Direction: along the line joining the charges. Magnitude proportional to |q<sub>1</sub>q<sub>2</sub>| and <b>inversely proportional to r²</b>.</li>\n<li>In a dielectric (ε > 1) the force is ε times smaller.</li></ul>\n<div class=\"note tip\">Unit conversions: 1 µC = 10<sup>−6</sup> C; 1 nC = 10<sup>−9</sup> C; 1 cm = 10<sup>−2</sup> m.</div></div>"
+      },
+      "summaryEn": "Like charges repel and unlike charges attract. Coulomb's law gives the force between two point charges: F = k|q₁q₂|/(εr²), where k = 9×10⁹ N·m²/C². The force is inversely proportional to the square of the distance.",
+      "vocab": [
+        {
+          "vi": "điện tích",
+          "en": "electric charge"
+        },
+        {
+          "vi": "điện tích điểm",
+          "en": "point charge"
+        },
+        {
+          "vi": "lực đẩy",
+          "en": "repulsive force"
+        },
+        {
+          "vi": "lực hút",
+          "en": "attractive force"
+        },
+        {
+          "vi": "điện môi",
+          "en": "dielectric"
+        },
+        {
+          "vi": "định luật Coulomb",
+          "en": "Coulomb's law"
+        }
+      ],
+      "examples": [
+        {
+          "id": "3.1-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Hai điện tích q<sub>1</sub> = 2 µC và q<sub>2</sub> = −3 µC đặt cách nhau 30 cm trong không khí. Tính lực tương tác và cho biết hút hay đẩy.",
+            "en": "Two charges q<sub>1</sub> = 2 µC and q<sub>2</sub> = −3 µC are 30 cm apart in air. Find the force between them and say whether it is attractive or repulsive."
+          },
+          "hint": {
+            "vi": "Đổi sang C và m. Hai điện tích trái dấu.",
+            "en": "Convert to C and m. The charges have opposite signs."
+          },
+          "solution": {
+            "vi": "F = 9·10<sup>9</sup>·(2·10<sup>−6</sup>·3·10<sup>−6</sup>)/0,3² = 9·10<sup>9</sup>·6·10<sup>−12</sup>/0,09 = 0,6 N; lực hút (trái dấu).",
+            "en": "F = 9·10<sup>9</sup>·(2·10<sup>−6</sup>·3·10<sup>−6</sup>)/0.3² = 9·10<sup>9</sup>·6·10<sup>−12</sup>/0.09 = 0.6 N; it is attractive (opposite signs)."
+          }
+        },
+        {
+          "id": "3.1-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Tăng khoảng cách giữa hai điện tích lên 3 lần thì lực thay đổi thế nào?",
+            "en": "How does the force change if the distance between two charges is tripled?"
+          },
+          "hint": {
+            "vi": "F ∝ 1/r².",
+            "en": "F ∝ 1/r²."
+          },
+          "solution": {
+            "vi": "F giảm 3² = 9 lần.",
+            "en": "F decreases 3² = 9 times."
+          }
+        },
+        {
+          "id": "3.1-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Đặt hai điện tích trong dầu có ε = 2 (cùng khoảng cách) thì lực thay đổi thế nào?",
+            "en": "The two charges are placed in oil with ε = 2 (same distance). How does the force change?"
+          },
+          "hint": {
+            "vi": "ε nằm ở mẫu số.",
+            "en": "ε is in the denominator."
+          },
+          "solution": {
+            "vi": "Lực giảm 2 lần.",
+            "en": "The force decreases 2 times."
+          }
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "displayNo": null,
+      "sortOrder": 2,
+      "title": {
+        "vi": "Điện trường",
+        "en": "Electric field"
+      },
+      "goal": {
+        "vi": "Nêu khái niệm điện trường, cường độ điện trường; vẽ đường sức; tính E của điện tích điểm và điện trường đều.",
+        "en": null
+      },
+      "simKey": "efield",
+      "quizTestCode": "ch3-l3.2-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong3_Bai2_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<p>Điện trường là môi trường vật chất bao quanh điện tích, <b>truyền lực điện</b> lên điện tích khác đặt trong nó.</p>\n<div class=\"fm\">E = <span class=\"fr\"><span>F</span><span>q</span></span>  (N/C = V/m)<small>E cùng chiều F nếu q > 0, ngược chiều nếu q < 0</small></div>\n<div class=\"fm\">E = k<span class=\"fr\"><span>|Q|</span><span>ε r²</span></span><small>điện tích điểm Q</small></div>\n<ul><li><b>Đường sức điện</b>: tiếp tuyến tại mỗi điểm trùng phương và chiều của E. Xuất phát từ điện tích dương, kết thúc ở điện tích âm; không cắt nhau; chỗ dày E lớn.</li>\n<li><b>Điện trường đều</b> (giữa hai bản phẳng song song tích điện trái dấu): đường sức song song cách đều, E = U/d.</li>\n<li>Nhiều điện tích: <b>nguyên lí chồng chất</b> E = E<sub>1</sub> + E<sub>2</sub> + … (cộng vectơ).</li></ul></div>",
+        "en": "<div class=\"prose\">\n<p>An electric field is the region of space around a charge that <b>transmits the electric force</b> to other charges placed in it.</p>\n<div class=\"fm\">E = <span class=\"fr\"><span>F</span><span>q</span></span>  (N/C = V/m)<small>E has the direction of F if q > 0, the opposite direction if q < 0</small></div>\n<div class=\"fm\">E = k<span class=\"fr\"><span>|Q|</span><span>ε r²</span></span><small>point charge Q</small></div>\n<ul><li><b>Field lines</b>: the tangent at each point has the direction of E. They start on positive charges and end on negative charges; they never cross; where they are denser E is larger.</li>\n<li><b>Uniform field</b> (between two parallel charged plates of opposite sign): parallel, equally spaced field lines, E = U/d.</li>\n<li>Several charges: <b>principle of superposition</b> E = E<sub>1</sub> + E<sub>2</sub> + … (vector sum).</li></ul></div>"
+      },
+      "summaryEn": "An electric field is the region around a charge in which it exerts forces. Field strength is E = F/q. For a point charge Q, E = k|Q|/(εr²). Field lines leave positive charges and end on negative charges. Between two parallel plates the field is uniform: E = U/d.",
+      "vocab": [
+        {
+          "vi": "điện trường",
+          "en": "electric field"
+        },
+        {
+          "vi": "cường độ điện trường",
+          "en": "electric field strength"
+        },
+        {
+          "vi": "đường sức điện",
+          "en": "field line"
+        },
+        {
+          "vi": "điện trường đều",
+          "en": "uniform field"
+        },
+        {
+          "vi": "hiệu điện thế",
+          "en": "voltage"
+        }
+      ],
+      "examples": [
+        {
+          "id": "3.2-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Điện tích q = 2 µC đặt trong điện trường chịu lực F = 0,04 N. Tính E.",
+            "en": "A charge q = 2 µC in an electric field experiences a force F = 0.04 N. Find E."
+          },
+          "hint": {
+            "vi": "E = F/q.",
+            "en": "E = F/q."
+          },
+          "solution": {
+            "vi": "E = 0,04/(2·10<sup>−6</sup>) = 2·10<sup>4</sup> V/m.",
+            "en": "E = 0.04/(2·10<sup>−6</sup>) = 2·10<sup>4</sup> V/m."
+          }
+        },
+        {
+          "id": "3.2-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Tính E tại điểm cách điện tích Q = 4 nC một khoảng 20 cm trong không khí.",
+            "en": "Find E at a point 20 cm from a charge Q = 4 nC in air."
+          },
+          "hint": {
+            "vi": "E = kQ/r².",
+            "en": "E = kQ/r²."
+          },
+          "solution": {
+            "vi": "E = 9·10<sup>9</sup>·4·10<sup>−9</sup>/0,2² = 900 V/m.",
+            "en": "E = 9·10<sup>9</sup>·4·10<sup>−9</sup>/0.2² = 900 V/m."
+          }
+        },
+        {
+          "id": "3.2-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Hai bản kim loại cách nhau 2 cm, hiệu điện thế 100 V. Tính E giữa hai bản.",
+            "en": "Two metal plates are 2 cm apart with a voltage of 100 V between them. Find E between the plates."
+          },
+          "hint": {
+            "vi": "E = U/d.",
+            "en": "E = U/d."
+          },
+          "solution": {
+            "vi": "E = 100/0,02 = 5000 V/m.",
+            "en": "E = 100/0.02 = 5000 V/m."
+          }
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "displayNo": null,
+      "sortOrder": 3,
+      "title": {
+        "vi": "Điện thế, hiệu điện thế",
+        "en": "Electric potential and voltage"
+      },
+      "goal": {
+        "vi": "Tính công của lực điện trong điện trường đều; hiểu điện thế, hiệu điện thế; dùng U = Ed.",
+        "en": null
+      },
+      "simKey": "plates",
+      "quizTestCode": "ch3-l3.3-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong3_Bai3_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<div class=\"fm\">A = qEd<small>d: hình chiếu độ dời lên phương đường sức (cùng chiều E: d > 0)</small></div>\n<ul><li>Công của lực điện <b>không phụ thuộc hình dạng đường đi</b>, chỉ phụ thuộc điểm đầu, điểm cuối (lực thế).</li>\n<li>Công của lực điện bằng độ giảm thế năng: A = W<sub>M</sub> − W<sub>N</sub>.</li>\n<li>Điện thế tại M: V<sub>M</sub> = W<sub>M</sub>/q (đơn vị V).</li></ul>\n<div class=\"fm\">U<sub>MN</sub> = V<sub>M</sub> − V<sub>N</sub> = <span class=\"fr\"><span>A<sub>MN</sub></span><span>q</span></span>  ;  U = Ed<small>1 V = 1 J/1 C</small></div>\n<div class=\"note tip\">Điện tích dương chuyển động từ nơi điện thế cao đến nơi điện thế thấp (cùng chiều đường sức); điện tích âm thì ngược lại.</div></div>",
+        "en": "<div class=\"prose\">\n<div class=\"fm\">A = qEd<small>d: projection of the displacement on the field line (along E: d > 0)</small></div>\n<ul><li>The work of the electric force <b>does not depend on the path</b>, only on the start and end points (a conservative force).</li>\n<li>The work of the electric force equals the decrease in potential energy: A = W<sub>M</sub> − W<sub>N</sub>.</li>\n<li>Potential at M: V<sub>M</sub> = W<sub>M</sub>/q (unit V).</li></ul>\n<div class=\"fm\">U<sub>MN</sub> = V<sub>M</sub> − V<sub>N</sub> = <span class=\"fr\"><span>A<sub>MN</sub></span><span>q</span></span>  ;  U = Ed<small>1 V = 1 J/1 C</small></div>\n<div class=\"note tip\">A positive charge moves from high potential to low potential (along the field lines); a negative charge does the opposite.</div></div>"
+      },
+      "summaryEn": "In a uniform field the work done by the electric force moving a charge q a distance d along a field line is A = qEd. The voltage between two points is U = A/q = Ed. Work and energy are related: A = −ΔW.",
+      "vocab": [
+        {
+          "vi": "công của lực điện",
+          "en": "work of the electric force"
+        },
+        {
+          "vi": "thế năng điện",
+          "en": "electric potential energy"
+        },
+        {
+          "vi": "điện thế",
+          "en": "electric potential"
+        },
+        {
+          "vi": "hiệu điện thế",
+          "en": "potential difference (voltage)"
+        },
+        {
+          "vi": "vôn",
+          "en": "volt"
+        }
+      ],
+      "examples": [
+        {
+          "id": "3.3-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Electron (q = −1,6·10<sup>−19</sup> C) di chuyển ngược chiều đường sức 2 cm trong điện trường đều E = 1000 V/m. Tính công của lực điện.",
+            "en": "An electron (q = −1.6·10<sup>−19</sup> C) moves 2 cm against the field lines in a uniform field E = 1000 V/m. Find the work done by the electric force."
+          },
+          "hint": {
+            "vi": "Ngược chiều E nên d = −0,02 m; A = qEd.",
+            "en": "Against E means d = −0.02 m; A = qEd."
+          },
+          "solution": {
+            "vi": "A = (−1,6·10<sup>−19</sup>)·1000·(−0,02) = 3,2·10<sup>−18</sup> J (dương: electron đi ngược chiều E là thuận chiều lực).",
+            "en": "A = (−1.6·10<sup>−19</sup>)·1000·(−0.02) = 3.2·10<sup>−18</sup> J (positive: the electron moves in the direction of the force on it)."
+          }
+        },
+        {
+          "id": "3.3-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Điện tích 2 µC di chuyển giữa hai điểm có U = 50 V. Tính công của lực điện.",
+            "en": "A 2 µC charge moves between two points with U = 50 V. Find the work done by the electric force."
+          },
+          "hint": {
+            "vi": "A = qU.",
+            "en": "A = qU."
+          },
+          "solution": {
+            "vi": "A = 2·10<sup>−6</sup>·50 = 10<sup>−4</sup> J.",
+            "en": "A = 2·10<sup>−6</sup>·50 = 10<sup>−4</sup> J."
+          }
+        },
+        {
+          "id": "3.3-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "E = 4000 V/m, hai điểm cách nhau 0,5 cm dọc đường sức. Tính hiệu điện thế.",
+            "en": "E = 4000 V/m and two points are 0.5 cm apart along a field line. Find the voltage between them."
+          },
+          "hint": {
+            "vi": "U = Ed.",
+            "en": "U = Ed."
+          },
+          "solution": {
+            "vi": "U = 4000·0,005 = 20 V.",
+            "en": "U = 4000·0.005 = 20 V."
+          }
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "displayNo": null,
+      "sortOrder": 4,
+      "title": {
+        "vi": "Tụ điện",
+        "en": "Capacitors"
+      },
+      "goal": {
+        "vi": "Nêu cấu tạo, điện dung và năng lượng của tụ điện; tính C, Q, W.",
+        "en": null
+      },
+      "simKey": "cap",
+      "quizTestCode": "ch3-l3.4-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong3_Bai4_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\">\n<p>Tụ điện gồm hai vật dẫn (bản tụ) đặt gần nhau, ngăn cách bởi điện môi. Dùng để tích điện và phóng điện (đèn flash, mạch điện tử).</p>\n<div class=\"fm\">C = <span class=\"fr\"><span>Q</span><span>U</span></span>  (F)<small>1 µF = 10<sup>−6</sup> F ; 1 nF = 10<sup>−9</sup> F ; 1 pF = 10<sup>−12</sup> F</small></div>\n<div class=\"fm\">C = <span class=\"fr\"><span>ε S</span><span>4π k d</span></span><small>tụ phẳng: S diện tích bản, d khoảng cách giữa hai bản (ε<sub>0</sub> = 1/(4πk) ≈ 8,85·10<sup>−12</sup> F/m)</small></div>\n<div class=\"fm\">W = ½CU² = ½QU = <span class=\"fr\"><span>Q²</span><span>2C</span></span></div>\n<div class=\"note\">Điện dung chỉ phụ thuộc cấu tạo tụ (S, d, ε), không phụ thuộc Q, U.</div></div>",
+        "en": "<div class=\"prose\">\n<p>A capacitor consists of two conductors (plates) placed close together and separated by a dielectric. It is used to store and release charge (camera flashes, electronic circuits).</p>\n<div class=\"fm\">C = <span class=\"fr\"><span>Q</span><span>U</span></span>  (F)<small>1 µF = 10<sup>−6</sup> F ; 1 nF = 10<sup>−9</sup> F ; 1 pF = 10<sup>−12</sup> F</small></div>\n<div class=\"fm\">C = <span class=\"fr\"><span>ε S</span><span>4π k d</span></span><small>parallel-plate capacitor: S plate area, d plate separation (ε<sub>0</sub> = 1/(4πk) ≈ 8.85·10<sup>−12</sup> F/m)</small></div>\n<div class=\"fm\">W = ½CU² = ½QU = <span class=\"fr\"><span>Q²</span><span>2C</span></span></div>\n<div class=\"note\">The capacitance depends only on the construction of the capacitor (S, d, ε), not on Q or U.</div></div>"
+      },
+      "summaryEn": "A capacitor stores charge. Its capacitance is C = Q/U. For a parallel-plate capacitor C = εS/(4πkd): it increases with plate area and dielectric constant and decreases with separation. The stored energy is W = ½CU².",
+      "vocab": [
+        {
+          "vi": "tụ điện",
+          "en": "capacitor"
+        },
+        {
+          "vi": "điện dung",
+          "en": "capacitance"
+        },
+        {
+          "vi": "bản tụ",
+          "en": "plate"
+        },
+        {
+          "vi": "điện tích của tụ",
+          "en": "charge stored"
+        },
+        {
+          "vi": "năng lượng tụ điện",
+          "en": "stored energy"
+        },
+        {
+          "vi": "farad",
+          "en": "farad"
+        }
+      ],
+      "examples": [
+        {
+          "id": "3.4-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Tụ điện tích được điện tích 6 µC khi hiệu điện thế 3 V. Tính điện dung.",
+            "en": "A capacitor stores a charge of 6 µC when the voltage is 3 V. Find its capacitance."
+          },
+          "hint": {
+            "vi": "C = Q/U.",
+            "en": "C = Q/U."
+          },
+          "solution": {
+            "vi": "C = 6·10<sup>−6</sup>/3 = 2·10<sup>−6</sup> F = 2 µF.",
+            "en": "C = 6·10<sup>−6</sup>/3 = 2·10<sup>−6</sup> F = 2 µF."
+          }
+        },
+        {
+          "id": "3.4-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Tụ 10 µF nối với nguồn 12 V. Tính năng lượng tích trữ.",
+            "en": "A 10 µF capacitor is connected to a 12 V source. Find the energy stored."
+          },
+          "hint": {
+            "vi": "W = ½CU².",
+            "en": "W = ½CU²."
+          },
+          "solution": {
+            "vi": "W = ½·10·10<sup>−6</sup>·12² = 7,2·10<sup>−4</sup> J.",
+            "en": "W = ½·10·10<sup>−6</sup>·12² = 7.2·10<sup>−4</sup> J."
+          }
+        },
+        {
+          "id": "3.4-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Tụ phẳng, tăng khoảng cách hai bản lên gấp đôi (các yếu tố khác không đổi). C thay đổi ra sao?",
+            "en": "For a parallel-plate capacitor, the distance between the plates is doubled (everything else unchanged). How does C change?"
+          },
+          "hint": {
+            "vi": "C ∝ 1/d.",
+            "en": "C ∝ 1/d."
+          },
+          "solution": {
+            "vi": "C giảm 2 lần.",
+            "en": "C decreases 2 times."
+          }
+        }
+      ]
+    }
+  ]
+}

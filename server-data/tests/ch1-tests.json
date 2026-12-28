@@ -1,0 +1,1277 @@
+{
+  "schemaVersion": "1.0",
+  "chapterId": 1,
+  "chapterCode": "ch1",
+  "tests": [
+    {
+      "code": "ch1-l1.1-quiz",
+      "chapterId": 1,
+      "lessonCode": "1.1",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 1.1",
+        "en": "Quick Quiz Bài 1.1"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch1-l1.1-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đại lượng nào sau đây cho biết số dao động toàn phần thực hiện trong 1 giây?",
+            "en": "Which quantity gives the number of complete oscillations made in one second?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Chu kì",
+              "en": "Period"
+            },
+            {
+              "index": 1,
+              "vi": "Tần số",
+              "en": "Frequency"
+            },
+            {
+              "index": 2,
+              "vi": "Biên độ",
+              "en": "Amplitude"
+            },
+            {
+              "index": 3,
+              "vi": "Pha ban đầu",
+              "en": "Initial phase"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Tần số f (Hz) là số dao động toàn phần trong 1 s.",
+            "en": "The frequency f (Hz) is the number of complete oscillations per second."
+          }
+        },
+        {
+          "code": "ch1-l1.1-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Vật dao động điều hòa x = 5cos(2πt) cm. Chu kì dao động là",
+            "en": "A body oscillates with x = 5cos(2πt) cm. Its period is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,5 s",
+              "en": "0.5 s"
+            },
+            {
+              "index": 1,
+              "vi": "1 s",
+              "en": "1 s"
+            },
+            {
+              "index": 2,
+              "vi": "2 s",
+              "en": "2 s"
+            },
+            {
+              "index": 3,
+              "vi": "2π s",
+              "en": "2π s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "ω = 2π rad/s ⇒ T = 2π/ω = 1 s.",
+            "en": "ω = 2π rad/s ⇒ T = 2π/ω = 1 s."
+          }
+        },
+        {
+          "code": "ch1-l1.1-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi vật dao động điều hòa đi qua vị trí cân bằng thì",
+            "en": "When a body in simple harmonic motion passes through the equilibrium position,"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "gia tốc có độ lớn cực đại",
+              "en": "its acceleration has maximum magnitude"
+            },
+            {
+              "index": 1,
+              "vi": "tốc độ cực đại",
+              "en": "its speed is maximum"
+            },
+            {
+              "index": 2,
+              "vi": "li độ cực đại",
+              "en": "its displacement is maximum"
+            },
+            {
+              "index": 3,
+              "vi": "tốc độ bằng 0",
+              "en": "its speed is zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Tại VTCB x = 0 nên a = −ω²x = 0, còn tốc độ đạt cực đại v = ωA.",
+            "en": "At equilibrium x = 0, so a = −ω²x = 0, while the speed is maximum: v = ωA."
+          }
+        },
+        {
+          "code": "ch1-l1.1-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Vật dao động điều hòa với biên độ 4 cm. Quãng đường vật đi được trong nửa chu kì là",
+            "en": "A body in simple harmonic motion has amplitude 4 cm. The distance it travels in half a period is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "4 cm",
+              "en": "4 cm"
+            },
+            {
+              "index": 1,
+              "vi": "8 cm",
+              "en": "8 cm"
+            },
+            {
+              "index": 2,
+              "vi": "16 cm",
+              "en": "16 cm"
+            },
+            {
+              "index": 3,
+              "vi": "2 cm",
+              "en": "2 cm"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Nửa chu kì: S = 2A = 8 cm.",
+            "en": "In half a period: s = 2A = 8 cm."
+          }
+        },
+        {
+          "code": "ch1-l1.1-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai dao động cùng tần số, độ lệch pha π là hai dao động",
+            "en": "Two oscillations of the same frequency with a phase difference of π are"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "cùng pha",
+              "en": "in phase"
+            },
+            {
+              "index": 1,
+              "vi": "vuông pha",
+              "en": "in quadrature"
+            },
+            {
+              "index": 2,
+              "vi": "ngược pha",
+              "en": "in antiphase"
+            },
+            {
+              "index": 3,
+              "vi": "lệch pha π/4",
+              "en": "π/4 out of phase"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Δφ = π (2kπ + π) là ngược pha.",
+            "en": "Δφ = π (that is, 2kπ + π) means the oscillations are in antiphase."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch1-l1.2-quiz",
+      "chapterId": 1,
+      "lessonCode": "1.2",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 1.2",
+        "en": "Quick Quiz Bài 1.2"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch1-l1.2-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Chu kì dao động của con lắc lò xo KHÔNG phụ thuộc vào",
+            "en": "The period of a spring–mass system does NOT depend on"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "khối lượng vật nặng",
+              "en": "the mass of the body"
+            },
+            {
+              "index": 1,
+              "vi": "độ cứng lò xo",
+              "en": "the spring constant"
+            },
+            {
+              "index": 2,
+              "vi": "biên độ dao động",
+              "en": "the amplitude"
+            },
+            {
+              "index": 3,
+              "vi": "cả khối lượng và độ cứng",
+              "en": "both the mass and the spring constant"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "T = 2π√(m/k) chỉ phụ thuộc m và k.",
+            "en": "T = 2π√(m/k) depends only on m and k."
+          }
+        },
+        {
+          "code": "ch1-l1.2-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tăng khối lượng vật nặng gấp 4 lần thì chu kì con lắc lò xo",
+            "en": "If the mass is increased 4 times, the period of a spring–mass system"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "tăng 4 lần",
+              "en": "increases 4 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "T ∝ √m ⇒ m×4 thì T×2.",
+            "en": "T ∝ √m, so multiplying m by 4 multiplies T by 2."
+          }
+        },
+        {
+          "code": "ch1-l1.2-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Con lắc đơn dao động nhỏ. Chu kì không phụ thuộc vào",
+            "en": "For a simple pendulum with small oscillations, the period does not depend on"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "chiều dài dây",
+              "en": "the string length"
+            },
+            {
+              "index": 1,
+              "vi": "gia tốc trọng trường",
+              "en": "the gravitational acceleration"
+            },
+            {
+              "index": 2,
+              "vi": "khối lượng vật nặng",
+              "en": "the mass of the bob"
+            },
+            {
+              "index": 3,
+              "vi": "cả l và g",
+              "en": "both l and g"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "T = 2π√(l/g) không chứa m.",
+            "en": "T = 2π√(l/g) does not contain m."
+          }
+        },
+        {
+          "code": "ch1-l1.2-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đưa con lắc đơn lên Mặt Trăng (g nhỏ hơn Trái Đất) thì chu kì",
+            "en": "If a simple pendulum is taken to the Moon (where g is smaller than on Earth), its period"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "giảm",
+              "en": "decreases"
+            },
+            {
+              "index": 1,
+              "vi": "tăng",
+              "en": "increases"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays the same"
+            },
+            {
+              "index": 3,
+              "vi": "bằng 0",
+              "en": "becomes zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "g giảm ⇒ T = 2π√(l/g) tăng.",
+            "en": "g decreases, so T = 2π√(l/g) increases."
+          }
+        },
+        {
+          "code": "ch1-l1.2-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Con lắc lò xo k = 100 N/m, m = 1 kg. Lấy π² ≈ 10. Chu kì xấp xỉ",
+            "en": "A spring–mass system has k = 100 N/m and m = 1 kg. Take π² ≈ 10. The period is approximately"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,2 s",
+              "en": "0.2 s"
+            },
+            {
+              "index": 1,
+              "vi": "0,6 s",
+              "en": "0.6 s"
+            },
+            {
+              "index": 2,
+              "vi": "1 s",
+              "en": "1 s"
+            },
+            {
+              "index": 3,
+              "vi": "2 s",
+              "en": "2 s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "T = 2π√(1/100) = 2π/10 ≈ 0,63 s.",
+            "en": "T = 2π√(1/100) = 2π/10 ≈ 0.63 s."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch1-l1.3-quiz",
+      "chapterId": 1,
+      "lessonCode": "1.3",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 1.3",
+        "en": "Quick Quiz Bài 1.3"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch1-l1.3-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Cơ năng của con lắc lò xo dao động điều hòa (không ma sát) tỉ lệ với",
+            "en": "The mechanical energy of a spring–mass system in simple harmonic motion (no friction) is proportional to"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "A",
+              "en": "A"
+            },
+            {
+              "index": 1,
+              "vi": "A²",
+              "en": "A²"
+            },
+            {
+              "index": 2,
+              "vi": "√A",
+              "en": "√A"
+            },
+            {
+              "index": 3,
+              "vi": "1/A",
+              "en": "1/A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "W = ½kA².",
+            "en": "W = ½kA²."
+          }
+        },
+        {
+          "code": "ch1-l1.3-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi vật dao động điều hòa qua vị trí biên thì",
+            "en": "When a body in simple harmonic motion is at an extreme position,"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "động năng cực đại",
+              "en": "its kinetic energy is maximum"
+            },
+            {
+              "index": 1,
+              "vi": "thế năng cực đại",
+              "en": "its potential energy is maximum"
+            },
+            {
+              "index": 2,
+              "vi": "cơ năng bằng 0",
+              "en": "its mechanical energy is zero"
+            },
+            {
+              "index": 3,
+              "vi": "thế năng bằng 0",
+              "en": "its potential energy is zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Ở biên v = 0 nên W<sub>đ</sub> = 0, W<sub>t</sub> = W.",
+            "en": "At an extreme position v = 0, so the kinetic energy is zero and the potential energy equals the total energy W."
+          }
+        },
+        {
+          "code": "ch1-l1.3-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Vật dao động với chu kì T. Động năng của vật biến thiên tuần hoàn với chu kì",
+            "en": "A body oscillates with period T. Its kinetic energy varies periodically with period"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "T/2",
+              "en": "T/2"
+            },
+            {
+              "index": 1,
+              "vi": "T",
+              "en": "T"
+            },
+            {
+              "index": 2,
+              "vi": "2T",
+              "en": "2T"
+            },
+            {
+              "index": 3,
+              "vi": "T/4",
+              "en": "T/4"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "W<sub>đ</sub> biến thiên với chu kì T/2.",
+            "en": "The kinetic energy varies with period T/2."
+          }
+        },
+        {
+          "code": "ch1-l1.3-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Biên độ tăng gấp 3 thì cơ năng",
+            "en": "If the amplitude is tripled, the mechanical energy"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 3 lần",
+              "en": "increases 3 times"
+            },
+            {
+              "index": 1,
+              "vi": "tăng 6 lần",
+              "en": "increases 6 times"
+            },
+            {
+              "index": 2,
+              "vi": "tăng 9 lần",
+              "en": "increases 9 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "W ∝ A² ⇒ ×9.",
+            "en": "W ∝ A², so it is multiplied by 9."
+          }
+        },
+        {
+          "code": "ch1-l1.3-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Con lắc có W = 0,2 J. Khi W<sub>t</sub> = 0,05 J thì W<sub>đ</sub> bằng",
+            "en": "A pendulum has a total energy W = 0.2 J. When its potential energy is 0.05 J, its kinetic energy is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,05 J",
+              "en": "0.05 J"
+            },
+            {
+              "index": 1,
+              "vi": "0,15 J",
+              "en": "0.15 J"
+            },
+            {
+              "index": 2,
+              "vi": "0,25 J",
+              "en": "0.25 J"
+            },
+            {
+              "index": 3,
+              "vi": "0,2 J",
+              "en": "0.2 J"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "W<sub>đ</sub> = W − W<sub>t</sub> = 0,15 J.",
+            "en": "Kinetic energy = W − potential energy = 0.15 J."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch1-l1.4-quiz",
+      "chapterId": 1,
+      "lessonCode": "1.4",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 1.4",
+        "en": "Quick Quiz Bài 1.4"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch1-l1.4-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Dao động tắt dần có",
+            "en": "A damped oscillation has"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "biên độ giảm dần theo thời gian",
+              "en": "an amplitude that decreases with time"
+            },
+            {
+              "index": 1,
+              "vi": "chu kì giảm dần",
+              "en": "a decreasing period"
+            },
+            {
+              "index": 2,
+              "vi": "tần số tăng dần",
+              "en": "an increasing frequency"
+            },
+            {
+              "index": 3,
+              "vi": "cơ năng tăng dần",
+              "en": "increasing mechanical energy"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Lực cản làm cơ năng và biên độ giảm dần.",
+            "en": "The resistive force makes the mechanical energy and the amplitude decrease."
+          }
+        },
+        {
+          "code": "ch1-l1.4-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hiện tượng cộng hưởng xảy ra khi",
+            "en": "Resonance occurs when"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "f > f<sub>0</sub>",
+              "en": "f > f₀"
+            },
+            {
+              "index": 1,
+              "vi": "f < f<sub>0</sub>",
+              "en": "f < f₀"
+            },
+            {
+              "index": 2,
+              "vi": "f = f<sub>0</sub>",
+              "en": "f = f₀"
+            },
+            {
+              "index": 3,
+              "vi": "ngoại lực có biên độ lớn",
+              "en": "the driving force has a large amplitude"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Điều kiện cộng hưởng: tần số ngoại lực bằng tần số riêng.",
+            "en": "Condition for resonance: the driving frequency equals the natural frequency."
+          }
+        },
+        {
+          "code": "ch1-l1.4-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tần số của dao động cưỡng bức ổn định bằng",
+            "en": "The frequency of a steady forced oscillation equals"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tần số riêng của hệ",
+              "en": "the natural frequency of the system"
+            },
+            {
+              "index": 1,
+              "vi": "tần số của ngoại lực",
+              "en": "the frequency of the driving force"
+            },
+            {
+              "index": 2,
+              "vi": "hiệu hai tần số",
+              "en": "the difference of the two frequencies"
+            },
+            {
+              "index": 3,
+              "vi": "luôn bằng 0",
+              "en": "always zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Dao động cưỡng bức có tần số bằng tần số ngoại lực.",
+            "en": "A forced oscillation has the frequency of the driving force."
+          }
+        },
+        {
+          "code": "ch1-l1.4-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Ví dụ nào là cộng hưởng CÓ LỢI?",
+            "en": "Which example is a USEFUL resonance?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Cầu rung mạnh khi gió thổi",
+              "en": "A bridge shaking strongly in the wind"
+            },
+            {
+              "index": 1,
+              "vi": "Hộp đàn khuếch đại âm",
+              "en": "A guitar body amplifying the sound"
+            },
+            {
+              "index": 2,
+              "vi": "Nhà rung khi động đất",
+              "en": "A building shaking in an earthquake"
+            },
+            {
+              "index": 3,
+              "vi": "Xe xóc khi qua đường gồ ghề",
+              "en": "A car bouncing on a bumpy road"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Hộp cộng hưởng của đàn làm âm to, rõ.",
+            "en": "The resonance box of a guitar makes the sound louder and clearer."
+          }
+        },
+        {
+          "code": "ch1-l1.4-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Bộ giảm xóc ô tô ứng dụng",
+            "en": "A car's shock absorber makes use of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "dao động duy trì",
+              "en": "maintained oscillation"
+            },
+            {
+              "index": 1,
+              "vi": "dao động tắt dần",
+              "en": "damped oscillation"
+            },
+            {
+              "index": 2,
+              "vi": "cộng hưởng",
+              "en": "resonance"
+            },
+            {
+              "index": 3,
+              "vi": "dao động tự do",
+              "en": "free oscillation"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Giảm xóc làm dao động tắt dần nhanh để xe êm.",
+            "en": "Shock absorbers make the oscillations die out quickly, so the ride is smooth."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch1-test",
+      "chapterId": 1,
+      "lessonCode": null,
+      "testType": "chapter_test",
+      "title": {
+        "vi": "Kiểm tra Chương 1: Dao động",
+        "en": "Chapter 1 Test: Oscillations"
+      },
+      "timeLimitSec": 720,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch1-test-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Vật dao động x = 8cos(5πt − π/3) cm. Khẳng định SAI là",
+            "en": "A body oscillates with x = 8cos(5πt − π/3) cm. The INCORRECT statement is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "A = 8 cm",
+              "en": "A = 8 cm"
+            },
+            {
+              "index": 1,
+              "vi": "f = 2,5 Hz",
+              "en": "f = 2.5 Hz"
+            },
+            {
+              "index": 2,
+              "vi": "φ = −π/3 rad",
+              "en": "φ = −π/3 rad"
+            },
+            {
+              "index": 3,
+              "vi": "T = 0,5 s",
+              "en": "T = 0.5 s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 3
+          },
+          "explanation": {
+            "vi": "ω = 5π ⇒ T = 2π/ω = 0,4 s.",
+            "en": "ω = 5π rad/s ⇒ T = 2π/ω = 0.4 s."
+          }
+        },
+        {
+          "code": "ch1-test-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Vật thực hiện 45 dao động trong 90 s. Chu kì là",
+            "en": "A body makes 45 oscillations in 90 s. The period is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,5 s",
+              "en": "0.5 s"
+            },
+            {
+              "index": 1,
+              "vi": "1,5 s",
+              "en": "1.5 s"
+            },
+            {
+              "index": 2,
+              "vi": "2 s",
+              "en": "2 s"
+            },
+            {
+              "index": 3,
+              "vi": "4 s",
+              "en": "4 s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "T = 90/45 = 2 s.",
+            "en": "T = 90/45 = 2 s."
+          }
+        },
+        {
+          "code": "ch1-test-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Con lắc lò xo m = 0,2 kg, k = 80 N/m. Chu kì xấp xỉ",
+            "en": "A spring–mass system has m = 0.2 kg and k = 80 N/m. The period is approximately"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,31 s",
+              "en": "0.31 s"
+            },
+            {
+              "index": 1,
+              "vi": "0,63 s",
+              "en": "0.63 s"
+            },
+            {
+              "index": 2,
+              "vi": "3,14 s",
+              "en": "3.14 s"
+            },
+            {
+              "index": 3,
+              "vi": "0,05 s",
+              "en": "0.05 s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "T = 2π√(0,2/80) ≈ 0,31 s.",
+            "en": "T = 2π√(0.2/80) ≈ 0.31 s."
+          }
+        },
+        {
+          "code": "ch1-test-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Vật dao động biên độ 5 cm, ω = 10 rad/s. Tốc độ cực đại là",
+            "en": "A body has amplitude 5 cm and ω = 10 rad/s. Its maximum speed is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,5 cm/s",
+              "en": "0.5 cm/s"
+            },
+            {
+              "index": 1,
+              "vi": "5 cm/s",
+              "en": "5 cm/s"
+            },
+            {
+              "index": 2,
+              "vi": "50 cm/s",
+              "en": "50 cm/s"
+            },
+            {
+              "index": 3,
+              "vi": "500 cm/s",
+              "en": "500 cm/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "v<sub>max</sub> = ωA = 50 cm/s.",
+            "en": "v<sub>max</sub> = ωA = 50 cm/s."
+          }
+        },
+        {
+          "code": "ch1-test-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Cơ năng của vật dao động điều hòa là",
+            "en": "The mechanical energy of a body in simple harmonic motion is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "½mωA²",
+              "en": "½mωA²"
+            },
+            {
+              "index": 1,
+              "vi": "½mω²A²",
+              "en": "½mω²A²"
+            },
+            {
+              "index": 2,
+              "vi": "mω²A²",
+              "en": "mω²A²"
+            },
+            {
+              "index": 3,
+              "vi": "½mω²A",
+              "en": "½mω²A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "W = ½kA² = ½mω²A².",
+            "en": "W = ½kA² = ½mω²A²."
+          }
+        },
+        {
+          "code": "ch1-test-q6",
+          "sortOrder": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Con lắc đơn có chiều dài tăng 4 lần thì chu kì",
+            "en": "If the length of a simple pendulum is increased 4 times, its period"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "tăng 4 lần",
+              "en": "increases 4 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "T ∝ √l.",
+            "en": "T ∝ √l."
+          }
+        },
+        {
+          "code": "ch1-test-q7",
+          "sortOrder": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Con lắc lò xo W = 0,5 J, k = 100 N/m. Biên độ là",
+            "en": "A spring–mass system has W = 0.5 J and k = 100 N/m. The amplitude is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "5 cm",
+              "en": "5 cm"
+            },
+            {
+              "index": 1,
+              "vi": "10 cm",
+              "en": "10 cm"
+            },
+            {
+              "index": 2,
+              "vi": "1 m",
+              "en": "1 m"
+            },
+            {
+              "index": 3,
+              "vi": "0,5 cm",
+              "en": "0.5 cm"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "A = √(2W/k) = √0,01 = 0,1 m.",
+            "en": "A = √(2W/k) = √0.01 = 0.1 m."
+          }
+        },
+        {
+          "code": "ch1-test-q8",
+          "sortOrder": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Đại lượng nào KHÔNG giảm trong dao động tắt dần chậm?",
+            "en": "Which quantity does NOT decrease in a slightly damped oscillation?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Biên độ",
+              "en": "Amplitude"
+            },
+            {
+              "index": 1,
+              "vi": "Cơ năng",
+              "en": "Mechanical energy"
+            },
+            {
+              "index": 2,
+              "vi": "Chu kì (gần như)",
+              "en": "Period (almost unchanged)"
+            },
+            {
+              "index": 3,
+              "vi": "Năng lượng toàn phần của hệ",
+              "en": "Total energy of the whole system"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Chu kì hầu như không đổi; biên độ và cơ năng giảm.",
+            "en": "The period hardly changes, while the amplitude and the mechanical energy decrease."
+          }
+        },
+        {
+          "code": "ch1-test-q9",
+          "sortOrder": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Người xách xô có chu kì bước chân 0,8 s, mỗi bước 50 cm. Nước sóng sánh mạnh nhất khi v bằng",
+            "en": "A person carrying a bucket takes steps with a period of 0.8 s, each step 50 cm long. The water sloshes most when the walking speed is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,625 m/s",
+              "en": "0.625 m/s"
+            },
+            {
+              "index": 1,
+              "vi": "1,6 m/s",
+              "en": "1.6 m/s"
+            },
+            {
+              "index": 2,
+              "vi": "0,4 m/s",
+              "en": "0.4 m/s"
+            },
+            {
+              "index": 3,
+              "vi": "1,25 m/s",
+              "en": "1.25 m/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Cộng hưởng: v = 0,5/0,8 = 0,625 m/s.",
+            "en": "Resonance: v = 0.5/0.8 = 0.625 m/s."
+          }
+        },
+        {
+          "code": "ch1-test-q10",
+          "sortOrder": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Vật qua x = A/2 của dao động điều hòa. Tỉ số W<sub>t</sub>/W là",
+            "en": "A body in simple harmonic motion passes through x = A/2. The ratio (potential energy)/W is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "1/4",
+              "en": "1/4"
+            },
+            {
+              "index": 1,
+              "vi": "1/2",
+              "en": "1/2"
+            },
+            {
+              "index": 2,
+              "vi": "3/4",
+              "en": "3/4"
+            },
+            {
+              "index": 3,
+              "vi": "1",
+              "en": "1"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "W<sub>t</sub> = ½k(A/2)² = W/4.",
+            "en": "Potential energy = ½k(A/2)² = W/4."
+          }
+        }
+      ]
+    }
+  ]
+}

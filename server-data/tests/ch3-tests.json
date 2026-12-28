@@ -1,0 +1,1277 @@
+{
+  "schemaVersion": "1.0",
+  "chapterId": 3,
+  "chapterCode": "ch3",
+  "tests": [
+    {
+      "code": "ch3-l3.1-quiz",
+      "chapterId": 3,
+      "lessonCode": "3.1",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 3.1",
+        "en": "Quick Quiz Bài 3.1"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch3-l3.1-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai điện tích cùng dấu thì",
+            "en": "Two charges of the same sign"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "hút nhau",
+              "en": "attract each other"
+            },
+            {
+              "index": 1,
+              "vi": "đẩy nhau",
+              "en": "repel each other"
+            },
+            {
+              "index": 2,
+              "vi": "không tương tác",
+              "en": "do not interact"
+            },
+            {
+              "index": 3,
+              "vi": "triệt tiêu",
+              "en": "cancel out"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Cùng dấu đẩy nhau.",
+            "en": "Like charges repel."
+          }
+        },
+        {
+          "code": "ch3-l3.1-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Giảm khoảng cách giữa hai điện tích 2 lần thì lực",
+            "en": "If the distance between two charges is halved, the force"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "tăng 4 lần",
+              "en": "increases 4 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 3,
+              "vi": "giảm 4 lần",
+              "en": "decreases 4 times"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "F ∝ 1/r².",
+            "en": "F ∝ 1/r²."
+          }
+        },
+        {
+          "code": "ch3-l3.1-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hệ số k trong định luật Coulomb (chân không) có giá trị",
+            "en": "The constant k in Coulomb's law (in vacuum) has the value"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "9·10<sup>9</sup> N·m²/C²",
+              "en": "9·10<sup>9</sup> N·m²/C²"
+            },
+            {
+              "index": 1,
+              "vi": "9·10<sup>−9</sup> N·m²/C²",
+              "en": "9·10<sup>−9</sup> N·m²/C²"
+            },
+            {
+              "index": 2,
+              "vi": "1,6·10<sup>−19</sup> C",
+              "en": "1.6·10<sup>−19</sup> C"
+            },
+            {
+              "index": 3,
+              "vi": "3·10<sup>8</sup> m/s",
+              "en": "3·10<sup>8</sup> m/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "k = 9·10<sup>9</sup> N·m²/C².",
+            "en": "k = 9·10<sup>9</sup> N·m²/C²."
+          }
+        },
+        {
+          "code": "ch3-l3.1-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai điện tích 1 µC cách nhau 3 cm trong không khí. Lực tương tác xấp xỉ",
+            "en": "Two charges of 1 µC each are 3 cm apart in air. The force between them is approximately"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "10 N",
+              "en": "10 N"
+            },
+            {
+              "index": 1,
+              "vi": "100 N",
+              "en": "100 N"
+            },
+            {
+              "index": 2,
+              "vi": "1 N",
+              "en": "1 N"
+            },
+            {
+              "index": 3,
+              "vi": "0,1 N",
+              "en": "0.1 N"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "F = 9·10<sup>9</sup>·10<sup>−12</sup>/9·10<sup>−4</sup> = 10 N.",
+            "en": "F = 9·10<sup>9</sup>·10<sup>−12</sup>/(9·10<sup>−4</sup>) = 10 N."
+          }
+        },
+        {
+          "code": "ch3-l3.1-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện tích điểm là vật mang điện có",
+            "en": "A point charge is a charged body whose"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "kích thước rất nhỏ so với khoảng cách xét",
+              "en": "size is very small compared with the distances considered"
+            },
+            {
+              "index": 1,
+              "vi": "khối lượng rất nhỏ",
+              "en": "mass is very small"
+            },
+            {
+              "index": 2,
+              "vi": "điện tích rất nhỏ",
+              "en": "charge is very small"
+            },
+            {
+              "index": 3,
+              "vi": "hình cầu",
+              "en": "shape is spherical"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Kích thước rất nhỏ so với khoảng cách.",
+            "en": "Its size is very small compared with the distances involved."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch3-l3.2-quiz",
+      "chapterId": 3,
+      "lessonCode": "3.2",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 3.2",
+        "en": "Quick Quiz Bài 3.2"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch3-l3.2-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị của cường độ điện trường là",
+            "en": "The unit of electric field strength is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "N",
+              "en": "N"
+            },
+            {
+              "index": 1,
+              "vi": "V/m",
+              "en": "V/m"
+            },
+            {
+              "index": 2,
+              "vi": "C",
+              "en": "C"
+            },
+            {
+              "index": 3,
+              "vi": "J",
+              "en": "J"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "E = F/q = V/m.",
+            "en": "E = F/q, so the unit is N/C = V/m."
+          }
+        },
+        {
+          "code": "ch3-l3.2-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đường sức điện của điện tích dương điểm",
+            "en": "The field lines of a positive point charge"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "hướng vào điện tích",
+              "en": "point toward the charge"
+            },
+            {
+              "index": 1,
+              "vi": "hướng ra xa điện tích",
+              "en": "point away from the charge"
+            },
+            {
+              "index": 2,
+              "vi": "là đường tròn",
+              "en": "are circles"
+            },
+            {
+              "index": 3,
+              "vi": "song song nhau",
+              "en": "are parallel"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Đường sức hướng ra xa điện tích dương.",
+            "en": "Field lines point away from a positive charge."
+          }
+        },
+        {
+          "code": "ch3-l3.2-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tăng khoảng cách tới điện tích điểm 2 lần thì E",
+            "en": "If the distance to a point charge is doubled, the field strength E"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "giảm 4 lần",
+              "en": "decreases 4 times"
+            },
+            {
+              "index": 2,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "E ∝ 1/r².",
+            "en": "E ∝ 1/r²."
+          }
+        },
+        {
+          "code": "ch3-l3.2-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện tích âm đặt trong điện trường chịu lực điện",
+            "en": "A negative charge in an electric field experiences a force"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "cùng chiều E",
+              "en": "in the direction of E"
+            },
+            {
+              "index": 1,
+              "vi": "ngược chiều E",
+              "en": "opposite to E"
+            },
+            {
+              "index": 2,
+              "vi": "vuông góc E",
+              "en": "perpendicular to E"
+            },
+            {
+              "index": 3,
+              "vi": "bằng 0",
+              "en": "equal to zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "q < 0: F ngược chiều E.",
+            "en": "For q < 0, F is opposite to E."
+          }
+        },
+        {
+          "code": "ch3-l3.2-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện trường đều có đường sức",
+            "en": "A uniform electric field has field lines that"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "là những đường cong",
+              "en": "are curved"
+            },
+            {
+              "index": 1,
+              "vi": "song song và cách đều nhau",
+              "en": "are parallel and equally spaced"
+            },
+            {
+              "index": 2,
+              "vi": "đồng quy",
+              "en": "converge"
+            },
+            {
+              "index": 3,
+              "vi": "tròn",
+              "en": "are circular"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Đường sức song song, cách đều.",
+            "en": "The field lines are parallel and equally spaced."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch3-l3.3-quiz",
+      "chapterId": 3,
+      "lessonCode": "3.3",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 3.3",
+        "en": "Quick Quiz Bài 3.3"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch3-l3.3-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Công của lực điện trường khi điện tích di chuyển từ M đến N phụ thuộc vào",
+            "en": "The work done by the electric force when a charge moves from M to N depends on"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "hình dạng đường đi",
+              "en": "the shape of the path"
+            },
+            {
+              "index": 1,
+              "vi": "vị trí điểm đầu và điểm cuối",
+              "en": "the positions of the start and end points"
+            },
+            {
+              "index": 2,
+              "vi": "vận tốc của điện tích",
+              "en": "the speed of the charge"
+            },
+            {
+              "index": 3,
+              "vi": "thời gian di chuyển",
+              "en": "the time taken"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Lực điện là lực thế.",
+            "en": "The electric force is a conservative force."
+          }
+        },
+        {
+          "code": "ch3-l3.3-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Biểu thức nào đúng trong điện trường đều?",
+            "en": "Which expression is correct in a uniform electric field?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "U = E/d",
+              "en": "U = E/d"
+            },
+            {
+              "index": 1,
+              "vi": "U = Ed",
+              "en": "U = Ed"
+            },
+            {
+              "index": 2,
+              "vi": "U = E + d",
+              "en": "U = E + d"
+            },
+            {
+              "index": 3,
+              "vi": "U = d/E",
+              "en": "U = d/E"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "U = Ed.",
+            "en": "U = Ed."
+          }
+        },
+        {
+          "code": "ch3-l3.3-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện tích 1 µC di chuyển qua U = 100 V. Công của lực điện là",
+            "en": "A 1 µC charge moves through a potential difference U = 100 V. The work done by the electric force is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "10<sup>−4</sup> J",
+              "en": "10<sup>−4</sup> J"
+            },
+            {
+              "index": 1,
+              "vi": "10<sup>−2</sup> J",
+              "en": "10<sup>−2</sup> J"
+            },
+            {
+              "index": 2,
+              "vi": "100 J",
+              "en": "100 J"
+            },
+            {
+              "index": 3,
+              "vi": "10<sup>−6</sup> J",
+              "en": "10<sup>−6</sup> J"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "A = qU = 10<sup>−6</sup>·100 = 10<sup>−4</sup> J.",
+            "en": "A = qU = 10<sup>−6</sup>·100 = 10<sup>−4</sup> J."
+          }
+        },
+        {
+          "code": "ch3-l3.3-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị của hiệu điện thế là",
+            "en": "The unit of voltage is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "J",
+              "en": "J"
+            },
+            {
+              "index": 1,
+              "vi": "V",
+              "en": "V"
+            },
+            {
+              "index": 2,
+              "vi": "N",
+              "en": "N"
+            },
+            {
+              "index": 3,
+              "vi": "W",
+              "en": "W"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Vôn (V).",
+            "en": "The volt (V)."
+          }
+        },
+        {
+          "code": "ch3-l3.3-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện tích dương trong điện trường đều chuyển động tự do sẽ đi",
+            "en": "A free positive charge in a uniform electric field moves"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "cùng chiều đường sức",
+              "en": "along the field lines"
+            },
+            {
+              "index": 1,
+              "vi": "ngược chiều đường sức",
+              "en": "against the field lines"
+            },
+            {
+              "index": 2,
+              "vi": "vuông góc đường sức",
+              "en": "perpendicular to the field lines"
+            },
+            {
+              "index": 3,
+              "vi": "đứng yên",
+              "en": "not at all"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Lực điện cùng chiều E với q > 0.",
+            "en": "For q > 0 the electric force is in the direction of E."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch3-l3.4-quiz",
+      "chapterId": 3,
+      "lessonCode": "3.4",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 3.4",
+        "en": "Quick Quiz Bài 3.4"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch3-l3.4-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện dung của tụ điện phẳng tỉ lệ nghịch với",
+            "en": "The capacitance of a parallel-plate capacitor is inversely proportional to"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "diện tích bản",
+              "en": "the plate area"
+            },
+            {
+              "index": 1,
+              "vi": "khoảng cách hai bản",
+              "en": "the distance between the plates"
+            },
+            {
+              "index": 2,
+              "vi": "hằng số điện môi",
+              "en": "the dielectric constant"
+            },
+            {
+              "index": 3,
+              "vi": "hiệu điện thế",
+              "en": "the voltage"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "C = εS/(4πkd).",
+            "en": "C = εS/(4πkd)."
+          }
+        },
+        {
+          "code": "ch3-l3.4-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tụ điện 2 µF tích điện ở U = 10 V. Điện tích của tụ là",
+            "en": "A 2 µF capacitor is charged to U = 10 V. Its charge is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "20 µC",
+              "en": "20 µC"
+            },
+            {
+              "index": 1,
+              "vi": "0,2 µC",
+              "en": "0.2 µC"
+            },
+            {
+              "index": 2,
+              "vi": "5 µC",
+              "en": "5 µC"
+            },
+            {
+              "index": 3,
+              "vi": "12 µC",
+              "en": "12 µC"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Q = CU = 20 µC.",
+            "en": "Q = CU = 20 µC."
+          }
+        },
+        {
+          "code": "ch3-l3.4-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Công thức năng lượng của tụ điện là",
+            "en": "The energy stored in a capacitor is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "½CU²",
+              "en": "½CU²"
+            },
+            {
+              "index": 1,
+              "vi": "CU²",
+              "en": "CU²"
+            },
+            {
+              "index": 2,
+              "vi": "½C²U",
+              "en": "½C²U"
+            },
+            {
+              "index": 3,
+              "vi": "C/U",
+              "en": "C/U"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "W = ½CU².",
+            "en": "W = ½CU²."
+          }
+        },
+        {
+          "code": "ch3-l3.4-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị của điện dung là",
+            "en": "The unit of capacitance is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Fara (F)",
+              "en": "the farad (F)"
+            },
+            {
+              "index": 1,
+              "vi": "Vôn (V)",
+              "en": "the volt (V)"
+            },
+            {
+              "index": 2,
+              "vi": "Culông (C)",
+              "en": "the coulomb (C)"
+            },
+            {
+              "index": 3,
+              "vi": "Jun (J)",
+              "en": "the joule (J)"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Fara.",
+            "en": "The farad."
+          }
+        },
+        {
+          "code": "ch3-l3.4-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Nhét điện môi (ε > 1) vào giữa hai bản của tụ thì điện dung",
+            "en": "If a dielectric (ε > 1) is inserted between the plates, the capacitance"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng",
+              "en": "increases"
+            },
+            {
+              "index": 1,
+              "vi": "giảm",
+              "en": "decreases"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays the same"
+            },
+            {
+              "index": 3,
+              "vi": "bằng 0",
+              "en": "becomes zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "C ∝ ε.",
+            "en": "C ∝ ε."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch3-test",
+      "chapterId": 3,
+      "lessonCode": null,
+      "testType": "chapter_test",
+      "title": {
+        "vi": "Kiểm tra Chương 3: Điện trường",
+        "en": "Chapter 3 Test: Electric field"
+      },
+      "timeLimitSec": 720,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch3-test-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Hai điện tích cách nhau r, lực F. Khi r giảm một nửa thì lực là",
+            "en": "Two charges are a distance r apart and exert a force F on each other. When r is halved, the force is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "F/2",
+              "en": "F/2"
+            },
+            {
+              "index": 1,
+              "vi": "2F",
+              "en": "2F"
+            },
+            {
+              "index": 2,
+              "vi": "4F",
+              "en": "4F"
+            },
+            {
+              "index": 3,
+              "vi": "F/4",
+              "en": "F/4"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "F ∝ 1/r².",
+            "en": "F ∝ 1/r²."
+          }
+        },
+        {
+          "code": "ch3-test-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Hai điện tích q<sub>1</sub> = q<sub>2</sub> = 1 µC cách nhau 10 cm (không khí). Lực là",
+            "en": "Two charges q<sub>1</sub> = q<sub>2</sub> = 1 µC are 10 cm apart in air. The force between them is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,9 N",
+              "en": "0.9 N"
+            },
+            {
+              "index": 1,
+              "vi": "9 N",
+              "en": "9 N"
+            },
+            {
+              "index": 2,
+              "vi": "0,09 N",
+              "en": "0.09 N"
+            },
+            {
+              "index": 3,
+              "vi": "90 N",
+              "en": "90 N"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "F = 9·10<sup>9</sup>·10<sup>−12</sup>/10<sup>−2</sup> = 0,9 N.",
+            "en": "F = 9·10<sup>9</sup>·10<sup>−12</sup>/10<sup>−2</sup> = 0.9 N."
+          }
+        },
+        {
+          "code": "ch3-test-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Cường độ điện trường của điện tích điểm tỉ lệ với",
+            "en": "The electric field strength of a point charge is proportional to"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "r",
+              "en": "r"
+            },
+            {
+              "index": 1,
+              "vi": "r²",
+              "en": "r²"
+            },
+            {
+              "index": 2,
+              "vi": "1/r",
+              "en": "1/r"
+            },
+            {
+              "index": 3,
+              "vi": "1/r²",
+              "en": "1/r²"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 3
+          },
+          "explanation": {
+            "vi": "E = kQ/r².",
+            "en": "E = kQ/r²."
+          }
+        },
+        {
+          "code": "ch3-test-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "q = 5 µC chịu lực 0,1 N. Cường độ điện trường là",
+            "en": "A charge q = 5 µC experiences a force of 0.1 N. The electric field strength is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2·10<sup>4</sup> V/m",
+              "en": "2·10<sup>4</sup> V/m"
+            },
+            {
+              "index": 1,
+              "vi": "5·10<sup>−7</sup> V/m",
+              "en": "5·10<sup>−7</sup> V/m"
+            },
+            {
+              "index": 2,
+              "vi": "0,5 V/m",
+              "en": "0.5 V/m"
+            },
+            {
+              "index": 3,
+              "vi": "50 V/m",
+              "en": "50 V/m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "E = 0,1/5·10<sup>−6</sup> = 2·10<sup>4</sup> V/m.",
+            "en": "E = 0.1/(5·10<sup>−6</sup>) = 2·10<sup>4</sup> V/m."
+          }
+        },
+        {
+          "code": "ch3-test-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Điện trường đều có U = 200 V, d = 4 cm. E bằng",
+            "en": "A uniform electric field has U = 200 V and d = 4 cm. E equals"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "5000 V/m",
+              "en": "5000 V/m"
+            },
+            {
+              "index": 1,
+              "vi": "50 V/m",
+              "en": "50 V/m"
+            },
+            {
+              "index": 2,
+              "vi": "8 V/m",
+              "en": "8 V/m"
+            },
+            {
+              "index": 3,
+              "vi": "800 V/m",
+              "en": "800 V/m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "E = U/d = 5000 V/m.",
+            "en": "E = U/d = 5000 V/m."
+          }
+        },
+        {
+          "code": "ch3-test-q6",
+          "sortOrder": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Công của lực điện khi q = 3 µC qua U = 20 V là",
+            "en": "The work done by the electric force when q = 3 µC passes through U = 20 V is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "6·10<sup>−5</sup> J",
+              "en": "6·10<sup>−5</sup> J"
+            },
+            {
+              "index": 1,
+              "vi": "60 J",
+              "en": "60 J"
+            },
+            {
+              "index": 2,
+              "vi": "1,5·10<sup>−7</sup> J",
+              "en": "1.5·10<sup>−7</sup> J"
+            },
+            {
+              "index": 3,
+              "vi": "6·10<sup>−6</sup> J",
+              "en": "6·10<sup>−6</sup> J"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "A = qU = 6·10<sup>−5</sup> J.",
+            "en": "A = qU = 6·10<sup>−5</sup> J."
+          }
+        },
+        {
+          "code": "ch3-test-q7",
+          "sortOrder": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tụ điện C = 4 µF, U = 5 V. Điện tích Q là",
+            "en": "A capacitor has C = 4 µF and U = 5 V. Its charge Q is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "20 µC",
+              "en": "20 µC"
+            },
+            {
+              "index": 1,
+              "vi": "0,8 µC",
+              "en": "0.8 µC"
+            },
+            {
+              "index": 2,
+              "vi": "9 µC",
+              "en": "9 µC"
+            },
+            {
+              "index": 3,
+              "vi": "1,25 µC",
+              "en": "1.25 µC"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Q = CU = 20 µC.",
+            "en": "Q = CU = 20 µC."
+          }
+        },
+        {
+          "code": "ch3-test-q8",
+          "sortOrder": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Năng lượng tụ C = 2 µF, U = 10 V là",
+            "en": "The energy of a capacitor with C = 2 µF and U = 10 V is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "10<sup>−4</sup> J",
+              "en": "10<sup>−4</sup> J"
+            },
+            {
+              "index": 1,
+              "vi": "2·10<sup>−4</sup> J",
+              "en": "2·10<sup>−4</sup> J"
+            },
+            {
+              "index": 2,
+              "vi": "10<sup>−5</sup> J",
+              "en": "10<sup>−5</sup> J"
+            },
+            {
+              "index": 3,
+              "vi": "2·10<sup>−5</sup> J",
+              "en": "2·10<sup>−5</sup> J"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "W = ½·2·10<sup>−6</sup>·100 = 10<sup>−4</sup> J.",
+            "en": "W = ½·2·10<sup>−6</sup>·100 = 10<sup>−4</sup> J."
+          }
+        },
+        {
+          "code": "ch3-test-q9",
+          "sortOrder": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Điện tích âm đặt trong điện trường đều sẽ chịu lực",
+            "en": "A negative charge in a uniform electric field experiences a force"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "cùng chiều E",
+              "en": "in the direction of E"
+            },
+            {
+              "index": 1,
+              "vi": "ngược chiều E",
+              "en": "opposite to E"
+            },
+            {
+              "index": 2,
+              "vi": "bằng 0",
+              "en": "equal to zero"
+            },
+            {
+              "index": 3,
+              "vi": "vuông góc E",
+              "en": "perpendicular to E"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "q < 0: F ngược chiều E.",
+            "en": "For q < 0, F is opposite to E."
+          }
+        },
+        {
+          "code": "ch3-test-q10",
+          "sortOrder": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tụ phẳng, giảm diện tích bản đi một nửa thì C",
+            "en": "For a parallel-plate capacitor, if the plate area is halved, the capacitance"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays the same"
+            },
+            {
+              "index": 3,
+              "vi": "giảm 4 lần",
+              "en": "decreases 4 times"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "C ∝ S.",
+            "en": "C ∝ S."
+          }
+        }
+      ]
+    }
+  ]
+}

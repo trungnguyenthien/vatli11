@@ -1,0 +1,1277 @@
+{
+  "schemaVersion": "1.0",
+  "chapterId": 2,
+  "chapterCode": "ch2",
+  "tests": [
+    {
+      "code": "ch2-l2.1-quiz",
+      "chapterId": 2,
+      "lessonCode": "2.1",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 2.1",
+        "en": "Quick Quiz Bài 2.1"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch2-l2.1-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sóng cơ KHÔNG truyền được trong",
+            "en": "Mechanical waves can NOT travel through"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "chất rắn",
+              "en": "solids"
+            },
+            {
+              "index": 1,
+              "vi": "chất lỏng",
+              "en": "liquids"
+            },
+            {
+              "index": 2,
+              "vi": "chất khí",
+              "en": "gases"
+            },
+            {
+              "index": 3,
+              "vi": "chân không",
+              "en": "a vacuum"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 3
+          },
+          "explanation": {
+            "vi": "Sóng cơ cần môi trường vật chất.",
+            "en": "Mechanical waves need a material medium."
+          }
+        },
+        {
+          "code": "ch2-l2.1-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Bước sóng là quãng đường sóng truyền được trong",
+            "en": "The wavelength is the distance a wave travels in"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "một giây",
+              "en": "one second"
+            },
+            {
+              "index": 1,
+              "vi": "một chu kì",
+              "en": "one period"
+            },
+            {
+              "index": 2,
+              "vi": "nửa chu kì",
+              "en": "half a period"
+            },
+            {
+              "index": 3,
+              "vi": "một mét",
+              "en": "one metre"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "λ = vT.",
+            "en": "λ = vT."
+          }
+        },
+        {
+          "code": "ch2-l2.1-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sóng truyền trên mặt nước với f = 10 Hz, λ = 3 cm. Tốc độ truyền sóng là",
+            "en": "A water wave has f = 10 Hz and λ = 3 cm. The wave speed is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,3 cm/s",
+              "en": "0.3 cm/s"
+            },
+            {
+              "index": 1,
+              "vi": "3,3 cm/s",
+              "en": "3.3 cm/s"
+            },
+            {
+              "index": 2,
+              "vi": "30 cm/s",
+              "en": "30 cm/s"
+            },
+            {
+              "index": 3,
+              "vi": "300 cm/s",
+              "en": "300 cm/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "v = λf = 30 cm/s.",
+            "en": "v = λf = 30 cm/s."
+          }
+        },
+        {
+          "code": "ch2-l2.1-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sóng nào sau đây là sóng dọc?",
+            "en": "Which of the following is a longitudinal wave?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Sóng trên sợi dây căng",
+              "en": "A wave on a taut string"
+            },
+            {
+              "index": 1,
+              "vi": "Sóng mặt nước",
+              "en": "A water surface wave"
+            },
+            {
+              "index": 2,
+              "vi": "Sóng âm trong không khí",
+              "en": "Sound in air"
+            },
+            {
+              "index": 3,
+              "vi": "Sóng điện từ",
+              "en": "An electromagnetic wave"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Âm trong khí là sóng dọc.",
+            "en": "Sound in a gas is a longitudinal wave."
+          }
+        },
+        {
+          "code": "ch2-l2.1-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai điểm cùng pha gần nhau nhất trên phương truyền cách nhau",
+            "en": "The smallest distance between two points oscillating in phase is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "λ/4",
+              "en": "λ/4"
+            },
+            {
+              "index": 1,
+              "vi": "λ/2",
+              "en": "λ/2"
+            },
+            {
+              "index": 2,
+              "vi": "λ",
+              "en": "λ"
+            },
+            {
+              "index": 3,
+              "vi": "2λ",
+              "en": "2λ"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Khoảng cách gần nhất giữa hai điểm cùng pha là λ.",
+            "en": "The shortest distance between two in-phase points is one wavelength."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch2-l2.2-quiz",
+      "chapterId": 2,
+      "lessonCode": "2.2",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 2.2",
+        "en": "Quick Quiz Bài 2.2"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch2-l2.2-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sóng điện từ là",
+            "en": "An electromagnetic wave is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "sóng dọc",
+              "en": "longitudinal"
+            },
+            {
+              "index": 1,
+              "vi": "sóng ngang",
+              "en": "transverse"
+            },
+            {
+              "index": 2,
+              "vi": "vừa dọc vừa ngang",
+              "en": "both longitudinal and transverse"
+            },
+            {
+              "index": 3,
+              "vi": "sóng cơ",
+              "en": "a mechanical wave"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "E ⊥ B ⊥ phương truyền.",
+            "en": "E ⊥ B ⊥ direction of propagation."
+          }
+        },
+        {
+          "code": "ch2-l2.2-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sóng điện từ truyền trong chân không với tốc độ",
+            "en": "Electromagnetic waves travel in a vacuum at a speed of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "340 m/s",
+              "en": "340 m/s"
+            },
+            {
+              "index": 1,
+              "vi": "3·10<sup>5</sup> m/s",
+              "en": "3·10<sup>5</sup> m/s"
+            },
+            {
+              "index": 2,
+              "vi": "3·10<sup>8</sup> m/s",
+              "en": "3·10<sup>8</sup> m/s"
+            },
+            {
+              "index": 3,
+              "vi": "phụ thuộc tần số",
+              "en": "a speed that depends on frequency"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "c = 3·10<sup>8</sup> m/s.",
+            "en": "c = 3·10<sup>8</sup> m/s."
+          }
+        },
+        {
+          "code": "ch2-l2.2-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Bức xạ có bước sóng NGẮN nhất trong các loại sau là",
+            "en": "Which radiation has the SHORTEST wavelength?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Hồng ngoại",
+              "en": "Infrared"
+            },
+            {
+              "index": 1,
+              "vi": "Tia X",
+              "en": "X-rays"
+            },
+            {
+              "index": 2,
+              "vi": "Sóng vô tuyến",
+              "en": "Radio waves"
+            },
+            {
+              "index": 3,
+              "vi": "Ánh sáng đỏ",
+              "en": "Red light"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Tia X ngắn hơn hồng ngoại, ánh sáng và vô tuyến.",
+            "en": "X-rays have a shorter wavelength than infrared, visible light and radio waves."
+          }
+        },
+        {
+          "code": "ch2-l2.2-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Sóng điện từ có f = 10<sup>9</sup> Hz có bước sóng",
+            "en": "An electromagnetic wave with f = 10<sup>9</sup> Hz has a wavelength of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,3 m",
+              "en": "0.3 m"
+            },
+            {
+              "index": 1,
+              "vi": "3 m",
+              "en": "3 m"
+            },
+            {
+              "index": 2,
+              "vi": "30 m",
+              "en": "30 m"
+            },
+            {
+              "index": 3,
+              "vi": "3·10<sup>17</sup> m",
+              "en": "3·10<sup>17</sup> m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "λ = c/f = 0,3 m.",
+            "en": "λ = c/f = 0.3 m."
+          }
+        },
+        {
+          "code": "ch2-l2.2-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tia nào dùng để chụp ảnh xương trong y tế?",
+            "en": "Which ray is used to take photographs of bones in medicine?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Hồng ngoại",
+              "en": "Infrared"
+            },
+            {
+              "index": 1,
+              "vi": "Tử ngoại",
+              "en": "Ultraviolet"
+            },
+            {
+              "index": 2,
+              "vi": "Tia X",
+              "en": "X-rays"
+            },
+            {
+              "index": 3,
+              "vi": "Sóng vô tuyến",
+              "en": "Radio waves"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Tia X đâm xuyên mạnh.",
+            "en": "X-rays penetrate matter strongly."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch2-l2.3-quiz",
+      "chapterId": 2,
+      "lessonCode": "2.3",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 2.3",
+        "en": "Quick Quiz Bài 2.3"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch2-l2.3-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai nguồn kết hợp là hai nguồn có",
+            "en": "Two coherent sources are two sources that have"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "cùng biên độ",
+              "en": "the same amplitude"
+            },
+            {
+              "index": 1,
+              "vi": "cùng tần số, độ lệch pha không đổi",
+              "en": "the same frequency and a constant phase difference"
+            },
+            {
+              "index": 2,
+              "vi": "cùng vị trí",
+              "en": "the same position"
+            },
+            {
+              "index": 3,
+              "vi": "cùng pha ban đầu bất kì",
+              "en": "any initial phase"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Điều kiện nguồn kết hợp.",
+            "en": "This is the condition for coherent sources."
+          }
+        },
+        {
+          "code": "ch2-l2.3-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai nguồn cùng pha. Điểm cực đại giao thoa khi hiệu đường đi bằng",
+            "en": "For two in-phase sources, a point is a maximum when the path difference equals"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "(k + ½)λ",
+              "en": "(k + ½)λ"
+            },
+            {
+              "index": 1,
+              "vi": "kλ",
+              "en": "kλ"
+            },
+            {
+              "index": 2,
+              "vi": "kλ/2",
+              "en": "kλ/2"
+            },
+            {
+              "index": 3,
+              "vi": "(2k + 1)λ",
+              "en": "(2k + 1)λ"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "d<sub>2</sub> − d<sub>1</sub> = kλ.",
+            "en": "d<sub>2</sub> − d<sub>1</sub> = kλ."
+          }
+        },
+        {
+          "code": "ch2-l2.3-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Trên đoạn nối hai nguồn, khoảng cách hai cực đại liên tiếp là",
+            "en": "On the segment joining the two sources, the distance between two adjacent maxima is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "λ/4",
+              "en": "λ/4"
+            },
+            {
+              "index": 1,
+              "vi": "λ/2",
+              "en": "λ/2"
+            },
+            {
+              "index": 2,
+              "vi": "λ",
+              "en": "λ"
+            },
+            {
+              "index": 3,
+              "vi": "2λ",
+              "en": "2λ"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Khoảng cách giữa hai cực đại liên tiếp là λ/2.",
+            "en": "Adjacent maxima are λ/2 apart."
+          }
+        },
+        {
+          "code": "ch2-l2.3-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Young: a = 0,5 mm, D = 2 m, λ = 0,6 µm. Khoảng vân là",
+            "en": "Young's experiment: a = 0.5 mm, D = 2 m, λ = 0.6 µm. The fringe spacing is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2,4 mm",
+              "en": "2.4 mm"
+            },
+            {
+              "index": 1,
+              "vi": "0,15 mm",
+              "en": "0.15 mm"
+            },
+            {
+              "index": 2,
+              "vi": "1,2 mm",
+              "en": "1.2 mm"
+            },
+            {
+              "index": 3,
+              "vi": "4,8 mm",
+              "en": "4.8 mm"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "i = λD/a = 2,4 mm.",
+            "en": "i = λD/a = 2.4 mm."
+          }
+        },
+        {
+          "code": "ch2-l2.3-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tăng khoảng cách hai khe a thì khoảng vân",
+            "en": "If the slit separation a increases, the fringe spacing"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng",
+              "en": "increases"
+            },
+            {
+              "index": 1,
+              "vi": "giảm",
+              "en": "decreases"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays the same"
+            },
+            {
+              "index": 3,
+              "vi": "bằng 0",
+              "en": "becomes zero"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "i ∝ 1/a.",
+            "en": "i ∝ 1/a."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch2-l2.4-quiz",
+      "chapterId": 2,
+      "lessonCode": "2.4",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 2.4",
+        "en": "Quick Quiz Bài 2.4"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch2-l2.4-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khoảng cách giữa hai nút liên tiếp trên dây có sóng dừng là",
+            "en": "The distance between two adjacent nodes on a string with a standing wave is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "λ/4",
+              "en": "λ/4"
+            },
+            {
+              "index": 1,
+              "vi": "λ/2",
+              "en": "λ/2"
+            },
+            {
+              "index": 2,
+              "vi": "λ",
+              "en": "λ"
+            },
+            {
+              "index": 3,
+              "vi": "2λ",
+              "en": "2λ"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Hai nút liên tiếp cách λ/2.",
+            "en": "Two adjacent nodes are λ/2 apart."
+          }
+        },
+        {
+          "code": "ch2-l2.4-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Dây hai đầu cố định, chiều dài l, có sóng dừng với k bụng thì",
+            "en": "A string of length l is fixed at both ends and has a standing wave with k antinodes. Then"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "l = kλ/2",
+              "en": "l = kλ/2"
+            },
+            {
+              "index": 1,
+              "vi": "l = kλ",
+              "en": "l = kλ"
+            },
+            {
+              "index": 2,
+              "vi": "l = (2k+1)λ/4",
+              "en": "l = (2k+1)λ/4"
+            },
+            {
+              "index": 3,
+              "vi": "l = kλ/4",
+              "en": "l = kλ/4"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Điều kiện hai đầu cố định.",
+            "en": "This is the condition for a string fixed at both ends."
+          }
+        },
+        {
+          "code": "ch2-l2.4-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Dây dài 1 m hai đầu cố định, sóng dừng 2 bụng. Bước sóng là",
+            "en": "A string 1 m long, fixed at both ends, has a standing wave with 2 antinodes. The wavelength is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,5 m",
+              "en": "0.5 m"
+            },
+            {
+              "index": 1,
+              "vi": "1 m",
+              "en": "1 m"
+            },
+            {
+              "index": 2,
+              "vi": "2 m",
+              "en": "2 m"
+            },
+            {
+              "index": 3,
+              "vi": "4 m",
+              "en": "4 m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "1 = 2·λ/2 ⇒ λ = 1 m.",
+            "en": "1 = 2·λ/2 ⇒ λ = 1 m."
+          }
+        },
+        {
+          "code": "ch2-l2.4-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đầu tự do của dây có sóng dừng là",
+            "en": "The free end of a string with a standing wave is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "nút",
+              "en": "a node"
+            },
+            {
+              "index": 1,
+              "vi": "bụng",
+              "en": "an antinode"
+            },
+            {
+              "index": 2,
+              "vi": "điểm bất kì",
+              "en": "any point"
+            },
+            {
+              "index": 3,
+              "vi": "không có sóng",
+              "en": "a point with no wave"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Đầu tự do là bụng sóng.",
+            "en": "A free end is an antinode."
+          }
+        },
+        {
+          "code": "ch2-l2.4-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Dây một đầu cố định, một đầu tự do, dài l. Bước sóng lớn nhất là",
+            "en": "A string of length l has one end fixed and one end free. The longest wavelength is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "4l",
+              "en": "4l"
+            },
+            {
+              "index": 1,
+              "vi": "2l",
+              "en": "2l"
+            },
+            {
+              "index": 2,
+              "vi": "l",
+              "en": "l"
+            },
+            {
+              "index": 3,
+              "vi": "l/2",
+              "en": "l/2"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "l = λ/4 (k = 0) ⇒ λ = 4l.",
+            "en": "l = λ/4 (k = 0) ⇒ λ = 4l."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch2-test",
+      "chapterId": 2,
+      "lessonCode": null,
+      "testType": "chapter_test",
+      "title": {
+        "vi": "Kiểm tra Chương 2: Sóng",
+        "en": "Chapter 2 Test: Waves"
+      },
+      "timeLimitSec": 720,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch2-test-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Sóng có f = 25 Hz, v = 75 cm/s. Bước sóng là",
+            "en": "A wave has f = 25 Hz and v = 75 cm/s. The wavelength is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,33 cm",
+              "en": "0.33 cm"
+            },
+            {
+              "index": 1,
+              "vi": "3 cm",
+              "en": "3 cm"
+            },
+            {
+              "index": 2,
+              "vi": "30 cm",
+              "en": "30 cm"
+            },
+            {
+              "index": 3,
+              "vi": "1875 cm",
+              "en": "1875 cm"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "λ = v/f = 3 cm.",
+            "en": "λ = v/f = 3 cm."
+          }
+        },
+        {
+          "code": "ch2-test-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Sóng nào sau đây là sóng ngang?",
+            "en": "Which of these is a transverse wave?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Sóng âm trong không khí",
+              "en": "Sound in air"
+            },
+            {
+              "index": 1,
+              "vi": "Sóng trên sợi dây căng",
+              "en": "A wave on a taut string"
+            },
+            {
+              "index": 2,
+              "vi": "Sóng siêu âm trong nước",
+              "en": "Ultrasound in water"
+            },
+            {
+              "index": 3,
+              "vi": "Sóng nén trên lò xo",
+              "en": "A compression wave on a spring"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Sóng trên dây là sóng ngang.",
+            "en": "A wave on a string is transverse."
+          }
+        },
+        {
+          "code": "ch2-test-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Phao nhô lên 8 lần trong 14 s, λ = 2,5 m. Tốc độ sóng là",
+            "en": "A float rises 8 times in 14 s, and λ = 2.5 m. The wave speed is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "1,25 m/s",
+              "en": "1.25 m/s"
+            },
+            {
+              "index": 1,
+              "vi": "1,43 m/s",
+              "en": "1.43 m/s"
+            },
+            {
+              "index": 2,
+              "vi": "0,8 m/s",
+              "en": "0.8 m/s"
+            },
+            {
+              "index": 3,
+              "vi": "2 m/s",
+              "en": "2 m/s"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "7T = 14 ⇒ T = 2 s ⇒ v = 1,25 m/s.",
+            "en": "7T = 14 s ⇒ T = 2 s ⇒ v = 1.25 m/s."
+          }
+        },
+        {
+          "code": "ch2-test-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Sóng điện từ có f = 100 MHz có bước sóng",
+            "en": "An electromagnetic wave with f = 100 MHz has a wavelength of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "3 m",
+              "en": "3 m"
+            },
+            {
+              "index": 1,
+              "vi": "30 m",
+              "en": "30 m"
+            },
+            {
+              "index": 2,
+              "vi": "0,3 m",
+              "en": "0.3 m"
+            },
+            {
+              "index": 3,
+              "vi": "300 m",
+              "en": "300 m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "λ = c/f = 3 m.",
+            "en": "λ = c/f = 3 m."
+          }
+        },
+        {
+          "code": "ch2-test-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Bức xạ nào có tần số lớn nhất?",
+            "en": "Which radiation has the highest frequency?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Hồng ngoại",
+              "en": "Infrared"
+            },
+            {
+              "index": 1,
+              "vi": "Tử ngoại",
+              "en": "Ultraviolet"
+            },
+            {
+              "index": 2,
+              "vi": "Sóng vô tuyến",
+              "en": "Radio waves"
+            },
+            {
+              "index": 3,
+              "vi": "Ánh sáng nhìn thấy",
+              "en": "Visible light"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Trong 4 loại, tử ngoại có λ ngắn nhất.",
+            "en": "Among these four, ultraviolet has the shortest wavelength."
+          }
+        },
+        {
+          "code": "ch2-test-q6",
+          "sortOrder": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Hai nguồn cùng pha. Điểm cực tiểu khi d<sub>2</sub> − d<sub>1</sub> bằng",
+            "en": "For two in-phase sources, a point is a minimum when d<sub>2</sub> − d<sub>1</sub> equals"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "kλ",
+              "en": "kλ"
+            },
+            {
+              "index": 1,
+              "vi": "(k+½)λ",
+              "en": "(k+½)λ"
+            },
+            {
+              "index": 2,
+              "vi": "2kλ",
+              "en": "2kλ"
+            },
+            {
+              "index": 3,
+              "vi": "kλ/2",
+              "en": "kλ/2"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Cực tiểu: (k + ½)λ.",
+            "en": "Minimum: d<sub>2</sub> − d<sub>1</sub> = (k + ½)λ."
+          }
+        },
+        {
+          "code": "ch2-test-q7",
+          "sortOrder": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "A, B cùng pha cách nhau 18 cm, f = 25 Hz, v = 75 cm/s. Số cực đại trên AB là",
+            "en": "A and B are two in-phase sources 18 cm apart, f = 25 Hz and v = 75 cm/s. The number of maxima on AB is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "9",
+              "en": "9"
+            },
+            {
+              "index": 1,
+              "vi": "10",
+              "en": "10"
+            },
+            {
+              "index": 2,
+              "vi": "11",
+              "en": "11"
+            },
+            {
+              "index": 3,
+              "vi": "12",
+              "en": "12"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "λ = 3 cm; AB/λ = 6 ⇒ k = −5…5: 11 cực đại.",
+            "en": "λ = 3 cm; AB/λ = 6 ⇒ k = −5, …, 5: 11 maxima."
+          }
+        },
+        {
+          "code": "ch2-test-q8",
+          "sortOrder": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Young i = 1,6 mm, L = 30 mm (vân trung tâm giữa). Số vân tối là",
+            "en": "Young's experiment: i = 1.6 mm and the observed region is L = 30 mm wide (central fringe in the middle). The number of dark fringes is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "17",
+              "en": "17"
+            },
+            {
+              "index": 1,
+              "vi": "18",
+              "en": "18"
+            },
+            {
+              "index": 2,
+              "vi": "19",
+              "en": "19"
+            },
+            {
+              "index": 3,
+              "vi": "20",
+              "en": "20"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "n = 30/3,2 = 9,375 ⇒ m = 9, p < 0,5 ⇒ N<sub>t</sub> = 18.",
+            "en": "n = 30/3.2 = 9.375 ⇒ m = 9, p < 0.5 ⇒ N<sub>dark</sub> = 2m = 18."
+          }
+        },
+        {
+          "code": "ch2-test-q9",
+          "sortOrder": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Dây hai đầu cố định dài 0,6 m có 3 bụng. λ là",
+            "en": "A string 0.6 m long, fixed at both ends, has 3 antinodes. The wavelength is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,2 m",
+              "en": "0.2 m"
+            },
+            {
+              "index": 1,
+              "vi": "0,4 m",
+              "en": "0.4 m"
+            },
+            {
+              "index": 2,
+              "vi": "0,6 m",
+              "en": "0.6 m"
+            },
+            {
+              "index": 3,
+              "vi": "1,2 m",
+              "en": "1.2 m"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "0,6 = 3λ/2 ⇒ λ = 0,4 m.",
+            "en": "0.6 = 3λ/2 ⇒ λ = 0.4 m."
+          }
+        },
+        {
+          "code": "ch2-test-q10",
+          "sortOrder": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Khoảng cách từ một nút đến bụng gần nhất bằng",
+            "en": "The distance from a node to the nearest antinode is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "λ/4",
+              "en": "λ/4"
+            },
+            {
+              "index": 1,
+              "vi": "λ/2",
+              "en": "λ/2"
+            },
+            {
+              "index": 2,
+              "vi": "λ",
+              "en": "λ"
+            },
+            {
+              "index": 3,
+              "vi": "3λ/4",
+              "en": "3λ/4"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Nút – bụng gần nhất: λ/4.",
+            "en": "Node to nearest antinode: λ/4."
+          }
+        }
+      ]
+    }
+  ]
+}

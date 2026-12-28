@@ -1,0 +1,331 @@
+{
+  "schemaVersion": "1.0",
+  "id": 7,
+  "code": "cd3",
+  "kind": "topic",
+  "romanNumeral": "III",
+  "sortOrder": 7,
+  "color": "#059669",
+  "icon": "🤖",
+  "title": {
+    "vi": "Mở đầu điện tử học",
+    "en": "Introduction to electronics"
+  },
+  "description": {
+    "vi": "Cảm biến (quang điện trở, nhiệt điện trở), bộ khuếch đại thuật toán, thiết bị đầu ra và các mạch tự động đơn giản.",
+    "en": null
+  },
+  "chapterTestCode": "cd3-test",
+  "lessons": [
+    {
+      "id": "7.1",
+      "displayNo": 7,
+      "sortOrder": 1,
+      "title": {
+        "vi": "Cảm biến",
+        "en": "Sensors"
+      },
+      "goal": {
+        "vi": "Nêu khái niệm và phân loại cảm biến; trình bày nguyên tắc của quang điện trở, nhiệt điện trở NTC, PTC; dùng mạch chia áp đổi điện trở thành điện áp.",
+        "en": null
+      },
+      "simKey": "sensor",
+      "quizTestCode": "cd3-l7.1-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe3_Bai1_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p><b>Cảm biến</b> là thiết bị điện tử cảm nhận trạng thái hay quá trình vật lí, hóa học, sinh học và biến đổi thành <b>tín hiệu điện</b>. Cần cảm biến vì có những dạng vật chất giác quan của ta không nhận biết được.</p>\n<ul><li><b>Biến đổi trực tiếp</b> thành tín hiệu điện: cặp nhiệt điện, micro áp điện…</li><li><b>Biến đổi gián tiếp</b>: làm thay đổi một đại lượng, thường là điện trở: quang điện trở, nhiệt điện trở…</li><li>Phạm vi sử dụng: y tế (nhịp tim, oxygen trong máu), môi trường (pH, bụi, khí độc), công nghiệp (nhiệt độ, áp suất), nông nghiệp (độ ẩm đất, ánh sáng, độ mặn).</li></ul>\n<h3>Quang điện trở (LDR)</h3>\n<p>Điện trở phụ thuộc mạnh vào ánh sáng: <b>ánh sáng càng mạnh, R càng nhỏ</b>. Ánh sáng làm bứt electron tự do nên điện trở giảm. Trong tối cỡ vài MΩ, khi chiếu sáng cỡ vài trăm Ω. Quan hệ R theo cường độ sáng không tuyến tính.</p>\n<h3>Nhiệt điện trở</h3>\n<ul><li><b>NTC</b> (hệ số nhiệt âm): R <b>giảm</b> khi nhiệt độ tăng, dùng đo và kiểm soát nhiệt độ (hoạt động tốt từ −55 °C đến 200 °C).</li><li><b>PTC</b> (hệ số nhiệt dương): R <b>tăng</b> khi nhiệt độ tăng, dùng bảo vệ quá nhiệt.</li><li>Hiệu ứng tự làm nóng: dòng lớn làm NTC nóng lên gây sai số, nên tránh dòng lớn.</li></ul>\n<h3>Đổi điện trở thành điện áp</h3>\n<p>Mạch đo và điều khiển cần tín hiệu <b>điện áp</b>. Mắc cảm biến R<sub>S</sub> nối tiếp điện trở R vào nguồn ℰ; khi R<sub>S</sub> thay đổi thì U<sub>RS</sub> và U<sub>R</sub> thay đổi theo, dùng một trong hai làm tín hiệu ra.</p>\n<div class=\"fm\">U<sub>R</sub> = ℰ <span class=\"fr\"><span>R</span><span>R + R<sub>S</sub></span></span>  ;  U<sub>RS</sub> = ℰ <span class=\"fr\"><span>R<sub>S</sub></span><span>R + R<sub>S</sub></span></span><small>mạch chia áp; cũng có thể dùng mạch cầu (cân bằng khi U<sub>AB</sub> = 0)</small></div></div>",
+        "en": "<div class=\"prose\"><p>A <b>sensor</b> is an electronic device that senses a physical, chemical or biological state or process and converts it into an <b>electrical signal</b>. We need sensors because there are forms of matter that our senses cannot detect.</p>\n<ul><li><b>Direct conversion</b> into an electrical signal: thermocouple, piezoelectric microphone…</li><li><b>Indirect conversion</b>: the sensor changes a quantity, usually resistance: photoresistor, thermistor…</li><li>Fields of use: medicine (heart rate, blood oxygen), environment (pH, dust, toxic gas), industry (temperature, pressure), agriculture (soil moisture, light, salinity).</li></ul>\n<h3>Photoresistor (LDR)</h3>\n<p>Its resistance depends strongly on light: <b>the stronger the light, the smaller R</b>. Light frees electrons, which lowers the resistance. In the dark it is a few MΩ; in bright light a few hundred Ω. The relation between R and the light intensity is not linear.</p>\n<h3>Thermistor</h3>\n<ul><li><b>NTC</b> (negative temperature coefficient): R <b>falls</b> as T rises, used to measure and control temperature (works from −55 °C to 200 °C).</li><li><b>PTC</b> (positive coefficient): R <b>rises</b> as T rises, used to protect against overheating.</li><li>Self-heating: a large current heats an NTC and distorts the measurement, so large currents must be avoided.</li></ul>\n<h3>Converting resistance into voltage</h3>\n<p>Measuring and control circuits need a <b>voltage</b> signal. Connect the sensor R<sub>S</sub> in series with a resistor R across a source ℰ; when R<sub>S</sub> changes, U<sub>RS</sub> and U<sub>R</sub> change. Either voltage is the output signal.</p>\n<div class=\"fm\">U<sub>R</sub> = ℰ <span class=\"fr\"><span>R</span><span>R + R<sub>S</sub></span></span>  ;  U<sub>RS</sub> = ℰ <span class=\"fr\"><span>R<sub>S</sub></span><span>R + R<sub>S</sub></span></span><small>potential divider; a bridge circuit can also be used (balanced when U<sub>AB</sub> = 0)</small></div></div>"
+      },
+      "summaryEn": "A sensor is an electronic device that detects a physical, chemical or biological state or process and converts it into an electrical signal. A photoresistor (LDR) has a resistance that falls as the light gets stronger. A thermistor changes its resistance with temperature: an NTC falls, a PTC rises as the temperature rises. A potential-divider or a bridge circuit converts the change in resistance into a voltage signal.",
+      "vocab": [
+        {
+          "vi": "cảm biến",
+          "en": "sensor"
+        },
+        {
+          "vi": "quang điện trở",
+          "en": "photoresistor (LDR)"
+        },
+        {
+          "vi": "nhiệt điện trở",
+          "en": "thermistor"
+        },
+        {
+          "vi": "mạch chia áp",
+          "en": "potential divider"
+        },
+        {
+          "vi": "mạch cầu",
+          "en": "bridge circuit"
+        },
+        {
+          "vi": "tín hiệu điện áp",
+          "en": "voltage signal"
+        },
+        {
+          "vi": "hiệu ứng tự làm nóng",
+          "en": "self-heating effect"
+        }
+      ],
+      "examples": [
+        {
+          "id": "7.1-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Quang điện trở R<sub>S</sub> mắc nối tiếp điện trở R = 10 kΩ vào nguồn ℰ = 5 V; tín hiệu ra lấy trên R. Trong tối R<sub>S</sub> = 1 MΩ, khi được chiếu sáng R<sub>S</sub> = 1 kΩ. Tính điện áp ra trong hai trường hợp.",
+            "en": "A photoresistor R<sub>S</sub> is connected in series with R = 10 kΩ across a source ℰ = 5 V; the output is taken across R. In the dark R<sub>S</sub> = 1 MΩ and in light R<sub>S</sub> = 1 kΩ. Find the output voltage in both cases."
+          },
+          "hint": {
+            "vi": "U<sub>R</sub> = ℰ·R/(R + R<sub>S</sub>), đổi về cùng đơn vị kΩ.",
+            "en": "U<sub>R</sub> = ℰ·R/(R + R<sub>S</sub>); use kΩ for all resistances."
+          },
+          "solution": {
+            "vi": "Trong tối: U<sub>R</sub> = 5·10/(10 + 1000) ≈ 0,05 V. Khi sáng: U<sub>R</sub> = 5·10/(10 + 1) ≈ 4,55 V. Ánh sáng mạnh làm R<sub>S</sub> giảm nên điện áp ra trên R tăng mạnh.",
+            "en": "In the dark: U<sub>R</sub> = 5·10/(10 + 1000) ≈ 0.05 V. In light: U<sub>R</sub> = 5·10/(10 + 1) ≈ 4.55 V. Strong light lowers R<sub>S</sub>, so the voltage across R rises sharply."
+          }
+        },
+        {
+          "id": "7.1-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Nhiệt điện trở NTC mắc nối tiếp điện trở 10 kΩ vào nguồn 6 V. Ở 25 °C, R<sub>NTC</sub> = 10 kΩ; ở 45 °C, R<sub>NTC</sub> = 5 kΩ. Tính điện áp trên NTC ở hai nhiệt độ và nhận xét.",
+            "en": "An NTC thermistor is connected in series with a 10 kΩ resistor across 6 V. At 25 °C, R<sub>NTC</sub> = 10 kΩ; at 45 °C, R<sub>NTC</sub> = 5 kΩ. Find the voltage across the NTC at both temperatures and comment."
+          },
+          "hint": {
+            "vi": "U<sub>NTC</sub> = ℰ·R<sub>NTC</sub>/(R<sub>NTC</sub> + 10).",
+            "en": "U<sub>NTC</sub> = ℰ·R<sub>NTC</sub>/(R<sub>NTC</sub> + 10)."
+          },
+          "solution": {
+            "vi": "Ở 25 °C: U = 6·10/20 = 3 V. Ở 45 °C: U = 6·5/15 = 2 V. Nhiệt độ tăng thì R<sub>NTC</sub> giảm nên điện áp trên NTC giảm; mỗi nhiệt độ ứng với một điện áp, nhờ đó đo được nhiệt độ.",
+            "en": "At 25 °C: U = 6·10/20 = 3 V. At 45 °C: U = 6·5/15 = 2 V. A higher temperature lowers R<sub>NTC</sub>, so the voltage across the NTC falls; each temperature gives one voltage, which is how temperature is measured."
+          }
+        },
+        {
+          "id": "7.1-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Chọn loại cảm biến phù hợp cho các ứng dụng: (a) đèn đường tự bật lúc chạng vạng; (b) đo nhiệt độ trong tủ lạnh; (c) bảo vệ động cơ khi quá nóng; (d) micro thu âm. Giải thích ngắn gọn.",
+            "en": "Choose a suitable sensor for each use: (a) a street lamp that switches on at dusk; (b) measuring the temperature inside a refrigerator; (c) protecting a motor from overheating; (d) a microphone. Explain briefly."
+          },
+          "hint": {
+            "vi": "Xem xét đại lượng cần cảm nhận và chiều biến thiên của điện trở.",
+            "en": "Think about the quantity to be sensed and how the resistance changes."
+          },
+          "solution": {
+            "vi": "(a) Quang điện trở: cảm nhận ánh sáng, tối thì R lớn. (b) Nhiệt điện trở NTC: R thay đổi đều theo nhiệt độ, dùng để đo. (c) PTC: quá nhiệt thì R tăng mạnh, dòng bị hạn chế. (d) Micro (áp điện hoặc điện động) là cảm biến biến đổi trực tiếp âm thanh thành tín hiệu điện.",
+            "en": "(a) Photoresistor: senses light, its R is large in the dark. (b) NTC thermistor: R changes steadily with temperature, so it measures it. (c) PTC: when it overheats, R rises sharply and the current is limited. (d) A microphone is a direct-conversion sensor that turns sound into an electrical signal."
+          }
+        }
+      ]
+    },
+    {
+      "id": "7.2",
+      "displayNo": 8,
+      "sortOrder": 2,
+      "title": {
+        "vi": "Bộ khuếch đại thuật toán và thiết bị đầu ra",
+        "en": "Operational amplifiers and output devices"
+      },
+      "goal": {
+        "vi": "Nêu khái niệm bộ khuếch đại, op-amp, hệ số khuếch đại và tính chất op-amp lí tưởng; mô tả ghép nối relay, LED, bộ hiển thị với op-amp.",
+        "en": null
+      },
+      "simKey": "opamp",
+      "quizTestCode": "cd3-l7.2-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe3_Bai2_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p><b>Bộ khuếch đại</b> làm tăng cường độ tín hiệu điện lên nhiều lần mà không làm méo tín hiệu; cấu tạo từ transistor, điện trở, tụ điện… tích hợp trong bản mạch (IC). <b>Bộ khuếch đại thuật toán</b> (op-amp) có hệ số khuếch đại tùy chỉnh và rất lớn, dùng để khuếch đại tín hiệu nhỏ từ cảm biến.</p>\n<div class=\"fm\">K = <span class=\"fr\"><span>U<sub>r</sub></span><span>U<sub>v</sub></span></span><small>hệ số khuếch đại: U<sub>r</sub> điện áp ra, U<sub>v</sub> điện áp vào</small></div>\n<p>Các chân: vào đảo (−), vào không đảo (+), chân ra và hai chân nguồn +V<sub>cc</sub>, −V<sub>cc</sub>.</p>\n<h3>Op-amp lí tưởng</h3>\n<ul><li>Hệ số khuếch đại K → ∞ (thực tế cỡ vài trăm nghìn).</li><li>Khuếch đại tín hiệu công suất rất nhỏ mà không làm suy giảm; băng thông ở mọi tần số.</li><li>Khuếch đại gần như tức thời (không trễ), không gây nhiễu.</li><li>Lưu ý: điện áp ra không thể vượt quá điện áp nguồn. Khi U<sub>+</sub> &gt; U<sub>−</sub> đầu ra ở mức cao (+V<sub>cc</sub>); khi U<sub>+</sub> &lt; U<sub>−</sub> ở mức thấp (−V<sub>cc</sub>).</li></ul>\n<h3>Thiết bị đầu ra</h3>\n<ul><li><b>Relay điện từ:</b> công tắc đóng, ngắt bằng lực từ, điều khiển bởi dòng nhỏ (vài chục mA). Chưa có dòng điều khiển: tiếp điểm tách rời. Có dòng: nam châm điện hút miếng sắt non, tiếp điểm đóng mạch tải. Ghép với op-amp phải mắc thêm <b>diode</b> để relay chỉ đóng khi điện áp ra dương.</li>\n<li><b>LED:</b> biến điện năng thành quang năng, sáng khi dòng chạy theo chiều thuận (vài chục mA, điện áp hơn 2 V). Không mắc trực tiếp vào lối ra op-amp mà phải mắc <b>điện trở nối tiếp</b> để hạn chế dòng.</li>\n<li><b>Bộ hiển thị:</b> vôn kế kim ở lối ra hiển thị trực tiếp đại lượng cần đo, phải <b>hiệu chuẩn</b> bằng thiết bị chuẩn; quan hệ tuyến tính thì vạch chia đều, phi tuyến thì không đều.</li></ul></div>",
+        "en": "<div class=\"prose\"><p>An <b>amplifier</b> increases the strength of an electrical signal many times without distorting it. It is built from transistors, resistors and capacitors on an integrated circuit (IC). An <b>operational amplifier</b> (op-amp) has an adjustable and very large gain and is used to amplify the weak signals from sensors.</p>\n<div class=\"fm\">K = <span class=\"fr\"><span>U<sub>out</sub></span><span>U<sub>in</sub></span></span><small>gain: U<sub>out</sub> output voltage, U<sub>in</sub> input voltage</small></div>\n<p>Pins: inverting input (−), non-inverting input (+), output, and the supplies +V<sub>cc</sub> and −V<sub>cc</sub>.</p>\n<h3>The ideal op-amp</h3>\n<ul><li>Gain K → ∞ (in practice several hundred thousand).</li><li>Amplifies very small powers without weakening the signal; bandwidth covers all frequencies.</li><li>Almost instantaneous (no delay) and adds no noise.</li><li>Note: the output voltage cannot exceed the supply voltage. With U<sub>+</sub> &gt; U<sub>−</sub> the output goes to the high level (+V<sub>cc</sub>); with U<sub>+</sub> &lt; U<sub>−</sub> to the low level (−V<sub>cc</sub>).</li></ul>\n<h3>Output devices</h3>\n<ul><li><b>Electromagnetic relay:</b> a switch operated by a magnetic force, controlled by a small current (tens of mA). Without control current the contacts are apart; with current, a magnet attracts the iron armature and the contacts close the load circuit. Connected to an op-amp, a <b>diode</b> is added so that the relay closes only when the output voltage is positive.</li>\n<li><b>LED:</b> converts electrical energy into light, lit when the current flows in the forward direction (tens of mA, a little over 2 V). It must not be connected directly to the op-amp output: use a <b>series resistor</b> to limit the current.</li>\n<li><b>Display:</b> a pointer voltmeter at the output shows the value directly. It is <b>calibrated</b> with a standard instrument; a linear relation gives an even scale, otherwise the scale is uneven.</li></ul></div>"
+      },
+      "summaryEn": "An amplifier increases the strength of an electrical signal without distorting it; its gain is K = U_out/U_in. An operational amplifier (op-amp) has an inverting input (−), a non-inverting input (+), an output and two supply pins ±Vcc. An ideal op-amp has K → ∞, a bandwidth covering all frequencies, no delay and no noise; its output cannot exceed the supply voltage. Output devices are an electromagnetic relay (with a diode), an LED (with a series resistor) and a display voltmeter.",
+      "vocab": [
+        {
+          "vi": "bộ khuếch đại thuật toán",
+          "en": "operational amplifier (op-amp)"
+        },
+        {
+          "vi": "hệ số khuếch đại",
+          "en": "gain"
+        },
+        {
+          "vi": "chân vào đảo",
+          "en": "inverting input"
+        },
+        {
+          "vi": "chân vào không đảo",
+          "en": "non-inverting input"
+        },
+        {
+          "vi": "relay điện từ",
+          "en": "electromagnetic relay"
+        },
+        {
+          "vi": "diode phát quang (LED)",
+          "en": "light-emitting diode (LED)"
+        },
+        {
+          "vi": "hiệu chuẩn",
+          "en": "calibration"
+        },
+        {
+          "vi": "tiếp điểm",
+          "en": "contact"
+        }
+      ],
+      "examples": [
+        {
+          "id": "7.2-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Một bộ khuếch đại nhận tín hiệu vào 2 mV và cho tín hiệu ra 1,2 V. Tính hệ số khuếch đại.",
+            "en": "An amplifier receives an input signal of 2 mV and gives an output of 1.2 V. Find its gain."
+          },
+          "hint": {
+            "vi": "K = U<sub>r</sub>/U<sub>v</sub>, đổi mV sang V.",
+            "en": "K = U<sub>out</sub>/U<sub>in</sub>; convert mV to V."
+          },
+          "solution": {
+            "vi": "K = 1,2/(2·10<sup>−3</sup>) = 600. Tín hiệu được khuếch đại 600 lần.",
+            "en": "K = 1.2/(2·10<sup>−3</sup>) = 600. The signal is amplified 600 times."
+          }
+        },
+        {
+          "id": "7.2-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Op-amp có K = 10<sup>5</sup>, nguồn ±12 V, dùng làm bộ so sánh. Tìm điện áp ra khi (a) U<sub>+</sub> = 2,01 V, U<sub>−</sub> = 2,00 V; (b) U<sub>+</sub> = 1,99 V, U<sub>−</sub> = 2,00 V.",
+            "en": "An op-amp with K = 10<sup>5</sup> and supplies ±12 V is used as a comparator. Find the output voltage when (a) U<sub>+</sub> = 2.01 V, U<sub>−</sub> = 2.00 V; (b) U<sub>+</sub> = 1.99 V, U<sub>−</sub> = 2.00 V."
+          },
+          "hint": {
+            "vi": "Tính K(U<sub>+</sub> − U<sub>−</sub>) rồi so với giới hạn của nguồn.",
+            "en": "Compute K(U<sub>+</sub> − U<sub>−</sub>) and compare it with the supply limit."
+          },
+          "solution": {
+            "vi": "(a) K·0,01 = 1000 V ≫ 12 V nên đầu ra bão hòa ở mức cao: U<sub>r</sub> ≈ +12 V. (b) K·(−0,01) = −1000 V nên U<sub>r</sub> ≈ −12 V. Chỉ cần chênh lệch cỡ 0,1 mV đã đủ làm đầu ra đổi mức, nên op-amp là bộ so sánh rất nhạy.",
+            "en": "(a) K·0.01 = 1000 V ≫ 12 V, so the output saturates at the high level: U<sub>out</sub> ≈ +12 V. (b) K·(−0.01) = −1000 V, so U<sub>out</sub> ≈ −12 V. A difference of only about 0.1 mV is enough to switch the output, so an op-amp is a very sensitive comparator."
+          }
+        },
+        {
+          "id": "7.2-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Lối ra op-amp là +12 V. Cần mắc một LED (điện áp thuận khoảng 2 V, dòng định mức 20 mA) vào lối ra này. Tính điện trở mắc nối tiếp với LED. Vì sao phải có điện trở này?",
+            "en": "The op-amp output is +12 V. An LED (forward voltage about 2 V, rated current 20 mA) is to be connected to this output. Find the series resistor. Why is it needed?"
+          },
+          "hint": {
+            "vi": "U<sub>R</sub> = U<sub>ra</sub> − U<sub>LED</sub>; R = U<sub>R</sub>/I.",
+            "en": "U<sub>R</sub> = U<sub>out</sub> − U<sub>LED</sub>; R = U<sub>R</sub>/I."
+          },
+          "solution": {
+            "vi": "U<sub>R</sub> = 12 − 2 = 10 V; R = 10/0,02 = 500 Ω. Nếu không có điện trở, dòng qua LED rất lớn làm hỏng LED và op-amp.",
+            "en": "U<sub>R</sub> = 12 − 2 = 10 V; R = 10/0.02 = 500 Ω. Without the resistor the current through the LED would be very large and would destroy both the LED and the op-amp."
+          }
+        }
+      ]
+    },
+    {
+      "id": "7.3",
+      "displayNo": 9,
+      "sortOrder": 3,
+      "title": {
+        "vi": "Mạch điện đơn giản có sử dụng thiết bị đầu ra",
+        "en": "Simple circuits with output devices"
+      },
+      "goal": {
+        "vi": "Vận dụng sơ đồ mạch tạo tín hiệu điều khiển dùng cảm biến; giải thích mạch tự động chiếu sáng, cảnh báo rò rỉ khí, van nước tự động, đo nhiệt độ.",
+        "en": null
+      },
+      "simKey": "auto",
+      "quizTestCode": "cd3-l7.3-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe3_Bai3_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><h3>Mạch tạo tín hiệu điều khiển thiết bị tự động</h3>\n<p>Cảm biến → op-amp khuếch đại / so sánh → mạch riêng của thiết bị → thiết bị cần điều khiển. Thiết bị được điều khiển bằng tín hiệu của cảm biến.</p>\n<p><b>Mạch bật – tắt thiết bị:</b> R<sub>1</sub>, R<sub>2</sub> tạo điện áp U<sub>s</sub> ở chân (+); biến trở R<sub>0</sub> tạo ngưỡng U<sub>0</sub> ở chân (−).</p>\n<ul><li>U<sub>s</sub> &gt; U<sub>0</sub> ⇒ U<sub>r</sub> ở mức cao (điện áp dương của nguồn).</li><li>U<sub>s</sub> &lt; U<sub>0</sub> ⇒ U<sub>r</sub> ở mức thấp (điện áp âm của nguồn).</li><li>Thay R<sub>1</sub> hoặc R<sub>2</sub> bằng cảm biến thì U<sub>s</sub> thay đổi theo điện trở cảm biến; mỗi khi U<sub>s</sub> vượt U<sub>0</sub> đầu ra đổi mức. Nối với relay hoặc còi, mạch tự động đóng ngắt thiết bị hoặc <b>cảnh báo ngưỡng</b>.</li></ul>\n<div class=\"fm\">U<sub>s</sub> = ℰ <span class=\"fr\"><span>R<sub>2</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span><small>mạch chia áp tạo U<sub>s</sub></small></div>\n<h3>Một số ứng dụng</h3>\n<ol><li><b>Tự động chiếu sáng:</b> thay R<sub>2</sub> bằng quang điện trở R<sub>S</sub>; đặt U<sub>0</sub> nhỏ hơn U<sub>s</sub> lúc trời tối một chút. Trời tối R<sub>S</sub> lớn, U<sub>s</sub> &gt; U<sub>0</sub>, relay đóng, đèn sáng; trời sáng U<sub>s</sub> &lt; U<sub>0</sub>, đèn tắt. Thay quang điện trở bằng NTC, đèn bằng lò sưởi thì được mạch tự bật tắt lò sưởi.</li>\n<li><b>Cảnh báo rò rỉ khí cháy nổ:</b> thay R<sub>1</sub> bằng cảm biến khí R<sub>S</sub>, đầu ra nối còi; đặt U<sub>0</sub> cao hơn U<sub>s</sub> khi không rò rỉ một chút. Có rò rỉ, R<sub>S</sub> giảm đột ngột, U<sub>s</sub> vượt U<sub>0</sub>, còi kêu.</li>\n<li><b>Van nước tự động:</b> dùng diode phát hồng ngoại D<sub>1</sub> (phân cực thuận, nối tiếp điện trở) và diode thu D<sub>2</sub> (phân cực ngược) thay R<sub>2</sub>; hồng ngoại càng mạnh điện trở D<sub>2</sub> càng giảm. Đưa tay gần vòi, hồng ngoại phản xạ mạnh, U<sub>s</sub> &gt; U<sub>0</sub>, relay đóng, van mở.</li>\n<li><b>Đo nhiệt độ:</b> op-amp khuếch đại tín hiệu từ NTC; vôn kế kim ở lối ra được hiệu chuẩn bằng nhiệt kế chuẩn. Mỗi nhiệt độ ứng với một điện áp ra và một góc quay của kim.</li></ol>\n<div class=\"note tip\">Mở rộng: thay van nước bằng mô tơ và dùng relay đảo chiều quay, ta có mạch cửa tự động đóng mở.</div></div>",
+        "en": "<div class=\"prose\"><h3>Signal circuit for automatic devices</h3>\n<p>Sensor → op-amp amplifies / compares → circuit of the device → appliance. The appliance is controlled by the sensor signal.</p>\n<p><b>On–off circuit:</b> a divider R<sub>1</sub>, R<sub>2</sub> gives U<sub>s</sub> at the (+) input; a variable resistor R<sub>0</sub> sets the threshold U<sub>0</sub> at the (−) input.</p>\n<ul><li>U<sub>s</sub> &gt; U<sub>0</sub> ⇒ U<sub>out</sub> at the high level (+supply).</li><li>U<sub>s</sub> &lt; U<sub>0</sub> ⇒ U<sub>out</sub> at the low level (−supply).</li><li>Replacing R<sub>1</sub> or R<sub>2</sub> by a sensor makes U<sub>s</sub> change with the sensor resistance; each time U<sub>s</sub> crosses U<sub>0</sub> the output switches. Connected to a relay or a buzzer, the circuit switches an appliance or gives a <b>threshold warning</b> automatically.</li></ul>\n<div class=\"fm\">U<sub>s</sub> = ℰ <span class=\"fr\"><span>R<sub>2</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span><small>divider that produces U<sub>s</sub></small></div>\n<h3>Applications</h3>\n<ol><li><b>Automatic lighting:</b> R<sub>2</sub> is replaced by a photoresistor R<sub>S</sub>. U<sub>0</sub> is set a little below U<sub>s</sub> at dusk. In the dark R<sub>S</sub> is large, U<sub>s</sub> &gt; U<sub>0</sub>, the relay closes and the lamp is on; in daylight U<sub>s</sub> &lt; U<sub>0</sub> and the lamp is off. Replacing the photoresistor by an NTC and the lamp by a heater gives an automatic heater.</li>\n<li><b>Gas-leak alarm:</b> R<sub>1</sub> is replaced by a gas sensor R<sub>S</sub> and the output goes to a buzzer. U<sub>0</sub> is a little above U<sub>s</sub> when there is no leak. With a leak R<sub>S</sub> falls suddenly, U<sub>s</sub> rises above U<sub>0</sub> and the buzzer sounds.</li>\n<li><b>Automatic water tap:</b> an infrared emitting diode D<sub>1</sub> (forward biased, in series with a resistor) and a receiving diode D<sub>2</sub> (reverse biased) replacing R<sub>2</sub>; the stronger the infrared, the smaller its resistance. A hand near the tap reflects more infrared, U<sub>s</sub> &gt; U<sub>0</sub>, the relay closes and the valve opens.</li>\n<li><b>Thermometer:</b> an op-amp amplifies the signal of an NTC; a pointer voltmeter at the output is calibrated with a standard thermometer. Each temperature corresponds to one output voltage and one angle of the needle.</li></ol>\n<div class=\"note tip\">Extension: replacing the valve by a motor and using a relay to reverse its direction gives an automatic door.</div></div>"
+      },
+      "summaryEn": "An automatic device uses the chain sensor → op-amp (comparator) → relay, buzzer or voltmeter → appliance. The divider R₁, R₂ (with the sensor replacing one of them) produces U_s and a variable resistor gives the threshold U₀. If U_s > U₀ the output is high, otherwise low. By choosing the sensor and the load we obtain an automatic light, a gas-leak alarm, an automatic water tap or a thermometer.",
+      "vocab": [
+        {
+          "vi": "mạch so sánh",
+          "en": "comparator circuit"
+        },
+        {
+          "vi": "ngưỡng",
+          "en": "threshold"
+        },
+        {
+          "vi": "biến trở",
+          "en": "variable resistor (rheostat)"
+        },
+        {
+          "vi": "còi báo",
+          "en": "buzzer"
+        },
+        {
+          "vi": "hồng ngoại",
+          "en": "infrared"
+        },
+        {
+          "vi": "tự động",
+          "en": "automatic"
+        },
+        {
+          "vi": "rò rỉ khí",
+          "en": "gas leak"
+        }
+      ],
+      "examples": [
+        {
+          "id": "7.3-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Mạch tự động chiếu sáng: ℰ = 12 V, R<sub>1</sub> = 10 kΩ, R<sub>2</sub> được thay bằng quang điện trở R<sub>S</sub>; ngưỡng U<sub>0</sub> = 6 V. Ban đêm R<sub>S</sub> = 500 kΩ, ban ngày R<sub>S</sub> = 2 kΩ. Đèn sáng hay tắt trong từng trường hợp?",
+            "en": "Automatic lighting circuit: ℰ = 12 V, R<sub>1</sub> = 10 kΩ, R<sub>2</sub> is replaced by a photoresistor R<sub>S</sub>; the threshold is U<sub>0</sub> = 6 V. At night R<sub>S</sub> = 500 kΩ, by day R<sub>S</sub> = 2 kΩ. Is the lamp on or off in each case?"
+          },
+          "hint": {
+            "vi": "U<sub>s</sub> = ℰ·R<sub>S</sub>/(R<sub>1</sub> + R<sub>S</sub>); so sánh U<sub>s</sub> với U<sub>0</sub>.",
+            "en": "U<sub>s</sub> = ℰ·R<sub>S</sub>/(R<sub>1</sub> + R<sub>S</sub>); compare U<sub>s</sub> with U<sub>0</sub>."
+          },
+          "solution": {
+            "vi": "Ban đêm: U<sub>s</sub> = 12·500/510 ≈ 11,8 V &gt; 6 V ⇒ đầu ra mức cao, relay đóng, đèn sáng. Ban ngày: U<sub>s</sub> = 12·2/12 = 2 V &lt; 6 V ⇒ đầu ra mức thấp, relay ngắt, đèn tắt.",
+            "en": "At night: U<sub>s</sub> = 12·500/510 ≈ 11.8 V &gt; 6 V ⇒ output high, the relay closes and the lamp is on. By day: U<sub>s</sub> = 12·2/12 = 2 V &lt; 6 V ⇒ output low, the relay opens and the lamp is off."
+          }
+        },
+        {
+          "id": "7.3-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Mạch cảnh báo rò rỉ khí: ℰ = 12 V, R<sub>2</sub> = 10 kΩ, R<sub>1</sub> được thay bằng cảm biến khí R<sub>S</sub>; U<sub>0</sub> = 3 V. Khi không rò rỉ R<sub>S</sub> = 40 kΩ, khi rò rỉ R<sub>S</sub> = 2 kΩ. Còi có kêu không?",
+            "en": "Gas-leak alarm: ℰ = 12 V, R<sub>2</sub> = 10 kΩ, R<sub>1</sub> is replaced by a gas sensor R<sub>S</sub>; U<sub>0</sub> = 3 V. With no leak R<sub>S</sub> = 40 kΩ, with a leak R<sub>S</sub> = 2 kΩ. Does the buzzer sound?"
+          },
+          "hint": {
+            "vi": "Ở mạch này U<sub>s</sub> = ℰ·R<sub>2</sub>/(R<sub>S</sub> + R<sub>2</sub>).",
+            "en": "In this circuit U<sub>s</sub> = ℰ·R<sub>2</sub>/(R<sub>S</sub> + R<sub>2</sub>)."
+          },
+          "solution": {
+            "vi": "Không rò rỉ: U<sub>s</sub> = 12·10/50 = 2,4 V &lt; 3 V ⇒ còi im. Có rò rỉ: U<sub>s</sub> = 12·10/12 = 10 V &gt; 3 V ⇒ đầu ra mức cao, còi kêu. Ngưỡng U<sub>0</sub> chỉ cao hơn U<sub>s</sub> lúc bình thường một chút để mạch nhạy.",
+            "en": "No leak: U<sub>s</sub> = 12·10/50 = 2.4 V &lt; 3 V ⇒ the buzzer is silent. Leak: U<sub>s</sub> = 12·10/12 = 10 V &gt; 3 V ⇒ output high and the buzzer sounds. The threshold U<sub>0</sub> is only a little above the normal U<sub>s</sub> to keep the circuit sensitive."
+          }
+        },
+        {
+          "id": "7.3-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Dùng mạch tự động chiếu sáng, thay quang điện trở bằng NTC (ở vị trí R<sub>2</sub>) và đèn bằng lò sưởi: ℰ = 12 V, R<sub>1</sub> = 10 kΩ, U<sub>0</sub> = 6 V. Ở 15 °C, R<sub>NTC</sub> ≈ 16 kΩ; ở 30 °C, R<sub>NTC</sub> ≈ 8 kΩ. Lò sưởi bật hay tắt ở mỗi nhiệt độ?",
+            "en": "Use the automatic-lighting circuit, but replace the photoresistor by an NTC (in place of R<sub>2</sub>) and the lamp by a heater: ℰ = 12 V, R<sub>1</sub> = 10 kΩ, U<sub>0</sub> = 6 V. At 15 °C, R<sub>NTC</sub> ≈ 16 kΩ; at 30 °C, R<sub>NTC</sub> ≈ 8 kΩ. Is the heater on or off at each temperature?"
+          },
+          "hint": {
+            "vi": "Tính U<sub>s</sub> = ℰ·R<sub>NTC</sub>/(R<sub>1</sub> + R<sub>NTC</sub>).",
+            "en": "Calculate U<sub>s</sub> = ℰ·R<sub>NTC</sub>/(R<sub>1</sub> + R<sub>NTC</sub>)."
+          },
+          "solution": {
+            "vi": "Ở 15 °C: U<sub>s</sub> = 12·16/26 ≈ 7,4 V &gt; 6 V ⇒ relay đóng, lò sưởi bật. Ở 30 °C: U<sub>s</sub> = 12·8/18 ≈ 5,3 V &lt; 6 V ⇒ relay ngắt, lò sưởi tắt. Trời lạnh NTC có R lớn nên sưởi được bật, ấm lên thì tự tắt.",
+            "en": "At 15 °C: U<sub>s</sub> = 12·16/26 ≈ 7.4 V &gt; 6 V ⇒ the relay closes and the heater is on. At 30 °C: U<sub>s</sub> = 12·8/18 ≈ 5.3 V &lt; 6 V ⇒ the relay opens and the heater is off. When it is cold the NTC has a large R, so the heater switches on; when it warms up it switches off."
+          }
+        }
+      ]
+    }
+  ]
+}

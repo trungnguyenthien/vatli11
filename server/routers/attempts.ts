@@ -1,0 +1,711 @@
+import { Hono, type Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { z } from 'zod';
+import { requireAuth, type AppEnv, type AuthUser } from '../auth.js';
+import { config } from '../config.js';
+import {
+  getChapterCodeForTest,
+  getTestWithAnswers,
+  isValidChapterCode,
+  isValidTestCode,
+} from '../data-loader.js';
+import { sql } from '../db.js';
+import {
+  DEFAULT_PASS_SCORE,
+  SUBMIT_GRACE_SEC,
+  buildQuestionOrder,
+  gradeAttemptAnswers,
+  materializePublicQuestions,
+  type GradedQuestionResult,
+  type QuestionOrderItem,
+} from '../grading.js';
+import { sendEmail } from '../mailer.js';
+import type { TestItem } from '../schemas/content.js';
+
+const uuidSchema = z.string().uuid();
+
+const startAttemptSchema = z.object({
+  classId: z.string().uuid('Mã lớp học không hợp lệ.'),
+  chapterCode: z.string().min(1),
+  testCode: z.string().min(1),
+});
+
+const answersRecordSchema = z.record(
+  z.string().min(1),
+  z.number().int().nonnegative(),
+);
+
+const draftSchema = z.object({
+  answers: answersRecordSchema,
+});
+
+const submitSchema = z.object({
+  answers: answersRecordSchema.optional(),
+});
+
+interface AttemptRow {
+  id: string;
+  class_id: string;
+  chapter_code: string;
+  test_code: string;
+  student_id: string;
+  status: 'in_progress' | 'submitted' | 'expired';
+  question_order: QuestionOrderItem[] | null;
+  answers_json: Record<string, number> | null;
+  grading_detail: GradedQuestionResult[] | null;
+  score: string | number | null;
+  right_count: number | null;
+  total_count: number | null;
+  pass_score_snapshot: string | number | null;
+  started_at: string | Date;
+  expires_at: string | Date | null;
+  draft_updated_at: string | Date | null;
+  submitted_at: string | Date | null;
+  duration_sec: number | null;
+}
+
+interface ClassAccessInfo {
+  id: string;
+  name: string;
+  teacher_id: string;
+  member_full_name: string | null;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) =>
+    ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[ch] ?? ch,
+  );
+}
+
+function normalizeAnswers(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const parsed = answersRecordSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function toMs(val: string | Date | null | undefined): number | null {
+  if (!val) return null;
+  const d = val instanceof Date ? val : new Date(val);
+  const ms = d.getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function toIso(val: string | Date | null | undefined): string | null {
+  const ms = toMs(val);
+  return ms === null ? null : new Date(ms).toISOString();
+}
+
+function computeRemainingSec(expiresAt: string | Date | null): number | null {
+  const expMs = toMs(expiresAt);
+  if (expMs === null) return null;
+  return Math.max(0, Math.ceil((expMs - Date.now()) / 1000));
+}
+
+function getPgErrorCode(err: unknown): string | null {
+  if (err && typeof err === 'object' && 'code' in err) {
+    const code = (err as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
+  }
+  return null;
+}
+
+async function checkClassAndChapterAccess(
+  user: AuthUser,
+  classId: string,
+  chapterCode: string,
+): Promise<ClassAccessInfo> {
+  const classRows = (await sql`
+    SELECT id, name, teacher_id
+    FROM classes
+    WHERE id = ${classId}
+    LIMIT 1
+  `) as { id: string; name: string; teacher_id: string }[];
+
+  const cls = classRows[0];
+  if (!cls) {
+    throw new HTTPException(404, { message: 'Không tìm thấy lớp học.' });
+  }
+
+  if (user.role === 'admin' || (user.role === 'teacher' && cls.teacher_id === user.id)) {
+    return {
+      ...cls,
+      member_full_name: user.full_name,
+    };
+  }
+
+  const memberRows = (await sql`
+    SELECT full_name
+    FROM class_members
+    WHERE class_id = ${classId}
+      AND student_id = ${user.id}
+      AND status = 'approved'
+    LIMIT 1
+  `) as { full_name: string }[];
+
+  if (memberRows.length === 0) {
+    throw new HTTPException(403, { message: 'Bạn chưa được duyệt vào lớp học này.' });
+  }
+
+  // Tạm mở mặc định ch1 trước khi triển khai luật mở khóa tuần tự đầy đủ ở Solution 05
+  if (chapterCode !== 'ch1') {
+    const overrideRows = (await sql`
+      SELECT 1 FROM class_chapter_overrides
+      WHERE class_id = ${classId}
+        AND student_id = ${user.id}
+        AND chapter_code = ${chapterCode}
+      LIMIT 1
+    `) as Record<string, unknown>[];
+
+    if (overrideRows.length === 0) {
+      throw new HTTPException(403, {
+        message: 'Chương học này chưa được mở khóa.',
+      });
+    }
+  }
+
+  return {
+    ...cls,
+    member_full_name: memberRows[0].full_name,
+  };
+}
+
+async function getConfiguredPassScore(
+  classId: string,
+  chapterCode: string,
+  testCode: string,
+): Promise<number> {
+  const rows = (await sql`
+    SELECT pass_score
+    FROM class_chapter_tests
+    WHERE class_id = ${classId}
+      AND chapter_code = ${chapterCode}
+      AND test_code = ${testCode}
+    LIMIT 1
+  `) as { pass_score: string | number }[];
+
+  if (rows[0]) {
+    const parsed = Number(rows[0].pass_score);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return DEFAULT_PASS_SCORE;
+}
+
+async function recordChangeEventAndNotify(params: {
+  attempt: AttemptRow;
+  test: TestItem;
+  user: AuthUser;
+  classInfo: ClassAccessInfo | null;
+  score: number;
+  rightCount: number;
+  totalCount: number;
+  passScore: number;
+  passed: boolean;
+  autoSubmitted: boolean;
+}) {
+  const { attempt, test, user, classInfo, score, rightCount, totalCount, passScore, passed, autoSubmitted } =
+    params;
+
+  let oldBestScore: number | null = null;
+  try {
+    const prevRows = (await sql`
+      SELECT MAX(score) AS best_score
+      FROM attempts
+      WHERE class_id = ${attempt.class_id}
+        AND chapter_code = ${attempt.chapter_code}
+        AND test_code = ${attempt.test_code}
+        AND student_id = ${attempt.student_id}
+        AND status = 'submitted'
+        AND id <> ${attempt.id}
+    `) as { best_score: string | number | null }[];
+
+    if (prevRows[0] && prevRows[0].best_score !== null) {
+      const n = Number(prevRows[0].best_score);
+      if (Number.isFinite(n)) oldBestScore = n;
+    }
+  } catch {
+    oldBestScore = null;
+  }
+
+  const oldStatus =
+    oldBestScore === null ? 'not_started' : oldBestScore >= passScore ? 'passed' : 'failed';
+  const newStatus = passed ? 'passed' : 'failed';
+  const newBestScore = oldBestScore === null ? score : Math.max(oldBestScore, score);
+
+  let eventType: 'test_submitted' | 'test_passed' | 'score_improved' = 'test_submitted';
+  if (oldStatus !== 'passed' && newStatus === 'passed') {
+    eventType = 'test_passed';
+  } else if (oldBestScore !== null && score > oldBestScore) {
+    eventType = 'score_improved';
+  }
+
+  if (classInfo) {
+    try {
+      await sql`
+        INSERT INTO chapter_change_events (
+          teacher_id, class_id, chapter_code, student_id, test_code, attempt_id,
+          event_type, old_status, new_status, old_best_score, new_best_score, chapter_completed
+        )
+        VALUES (
+          ${classInfo.teacher_id}, ${attempt.class_id}, ${attempt.chapter_code}, ${attempt.student_id},
+          ${attempt.test_code}, ${attempt.id}, ${eventType}, ${oldStatus}, ${newStatus},
+          ${oldBestScore}, ${newBestScore}, FALSE
+        )
+      `;
+    } catch {
+      // Không làm hỏng luồng nộp bài nếu ghi sự kiện lỗi
+    }
+  }
+
+  // Bắt buộc await sendEmail hoàn tất trước khi trả response trên Vercel Serverless
+  const displayName = classInfo?.member_full_name || user.full_name || user.email;
+  const className = classInfo?.name || '';
+  const statusLabel = passed ? 'Đạt ✅' : 'Chưa đạt';
+  const autoNote = autoSubmitted
+    ? '<p style="color:#b45309">Bài làm đã được hệ thống <b>tự động nộp khi hết giờ</b> dựa trên bản nháp đã lưu gần nhất.</p>'
+    : '';
+  const scoreText = String(score).replace('.', ',');
+  const passText = String(passScore).replace('.', ',');
+
+  await sendEmail({
+    to: user.email,
+    emailType: 'student_result',
+    refId: attempt.id,
+    subject: `[Vật lí 11] Kết quả ${test.title.vi}: ${scoreText}/10`,
+    html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b">
+      <h2 style="margin:0 0 8px">Kết quả bài làm: ${escapeHtml(test.title.vi)}</h2>
+      ${autoNote}
+      <p>Chào <b>${escapeHtml(displayName)}</b>${className ? ` (Lớp <b>${escapeHtml(className)}</b>)` : ''},</p>
+      <ul>
+        <li><b>Điểm số:</b> ${scoreText}/${test.maxScore} (${rightCount}/${totalCount} câu đúng)</li>
+        <li><b>Điểm tối thiểu để đạt:</b> ${passText}</li>
+        <li><b>Trạng thái:</b> ${statusLabel}</li>
+      </ul>
+      <p>Em có thể mở lại <a href="${escapeHtml(config.APP_BASE_URL)}">trang học Vật lí 11</a> để xem lại chi tiết đáp án và lời giải.</p>
+    </div>`,
+  });
+}
+
+async function finalizeAttempt(params: {
+  attempt: AttemptRow;
+  test: TestItem;
+  user: AuthUser;
+  answersToGrade: Record<string, number>;
+  autoSubmitted: boolean;
+}) {
+  const { attempt, test, user, answersToGrade, autoSubmitted } = params;
+
+  const passScore = await getConfiguredPassScore(
+    attempt.class_id,
+    attempt.chapter_code,
+    attempt.test_code,
+  );
+  const graded = gradeAttemptAnswers(test, answersToGrade, passScore);
+
+  const startedMs = toMs(attempt.started_at) ?? Date.now();
+  const expiresMs = toMs(attempt.expires_at);
+  const rawDurationSec = Math.max(0, Math.round((Date.now() - startedMs) / 1000));
+  const durationSec =
+    autoSubmitted && expiresMs !== null
+      ? Math.max(0, Math.round((expiresMs - startedMs) / 1000))
+      : rawDurationSec;
+
+  const updatedRows = (await sql`
+    UPDATE attempts
+    SET status = 'submitted',
+        answers_json = ${JSON.stringify(answersToGrade)}::jsonb,
+        grading_detail = ${JSON.stringify(graded.gradingDetail)}::jsonb,
+        score = ${graded.score},
+        right_count = ${graded.rightCount},
+        total_count = ${graded.totalCount},
+        pass_score_snapshot = ${graded.passScore},
+        submitted_at = NOW(),
+        duration_sec = ${durationSec}
+    WHERE id = ${attempt.id}
+      AND status = 'in_progress'
+    RETURNING *
+  `) as AttemptRow[];
+
+  let finalRow = updatedRows[0];
+  let didUpdate = !!finalRow;
+
+  if (!finalRow) {
+    // Trường hợp race condition: một request khác đã submit xong ngay trước đó
+    const existing = (await sql`
+      SELECT * FROM attempts WHERE id = ${attempt.id} LIMIT 1
+    `) as AttemptRow[];
+    finalRow = existing[0] ?? attempt;
+    didUpdate = false;
+  }
+
+  if (didUpdate) {
+    let classInfo: ClassAccessInfo | null = null;
+    try {
+      const clsRows = (await sql`
+        SELECT c.id, c.name, c.teacher_id, m.full_name AS member_full_name
+        FROM classes c
+        LEFT JOIN class_members m
+          ON m.class_id = c.id AND m.student_id = ${attempt.student_id}
+        WHERE c.id = ${attempt.class_id}
+        LIMIT 1
+      `) as ClassAccessInfo[];
+      classInfo = clsRows[0] ?? null;
+    } catch {
+      classInfo = null;
+    }
+
+    await recordChangeEventAndNotify({
+      attempt: finalRow,
+      test,
+      user,
+      classInfo,
+      score: graded.score,
+      rightCount: graded.rightCount,
+      totalCount: graded.totalCount,
+      passScore: graded.passScore,
+      passed: graded.passed,
+      autoSubmitted,
+    });
+  }
+
+  const finalScore = Number(finalRow.score ?? graded.score);
+  const finalPass = Number(finalRow.pass_score_snapshot ?? graded.passScore);
+
+  return {
+    mode: autoSubmitted ? ('auto_submitted' as const) : ('submitted' as const),
+    attemptId: finalRow.id,
+    chapterCode: finalRow.chapter_code,
+    testCode: finalRow.test_code,
+    title: test.title,
+    score: finalScore,
+    rightCount: finalRow.right_count ?? graded.rightCount,
+    totalCount: finalRow.total_count ?? graded.totalCount,
+    passScore: finalPass,
+    passed: finalScore >= finalPass,
+    durationSec: finalRow.duration_sec ?? durationSec,
+    submittedAt: toIso(finalRow.submitted_at),
+    questions: materializePublicQuestions(test, finalRow.question_order),
+    results: Array.isArray(finalRow.grading_detail)
+      ? finalRow.grading_detail
+      : graded.gradingDetail,
+  };
+}
+
+function formatInProgressResponse(
+  mode: 'started' | 'resumed',
+  attempt: AttemptRow,
+  test: TestItem,
+) {
+  return {
+    mode,
+    attemptId: attempt.id,
+    classId: attempt.class_id,
+    chapterCode: attempt.chapter_code,
+    testCode: attempt.test_code,
+    title: test.title,
+    startedAt: toIso(attempt.started_at),
+    expiresAt: toIso(attempt.expires_at),
+    remainingSec: computeRemainingSec(attempt.expires_at),
+    draftUpdatedAt: toIso(attempt.draft_updated_at),
+    answers: normalizeAnswers(attempt.answers_json),
+    questions: materializePublicQuestions(test, attempt.question_order),
+  };
+}
+
+export const attemptsRouter = new Hono<AppEnv>();
+
+// Danh sách lớp người dùng hiện tại được phép làm bài (dùng để frontend tự chọn classId)
+attemptsRouter.get('/attempts/my-classes', requireAuth, async (c) => {
+  const user = c.get('user');
+  if (user.role === 'admin') {
+    const rows = (await sql`
+      SELECT id, name, school_year, 'admin' AS access_role
+      FROM classes
+      ORDER BY created_at DESC
+    `) as { id: string; name: string; school_year: string; access_role: string }[];
+    return c.json({ classes: rows });
+  }
+
+  if (user.role === 'teacher') {
+    const rows = (await sql`
+      SELECT id, name, school_year, 'teacher' AS access_role
+      FROM classes
+      WHERE teacher_id = ${user.id}
+      ORDER BY created_at DESC
+    `) as { id: string; name: string; school_year: string; access_role: string }[];
+    return c.json({ classes: rows });
+  }
+
+  const rows = (await sql`
+    SELECT c.id, c.name, c.school_year, 'student' AS access_role
+    FROM class_members m
+    JOIN classes c ON c.id = m.class_id
+    WHERE m.student_id = ${user.id}
+      AND m.status = 'approved'
+    ORDER BY m.reviewed_at DESC NULLS LAST, m.created_at DESC
+  `) as { id: string; name: string; school_year: string; access_role: string }[];
+
+  return c.json({ classes: rows });
+});
+
+// 1. Bắt đầu làm bài / Resume lượt in_progress / Auto-submit nếu hết giờ
+attemptsRouter.post('/attempts/start', requireAuth, async (c) => {
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = startAttemptSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: 'Thông tin bắt đầu bài làm không hợp lệ.' }, 400);
+  }
+
+  const { classId, chapterCode, testCode } = parsed.data;
+  if (!isValidChapterCode(chapterCode)) {
+    return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+  }
+  if (!isValidTestCode(testCode)) {
+    return c.json({ error: 'Không tìm thấy bài kiểm tra.' }, 404);
+  }
+  if (getChapterCodeForTest(testCode) !== chapterCode) {
+    return c.json({ error: 'Bài kiểm tra không thuộc chương học này.' }, 400);
+  }
+
+  const test = getTestWithAnswers(testCode);
+  if (!test) {
+    return c.json({ error: 'Không tìm thấy bài kiểm tra.' }, 404);
+  }
+
+  const user = c.get('user');
+  await checkClassAndChapterAccess(user, classId, chapterCode);
+
+  const existingRows = (await sql`
+    SELECT *
+    FROM attempts
+    WHERE class_id = ${classId}
+      AND chapter_code = ${chapterCode}
+      AND test_code = ${testCode}
+      AND student_id = ${user.id}
+      AND status = 'in_progress'
+    LIMIT 1
+  `) as AttemptRow[];
+
+  const existing = existingRows[0];
+  if (existing) {
+    const expMs = toMs(existing.expires_at);
+    if (expMs !== null && Date.now() >= expMs) {
+      const result = await finalizeAttempt({
+        attempt: existing,
+        test,
+        user,
+        answersToGrade: normalizeAnswers(existing.answers_json),
+        autoSubmitted: true,
+      });
+      return c.json(result);
+    }
+    return c.json(formatInProgressResponse('resumed', existing, test));
+  }
+
+  const questionOrder = buildQuestionOrder(test);
+  const startedAt = new Date();
+  const expiresAt = test.timeLimitSec
+    ? new Date(startedAt.getTime() + test.timeLimitSec * 1000)
+    : null;
+
+  try {
+    const insertedRows = (await sql`
+      INSERT INTO attempts (
+        class_id, chapter_code, test_code, student_id, status,
+        question_order, answers_json, started_at, expires_at
+      )
+      VALUES (
+        ${classId}, ${chapterCode}, ${testCode}, ${user.id}, 'in_progress',
+        ${JSON.stringify(questionOrder)}::jsonb, '{}'::jsonb,
+        ${startedAt.toISOString()}, ${expiresAt ? expiresAt.toISOString() : null}
+      )
+      RETURNING *
+    `) as AttemptRow[];
+
+    return c.json(formatInProgressResponse('started', insertedRows[0], test));
+  } catch (err) {
+    // Xử lý race condition nếu người dùng bấm đúp tạo trùng unique index uq_attempts_in_progress
+    if (getPgErrorCode(err) === '23505') {
+      const retryRows = (await sql`
+        SELECT *
+        FROM attempts
+        WHERE class_id = ${classId}
+          AND chapter_code = ${chapterCode}
+          AND test_code = ${testCode}
+          AND student_id = ${user.id}
+          AND status = 'in_progress'
+        LIMIT 1
+      `) as AttemptRow[];
+      if (retryRows[0]) {
+        return c.json(formatInProgressResponse('resumed', retryRows[0], test));
+      }
+    }
+    throw err;
+  }
+});
+
+// 2. Lưu nháp (PATCH + alias POST cho navigator.sendBeacon)
+async function handleSaveDraft(c: Context<AppEnv, '/attempts/:id/draft'>) {
+  const attemptId = c.req.param('id');
+  if (!uuidSchema.safeParse(attemptId).success) {
+    return c.json({ error: 'Mã lượt làm bài không hợp lệ.' }, 400);
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = draftSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: 'Định dạng answers không hợp lệ.' }, 400);
+  }
+
+  const rows = (await sql`
+    SELECT * FROM attempts WHERE id = ${attemptId} LIMIT 1
+  `) as AttemptRow[];
+
+  const attempt = rows[0];
+  if (!attempt) {
+    return c.json({ error: 'Không tìm thấy lượt làm bài.' }, 404);
+  }
+
+  const user = c.get('user');
+  if (attempt.student_id !== user.id) {
+    return c.json({ error: 'Bạn không có quyền chỉnh sửa lượt làm bài này.' }, 403);
+  }
+  if (attempt.status !== 'in_progress') {
+    return c.json({ error: 'Bài làm đã được nộp.', code: 'ATTEMPT_CLOSED' }, 409);
+  }
+
+  const expMs = toMs(attempt.expires_at);
+  if (expMs !== null && Date.now() > expMs + SUBMIT_GRACE_SEC * 1000) {
+    return c.json({ error: 'Bài làm đã hết thời gian.', code: 'ATTEMPT_EXPIRED' }, 409);
+  }
+
+  const updated = (await sql`
+    UPDATE attempts
+    SET answers_json = ${JSON.stringify(parsed.data.answers)}::jsonb,
+        draft_updated_at = NOW()
+    WHERE id = ${attempt.id}
+      AND student_id = ${user.id}
+      AND status = 'in_progress'
+    RETURNING draft_updated_at
+  `) as { draft_updated_at: string | Date }[];
+
+  if (updated.length === 0) {
+    return c.json({ error: 'Bài làm đã được nộp.', code: 'ATTEMPT_CLOSED' }, 409);
+  }
+
+  return c.json({
+    ok: true,
+    attemptId: attempt.id,
+    draftUpdatedAt: toIso(updated[0].draft_updated_at),
+  });
+}
+
+attemptsRouter.patch('/attempts/:id/draft', requireAuth, handleSaveDraft);
+attemptsRouter.post('/attempts/:id/draft', requireAuth, handleSaveDraft);
+
+// 3. Nộp bài & chấm điểm phía máy chủ (KHÔNG nhận điểm score từ client)
+attemptsRouter.post('/attempts/:id/submit', requireAuth, async (c) => {
+  const attemptId = c.req.param('id');
+  if (!uuidSchema.safeParse(attemptId).success) {
+    return c.json({ error: 'Mã lượt làm bài không hợp lệ.' }, 400);
+  }
+
+  let rawBody: unknown = {};
+  try {
+    const text = await c.req.text();
+    if (text.trim().length > 0) {
+      rawBody = JSON.parse(text);
+    }
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = submitSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: 'Định dạng answers không hợp lệ.' }, 400);
+  }
+
+  const rows = (await sql`
+    SELECT * FROM attempts WHERE id = ${attemptId} LIMIT 1
+  `) as AttemptRow[];
+
+  const attempt = rows[0];
+  if (!attempt) {
+    return c.json({ error: 'Không tìm thấy lượt làm bài.' }, 404);
+  }
+
+  const user = c.get('user');
+  if (attempt.student_id !== user.id) {
+    return c.json({ error: 'Bạn không có quyền nộp lượt làm bài này.' }, 403);
+  }
+
+  const test = getTestWithAnswers(attempt.test_code);
+  if (!test) {
+    return c.json({ error: 'Không tìm thấy đề kiểm tra.' }, 404);
+  }
+
+  // Idempotent: nếu đã nộp trước đó thì trả lại kết quả đã lưu
+  if (attempt.status === 'submitted') {
+    const savedScore = Number(attempt.score ?? 0);
+    const savedPass = Number(attempt.pass_score_snapshot ?? DEFAULT_PASS_SCORE);
+    return c.json({
+      mode: 'submitted' as const,
+      attemptId: attempt.id,
+      chapterCode: attempt.chapter_code,
+      testCode: attempt.test_code,
+      title: test.title,
+      score: savedScore,
+      rightCount: attempt.right_count ?? 0,
+      totalCount: attempt.total_count ?? test.questions.length,
+      passScore: savedPass,
+      passed: savedScore >= savedPass,
+      durationSec: attempt.duration_sec ?? 0,
+      submittedAt: toIso(attempt.submitted_at),
+      questions: materializePublicQuestions(test, attempt.question_order),
+      results: Array.isArray(attempt.grading_detail) ? attempt.grading_detail : [],
+    });
+  }
+
+  const savedDraft = normalizeAnswers(attempt.answers_json);
+  const expMs = toMs(attempt.expires_at);
+  const isLate = expMs !== null && Date.now() > expMs + SUBMIT_GRACE_SEC * 1000;
+
+  // Quá hạn + gracePeriod: chỉ chấm bản nháp đã lưu trên server, KHÔNG nhận đáp án mới gửi muộn
+  const answersToGrade = isLate
+    ? savedDraft
+    : { ...savedDraft, ...(parsed.data.answers ?? {}) };
+
+  const result = await finalizeAttempt({
+    attempt,
+    test,
+    user,
+    answersToGrade,
+    autoSubmitted: isLate,
+  });
+
+  return c.json(result);
+});

@@ -1,0 +1,335 @@
+{
+  "schemaVersion": "1.0",
+  "id": 6,
+  "code": "cd2",
+  "kind": "topic",
+  "romanNumeral": "II",
+  "sortOrder": 6,
+  "color": "#e11d48",
+  "icon": "📡",
+  "title": {
+    "vi": "Truyền thông tin bằng sóng vô tuyến",
+    "en": "Transmitting information by radio waves"
+  },
+  "description": {
+    "vi": "Biến điệu AM – FM, tín hiệu tương tự và tín hiệu số, suy giảm tín hiệu và đơn vị decibel.",
+    "en": null
+  },
+  "chapterTestCode": "cd2-test",
+  "lessons": [
+    {
+      "id": "6.1",
+      "displayNo": 4,
+      "sortOrder": 1,
+      "title": {
+        "vi": "Biến điệu",
+        "en": "Modulation"
+      },
+      "goal": {
+        "vi": "Nêu khái niệm biến điệu, sóng mang; mô tả AM, FM và băng thông; so sánh AM – FM; tính bước sóng của kênh truyền thông.",
+        "en": null
+      },
+      "simKey": "modul",
+      "quizTestCode": "cd2-l6.1-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe2_Bai1_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p>Tín hiệu mang thông tin (tiếng nói, nhạc, hình ảnh) có tần số thấp nên không truyền đi xa được. <b>Biến điệu</b> là dùng sóng điện từ cao tần (<b>sóng mang</b>) để mang tín hiệu tần số thấp (<b>sóng âm tần</b>) đi xa. Có ba cách: biến điệu biên độ (AM), tần số (FM) và pha (PM).</p>\n<h3>Biến điệu biên độ (AM)</h3>\n<p>Biên độ sóng mang thay đổi theo sóng âm tần; tần số và pha của sóng mang giữ nguyên. Sóng âm tần trở thành <b>đường bao</b> của sóng đã biến điệu. Thực hiện bằng bộ nhân.</p>\n<div class=\"fm\">B<sub>AM</sub> = 2f<sub>m</sub><small>f<sub>m</sub>: tần số cao nhất của tín hiệu âm tần (4–5 kHz với tiếng nói, nhạc) ⇒ mỗi đài AM cần 9–10 kHz</small></div>\n<p>Dải AM: châu Âu, châu Á 526,5–1606,5 kHz, các kênh cách nhau 9 kHz; châu Mỹ 525–1705 kHz, cách nhau 10 kHz.</p>\n<h3>Biến điệu tần số (FM)</h3>\n<p>Tần số sóng mang thay đổi theo biên độ sóng âm tần; biên độ đỉnh và pha giữ nguyên. Thực hiện bằng bộ dao động điều khiển bằng điện áp (VCO).</p>\n<div class=\"fm\">B<sub>FM</sub> = 2(1 + b)B<small>b phụ thuộc kĩ thuật biến điệu; âm thanh nổi có B ≈ 15 kHz</small></div>\n<p>Dải FM (VHF): 87,5–108 MHz, khoảng cách kênh 100 kHz ở Việt Nam (200 kHz ở một số nước).</p>\n<table class=\"t\"><tr><th></th><th>AM</th><th>FM</th></tr><tr><td>Thông tin mang bởi</td><td>biên độ sóng mang</td><td>tần số sóng mang</td></tr><tr><td>Dải tần</td><td>530–1700 kHz</td><td>88–108 MHz</td></tr><tr><td>Băng thông kênh</td><td>nhỏ (9–10 kHz)</td><td>lớn (100–200 kHz)</td></tr><tr><td>Chất lượng âm thanh</td><td>kém hơn</td><td>tốt hơn</td></tr><tr><td>Phạm vi phủ sóng</td><td>rộng (phản xạ tầng điện li)</td><td>hẹp hơn (không phản xạ)</td></tr><tr><td>Nhiễu</td><td>dễ bị ảnh hưởng</td><td>ít bị ảnh hưởng</td></tr></table>\n<h3>Các kênh truyền thông</h3>\n<table class=\"t\"><tr><th>Kênh</th><th>AM</th><th>FM</th><th>Truyền hình (VHF, UHF)</th><th>Viba (SHF)</th><th>Sợi quang</th></tr><tr><td>Dải tần</td><td>530 kHz–1700 kHz</td><td>88–108 MHz</td><td>30–3000 MHz</td><td>300 MHz–300 GHz</td><td>187–374 THz</td></tr></table>\n<div class=\"fm\">λ = <span class=\"fr\"><span>c</span><span>f</span></span>   (c = 3·10<sup>8</sup> m/s)<small>bước sóng của sóng mang</small></div></div>",
+        "en": "<div class=\"prose\"><p>Signals that carry information (speech, music, video) have a low frequency and cannot travel far. <b>Modulation</b> uses a high-frequency electromagnetic wave, the <b>carrier</b>, to carry the low-frequency <b>audio signal</b> over long distances. There are three ways: AM (amplitude), FM (frequency) and PM (phase).</p>\n<h3>Amplitude modulation (AM)</h3>\n<p>The amplitude of the carrier follows the audio signal; its frequency and phase stay the same. The audio signal becomes the <b>envelope</b> of the modulated wave. It is made with a multiplier.</p>\n<div class=\"fm\">B<sub>AM</sub> = 2f<sub>m</sub><small>f<sub>m</sub>: highest audio frequency (4–5 kHz for speech and music) ⇒ each AM station needs 9–10 kHz</small></div>\n<p>AM band: Europe and Asia 526.5–1606.5 kHz, channels 9 kHz apart; the Americas 525–1705 kHz, channels 10 kHz apart.</p>\n<h3>Frequency modulation (FM)</h3>\n<p>The frequency of the carrier follows the amplitude of the audio signal; the peak amplitude and phase stay the same. It is made with a voltage-controlled oscillator (VCO).</p>\n<div class=\"fm\">B<sub>FM</sub> = 2(1 + b)B<small>b depends on the technique; stereo sound has B ≈ 15 kHz</small></div>\n<p>FM band (VHF): 87.5–108 MHz, channels 100 kHz apart in Vietnam (200 kHz in some countries).</p>\n<table class=\"t\"><tr><th></th><th>AM</th><th>FM</th></tr><tr><td>Information carried by</td><td>carrier amplitude</td><td>carrier frequency</td></tr><tr><td>Frequency band</td><td>530–1700 kHz</td><td>88–108 MHz</td></tr><tr><td>Channel bandwidth</td><td>small (9–10 kHz)</td><td>large (100–200 kHz)</td></tr><tr><td>Sound quality</td><td>poorer</td><td>better</td></tr><tr><td>Range</td><td>wide (reflected by the ionosphere)</td><td>narrower (not reflected)</td></tr><tr><td>Noise</td><td>easily affected</td><td>little affected</td></tr></table>\n<h3>Communication channels</h3>\n<table class=\"t\"><tr><th>Channel</th><th>AM</th><th>FM</th><th>TV (VHF, UHF)</th><th>Microwave (SHF)</th><th>Optical fibre</th></tr><tr><td>Frequency</td><td>530 kHz–1700 kHz</td><td>88–108 MHz</td><td>30–3000 MHz</td><td>300 MHz–300 GHz</td><td>187–374 THz</td></tr></table>\n<div class=\"fm\">λ = <span class=\"fr\"><span>c</span><span>f</span></span>   (c = 3·10<sup>8</sup> m/s)<small>wavelength of the carrier</small></div></div>"
+      },
+      "summaryEn": "Modulation uses a high-frequency carrier wave to carry a low-frequency audio signal over long distances. In amplitude modulation (AM) the carrier amplitude follows the audio signal and the bandwidth is B = 2f_m. In frequency modulation (FM) the carrier frequency follows the signal; FM has better sound quality and less noise but needs a wider channel and has a shorter range. The wavelength of a channel is λ = c/f.",
+      "vocab": [
+        {
+          "vi": "biến điệu",
+          "en": "modulation"
+        },
+        {
+          "vi": "sóng mang",
+          "en": "carrier wave"
+        },
+        {
+          "vi": "sóng âm tần",
+          "en": "audio-frequency signal"
+        },
+        {
+          "vi": "biến điệu biên độ (AM)",
+          "en": "amplitude modulation"
+        },
+        {
+          "vi": "biến điệu tần số (FM)",
+          "en": "frequency modulation"
+        },
+        {
+          "vi": "băng thông",
+          "en": "bandwidth"
+        },
+        {
+          "vi": "tầng điện li",
+          "en": "ionosphere"
+        },
+        {
+          "vi": "nhiễu",
+          "en": "noise"
+        }
+      ],
+      "examples": [
+        {
+          "id": "6.1-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Trong dải 526,5 kHz – 1606,5 kHz, các kênh radio AM cách nhau 9 kHz. Có bao nhiêu kênh? Mỗi kênh chiếm băng thông bao nhiêu nếu tín hiệu âm tần có f<sub>m</sub> = 4,5 kHz?",
+            "en": "In the band 526.5 kHz – 1606.5 kHz, AM radio channels are 9 kHz apart. How many channels are there? How much bandwidth does each need if the audio signal has f<sub>m</sub> = 4.5 kHz?"
+          },
+          "hint": {
+            "vi": "Số kênh = (khoảng tần số)/(khoảng cách kênh) + 1 (tính cả hai đầu mút). B = 2f<sub>m</sub>.",
+            "en": "Number of channels = (frequency range)/(channel spacing) + 1 (both ends counted). B = 2f<sub>m</sub>."
+          },
+          "solution": {
+            "vi": "Số kênh = (1606,5 − 526,5)/9 + 1 = 121 kênh. Băng thông B = 2·4,5 = 9 kHz đúng bằng khoảng cách giữa hai kênh, nên về nguyên tắc các kênh không chồng lấn lên nhau và có thể hoạt động cùng lúc.",
+            "en": "Number of channels = (1606.5 − 526.5)/9 + 1 = 121. The bandwidth B = 2·4.5 = 9 kHz equals the channel spacing, so in principle the channels do not overlap and can operate at the same time."
+          }
+        },
+        {
+          "id": "6.1-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Băng FM 88 – 108 MHz có khoảng cách kênh 100 kHz, mỗi đài FM cần băng thông khoảng 200 kHz. Có khoảng bao nhiêu kênh? Có thể có bao nhiêu đài hoạt động cùng lúc ở một khu vực?",
+            "en": "The FM band 88 – 108 MHz has a channel spacing of 100 kHz, and each FM station needs a bandwidth of about 200 kHz. About how many channels are there? How many stations can operate at the same time in one area?"
+          },
+          "hint": {
+            "vi": "Số kênh = 20 MHz/100 kHz. Mỗi đài chiếm 200 kHz = hai khoảng cách kênh.",
+            "en": "Number of channels = 20 MHz/100 kHz. Each station occupies 200 kHz = two channel spacings."
+          },
+          "solution": {
+            "vi": "Khoảng (108 − 88)/0,1 = 200 kênh. Mỗi đài chiếm 200 kHz nên che mất kênh kề nó, vì vậy chỉ khoảng 200/2 = 100 đài hoạt động cùng lúc.",
+            "en": "About (108 − 88)/0.1 = 200 channels. Each station occupies 200 kHz and so covers the neighbouring channel, hence only about 200/2 = 100 stations can operate at once."
+          }
+        },
+        {
+          "id": "6.1-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Tính bước sóng của sóng mang FM có tần số 99,9 MHz và của sóng mang AM có tần số 900 kHz.",
+            "en": "Find the wavelength of an FM carrier of frequency 99.9 MHz and of an AM carrier of frequency 900 kHz."
+          },
+          "hint": {
+            "vi": "λ = c/f, đổi MHz, kHz sang Hz.",
+            "en": "λ = c/f; convert MHz and kHz to Hz."
+          },
+          "solution": {
+            "vi": "FM: λ = 3·10<sup>8</sup>/(99,9·10<sup>6</sup>) ≈ 3,0 m. AM: λ = 3·10<sup>8</sup>/(9·10<sup>5</sup>) ≈ 333 m. Sóng AM dài hơn nhiều nên nhiễu xạ và phản xạ tầng điện li tốt, truyền được xa.",
+            "en": "FM: λ = 3·10<sup>8</sup>/(99.9·10<sup>6</sup>) ≈ 3.0 m. AM: λ = 3·10<sup>8</sup>/(9·10<sup>5</sup>) ≈ 333 m. The AM wave is much longer, diffracts well and is reflected by the ionosphere, so it travels far."
+          }
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "displayNo": 5,
+      "sortOrder": 2,
+      "title": {
+        "vi": "Tín hiệu tương tự và tín hiệu số",
+        "en": "Analog and digital signals"
+      },
+      "goal": {
+        "vi": "Phân biệt tín hiệu tương tự và tín hiệu số; nêu ưu, nhược điểm của truyền dữ liệu dạng số; phân tích hệ thống truyền dùng ADC và DAC.",
+        "en": null
+      },
+      "simKey": "adc",
+      "quizTestCode": "cd2-l6.2-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe2_Bai2_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><h3>Tín hiệu tương tự</h3>\n<p>Là tín hiệu <b>liên tục</b> theo thời gian, có vô số giá trị. Gồm dạng tuần hoàn (sin, cosin) và không tuần hoàn. Ví dụ: dòng điện xoay chiều 50 Hz có T = 1/f = 0,02 s = 20 ms. Tín hiệu từ micrô, điện thoại cố định, truyền hình đen trắng… là tín hiệu tương tự.</p>\n<h3>Tín hiệu số</h3>\n<p>Là tín hiệu <b>rời rạc</b> theo thời gian, thường là xung vuông, chỉ nhận một số hữu hạn mức. Ví dụ “1” là điện áp dương, “0” là điện áp 0. <b>Bit</b> (0 hoặc 1) là đơn vị nhỏ nhất biểu diễn thông tin. Tín hiệu 2<sup>n</sup> mức mang n bit trên mỗi mức.</p>\n<h3>Truyền dạng tương tự và dạng số</h3>\n<table class=\"t\"><tr><th>Truyền tương tự</th><th>Truyền số</th></tr><tr><td>Tốn ít băng thông</td><td>Chiếm nhiều băng thông</td></tr><tr><td>Dễ bị ảnh hưởng bởi nhiễu</td><td>Ít nhiễu, ít lỗi; dễ phát hiện và sửa lỗi</td></tr><tr><td>Khó khôi phục tín hiệu gốc; suy giảm sau mỗi lần sao chép</td><td>Dễ khôi phục, nén, lưu trữ, xử lí</td></tr><tr><td>—</td><td>Bảo mật cao; cho phép nhiều người dùng</td></tr></table>\n<h3>Hệ thống truyền dẫn dùng ADC và DAC</h3>\n<ul><li><b>ADC</b> (tương tự → số) trước khi truyền, ví dụ kĩ thuật PCM. <b>DAC</b> (số → tương tự) khi nhận, vì loa và tai người cần tín hiệu tương tự.</li>\n<li>Bộ phát: micro → khuếch đại → ADC → biến điệu → khuếch đại → anten phát.</li>\n<li>Bộ thu: anten thu → xử lí (chọn sóng, khuếch đại) → tách sóng → DAC → khuếch đại → loa.</li></ul>\n<div class=\"note tip\">Mở rộng: tín hiệu có tần số cao nhất f<sub>max</sub> phải được lấy mẫu ít nhất 2f<sub>max</sub> lần mỗi giây. Tiếng nói điện thoại (đến 4 kHz) lấy mẫu 8000 lần/s, mỗi mẫu 8 bit = 64 kbit/s.</div></div>",
+        "en": "<div class=\"prose\"><h3>Analog signal</h3>\n<p>A signal that is <b>continuous</b> in time and takes infinitely many values. It can be periodic (sine, cosine) or non-periodic. Example: an AC current at 50 Hz has T = 1/f = 0.02 s = 20 ms. The signal from a microphone and old telephone and black-and-white TV signals are analog.</p>\n<h3>Digital signal</h3>\n<p>A signal that is <b>discrete</b> in time, usually a square pulse, taking a finite number of levels. For example \"1\" is a positive voltage and \"0\" is zero voltage. The <b>bit</b> (0 or 1) is the smallest unit of information. A signal with 2<sup>n</sup> levels carries n bits per level.</p>\n<h3>Analog and digital transmission</h3>\n<table class=\"t\"><tr><th>Analog transmission</th><th>Digital transmission</th></tr><tr><td>Needs little bandwidth</td><td>Needs more bandwidth</td></tr><tr><td>Easily affected by noise</td><td>Less noise and fewer errors; errors are easy to detect and correct</td></tr><tr><td>Hard to restore the original; quality drops with each copy</td><td>Easy to restore, compress, store and process</td></tr><tr><td>—</td><td>High security; allows many users</td></tr></table>\n<h3>System with ADC and DAC</h3>\n<ul><li><b>ADC</b> (analog → digital) before transmission, for example by PCM. <b>DAC</b> (digital → analog) at reception, because loudspeakers and ears need analog signals.</li>\n<li>Transmitter: microphone → amplifier → ADC → modulator → amplifier → transmitting antenna.</li>\n<li>Receiver: receiving antenna → processing (tuning, amplifying) → demodulator → DAC → amplifier → loudspeaker.</li></ul>\n<div class=\"note tip\">Extension: a signal with highest frequency f<sub>max</sub> must be sampled at least 2f<sub>max</sub> times per second. Telephone speech (up to 4 kHz) is sampled 8000 times/s with 8 bits per sample = 64 kbit/s.</div></div>"
+      },
+      "summaryEn": "An analog signal is continuous in time with infinitely many levels; a digital signal is discrete and takes a finite number of levels, each carrying bits. Digital transmission has less noise and errors, is easy to restore, process, store and secure, but needs more bandwidth. In a transmission system an ADC converts the analog signal to digital before transmission and a DAC converts it back at the receiver, because loudspeakers and ears need analog signals.",
+      "vocab": [
+        {
+          "vi": "tín hiệu tương tự",
+          "en": "analog signal"
+        },
+        {
+          "vi": "tín hiệu số",
+          "en": "digital signal"
+        },
+        {
+          "vi": "bit",
+          "en": "bit"
+        },
+        {
+          "vi": "bộ chuyển đổi ADC",
+          "en": "analog-to-digital converter (ADC)"
+        },
+        {
+          "vi": "bộ chuyển đổi DAC",
+          "en": "digital-to-analog converter (DAC)"
+        },
+        {
+          "vi": "tách sóng",
+          "en": "demodulation (detection)"
+        },
+        {
+          "vi": "mức điện áp",
+          "en": "voltage level"
+        }
+      ],
+      "examples": [
+        {
+          "id": "6.2-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Dòng điện xoay chiều dân dụng có tần số 50 Hz. Tính chu kì của nó. Đây là tín hiệu tương tự hay tín hiệu số? Vì sao?",
+            "en": "Household AC has a frequency of 50 Hz. Find its period. Is it an analog or a digital signal? Why?"
+          },
+          "hint": {
+            "vi": "T = 1/f. Xét xem tín hiệu có liên tục theo thời gian và nhận vô số giá trị hay không.",
+            "en": "T = 1/f. Decide whether the signal is continuous in time and takes infinitely many values."
+          },
+          "solution": {
+            "vi": "T = 1/50 = 0,02 s = 20 ms. Đây là tín hiệu tương tự (tuần hoàn dạng sin) vì liên tục theo thời gian và điện áp nhận vô số giá trị trong mỗi chu kì.",
+            "en": "T = 1/50 = 0.02 s = 20 ms. It is an analog (periodic sine) signal because it is continuous in time and the voltage takes infinitely many values in each period."
+          }
+        },
+        {
+          "id": "6.2-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Một tín hiệu số có 8 mức điện áp khác nhau. Mỗi mức mang bao nhiêu bit? Tín hiệu 2 mức và 4 mức mang số bit trên mỗi mức là bao nhiêu?",
+            "en": "A digital signal has 8 different voltage levels. How many bits does each level carry? How many bits per level do 2-level and 4-level signals carry?"
+          },
+          "hint": {
+            "vi": "Số mức = 2<sup>n</sup> với n là số bit trên mỗi mức.",
+            "en": "Number of levels = 2<sup>n</sup>, where n is the number of bits per level."
+          },
+          "solution": {
+            "vi": "8 = 2³ nên mỗi mức mang 3 bit. Tín hiệu 2 mức: 2 = 2¹ → 1 bit; tín hiệu 4 mức: 4 = 2² → 2 bit. Càng nhiều mức, mỗi mức mang càng nhiều bit.",
+            "en": "8 = 2³, so each level carries 3 bits. A 2-level signal: 2 = 2¹ → 1 bit; a 4-level signal: 4 = 2² → 2 bits. The more levels, the more bits each level carries."
+          }
+        },
+        {
+          "id": "6.2-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Tiếng nói điện thoại được lấy mẫu 8000 lần/giây, mỗi mẫu mã hóa bằng 8 bit. Tính tốc độ bit và dung lượng dữ liệu của một cuộc gọi dài 1 phút.",
+            "en": "Telephone speech is sampled 8000 times per second and each sample is coded with 8 bits. Find the bit rate and the amount of data in a 1-minute call."
+          },
+          "hint": {
+            "vi": "Tốc độ bit = số mẫu/giây × số bit/mẫu; 8 bit = 1 byte.",
+            "en": "Bit rate = samples per second × bits per sample; 8 bits = 1 byte."
+          },
+          "solution": {
+            "vi": "Tốc độ bit = 8000·8 = 64 000 bit/s = 64 kbit/s. Trong 60 s: 64 000·60 = 3,84·10<sup>6</sup> bit = 480 000 byte ≈ 0,48 MB.",
+            "en": "Bit rate = 8000·8 = 64 000 bit/s = 64 kbit/s. In 60 s: 64 000·60 = 3.84·10<sup>6</sup> bits = 480 000 bytes ≈ 0.48 MB."
+          }
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "displayNo": 6,
+      "sortOrder": 3,
+      "title": {
+        "vi": "Suy giảm tín hiệu",
+        "en": "Signal attenuation"
+      },
+      "goal": {
+        "vi": "Nêu môi trường truyền dẫn và cách phân loại; nguyên nhân suy giảm tín hiệu; dùng dB, dB/km, dBm để tính suy giảm.",
+        "en": null
+      },
+      "simKey": "atten",
+      "quizTestCode": "cd2-l6.3-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/ChuyenDe2_Bai3_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><h3>Môi trường truyền dẫn</h3>\n<p>Là bất cứ thứ gì có thể mang thông tin từ nguồn đến đích: không gian tự do, cáp đồng, cáp sợi quang. Phân loại: <b>hữu tuyến</b> (cáp xoắn đôi, cáp đồng trục, cáp quang) và <b>vô tuyến</b> (sóng radio, sóng micro, hồng ngoại). Cáp sợi quang giúp tăng tốc độ truyền và chất lượng tín hiệu.</p>\n<h3>Suy giảm tín hiệu</h3>\n<p><b>Suy giảm tín hiệu</b> là sự mất mát năng lượng khi tín hiệu truyền qua môi trường. Ví dụ dây dẫn nóng lên, một phần năng lượng tín hiệu thành nhiệt. Khắc phục bằng <b>bộ khuếch đại</b>.</p>\n<table class=\"t\"><tr><th>Cáp đồng</th><th>Cáp sợi quang</th><th>Vô tuyến</th></tr><tr><td>Chiều dài (càng dài càng suy giảm), số mối nối, nhiệt độ, điện trở, điện môi, phát xạ</td><td>Vật liệu hấp thụ ánh sáng và tạp chất, tán xạ ánh sáng, sợi bị uốn cong</td><td>Khoảng cách, hiệu ứng đa đường, vật cản, chuyển động của bộ thu/phát, khúc xạ, nhiễu xạ, tán xạ</td></tr></table>\n<h3>Đơn vị đo</h3>\n<div class=\"fm\">dB = 10 lg <span class=\"fr\"><span>P<sub>2</sub></span><span>P<sub>1</sub></span></span><small>P<sub>1</sub>: công suất vào, P<sub>2</sub>: công suất ra; dB là tỉ số công suất, không phải công suất</small></div>\n<div class=\"fm\">dBm = 10 lg <span class=\"fr\"><span>P</span><span>1 mW</span></span><small>công suất tuyệt đối so với 1 mW (0 dBm = 1 mW)</small></div>\n<ul><li>Hệ số suy hao dB/km: sợi quang đơn mốt ≈ 0,2 dB/km; đa mốt ≈ 0,5 dB/km.</li><li>Suy hao trên chiều dài L: α·L (dB), nên P<sub>ra</sub> = P<sub>vào</sub>·10<sup>−αL/10</sup>.</li><li>Giảm 3 dB ≈ còn một nửa công suất; 10 dB = giảm 10 lần; 20 dB = giảm 100 lần.</li></ul></div>",
+        "en": "<div class=\"prose\"><h3>Transmission media</h3>\n<p>A transmission medium is anything that can carry information from the source to the destination: free space, copper cable, optical fibre. They are classified as <b>wired</b> (twisted pair, coaxial cable, optical fibre) and <b>wireless</b> (radio waves, microwaves, infrared). Optical fibre increases the speed and quality of transmission.</p>\n<h3>Attenuation</h3>\n<p><b>Attenuation</b> is the loss of energy of a signal as it passes through the medium. For example, a wire heats up and part of the signal energy becomes heat. It is overcome with <b>amplifiers</b>.</p>\n<table class=\"t\"><tr><th>Copper cable</th><th>Optical fibre</th><th>Wireless</th></tr><tr><td>Length (longer ⇒ more loss), number of joints, temperature, resistance, dielectric loss, radiation</td><td>Absorption by the material and impurities, light scattering, bending of the fibre</td><td>Distance, multipath effects, obstacles, motion of transmitter or receiver, refraction, diffraction, scattering</td></tr></table>\n<h3>Units</h3>\n<div class=\"fm\">dB = 10 lg <span class=\"fr\"><span>P<sub>2</sub></span><span>P<sub>1</sub></span></span><small>P<sub>1</sub>: input power, P<sub>2</sub>: output power; dB is a power ratio, not a power</small></div>\n<div class=\"fm\">dBm = 10 lg <span class=\"fr\"><span>P</span><span>1 mW</span></span><small>absolute power referred to 1 mW (0 dBm = 1 mW)</small></div>\n<ul><li>Attenuation coefficient in dB/km: single-mode fibre ≈ 0.2 dB/km; multimode ≈ 0.5 dB/km.</li><li>Loss over length L: α·L (dB), so P<sub>out</sub> = P<sub>in</sub>·10<sup>−αL/10</sup>.</li><li>A loss of 3 dB ≈ half the power; 10 dB = a factor of 10; 20 dB = a factor of 100.</li></ul></div>"
+      },
+      "summaryEn": "A transmission medium is anything that carries information from source to destination; it can be wired (copper cable, optical fibre) or wireless (radio waves). Attenuation is the loss of signal energy during transmission. It is measured in decibels: dB = 10 lg(P₂/P₁). The loss of a cable is given in dB/km and absolute power in dBm = 10 lg(P/1 mW). Amplifiers are used to compensate for the loss.",
+      "vocab": [
+        {
+          "vi": "môi trường truyền dẫn",
+          "en": "transmission medium"
+        },
+        {
+          "vi": "suy giảm tín hiệu",
+          "en": "signal attenuation"
+        },
+        {
+          "vi": "cáp đồng",
+          "en": "copper cable"
+        },
+        {
+          "vi": "cáp sợi quang",
+          "en": "optical fibre"
+        },
+        {
+          "vi": "hữu tuyến",
+          "en": "wired"
+        },
+        {
+          "vi": "vô tuyến",
+          "en": "wireless"
+        },
+        {
+          "vi": "bộ khuếch đại",
+          "en": "amplifier"
+        },
+        {
+          "vi": "đa đường",
+          "en": "multipath"
+        }
+      ],
+      "examples": [
+        {
+          "id": "6.3-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Công suất tín hiệu đầu vào của cáp quang là 2 mW, hệ số suy giảm 0,3 dB/km. Tính công suất đầu ra sau 5 km.",
+            "en": "The input power of an optical fibre is 2 mW and its attenuation coefficient is 0.3 dB/km. Find the output power after 5 km."
+          },
+          "hint": {
+            "vi": "Tổng suy giảm = 0,3·5 dB. Dùng P<sub>ra</sub> = P<sub>vào</sub>·10<sup>−dB/10</sup>.",
+            "en": "Total loss = 0.3·5 dB. Use P<sub>out</sub> = P<sub>in</sub>·10<sup>−dB/10</sup>."
+          },
+          "solution": {
+            "vi": "Suy giảm = 0,3·5 = 1,5 dB. P<sub>ra</sub> = 2·10<sup>−0,15</sup> ≈ 2·0,708 ≈ 1,4 mW.",
+            "en": "Loss = 0.3·5 = 1.5 dB. P<sub>out</sub> = 2·10<sup>−0.15</sup> ≈ 2·0.708 ≈ 1.4 mW."
+          }
+        },
+        {
+          "id": "6.3-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Tín hiệu có công suất 10 mW ở đầu vào và chỉ còn 0,1 mW ở đầu ra. Tính độ suy giảm theo dB.",
+            "en": "A signal has a power of 10 mW at the input and only 0.1 mW at the output. Find the attenuation in dB."
+          },
+          "hint": {
+            "vi": "dB = 10 lg(P<sub>2</sub>/P<sub>1</sub>); kết quả âm nghĩa là công suất giảm.",
+            "en": "dB = 10 lg(P<sub>2</sub>/P<sub>1</sub>); a negative result means the power decreases."
+          },
+          "solution": {
+            "vi": "dB = 10 lg(0,1/10) = 10 lg(10<sup>−2</sup>) = −20 dB, tức suy giảm 20 dB (công suất giảm 100 lần).",
+            "en": "dB = 10 lg(0.1/10) = 10 lg(10<sup>−2</sup>) = −20 dB, i.e. an attenuation of 20 dB (the power falls 100 times)."
+          }
+        },
+        {
+          "id": "6.3-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Đổi 5 mW sang dBm và đổi −10 dBm sang mW. Một sợi quang đơn mốt (0,2 dB/km) dài 100 km nhận tín hiệu 0 dBm. Công suất ra là bao nhiêu dBm và mW?",
+            "en": "Convert 5 mW to dBm and −10 dBm to mW. A single-mode fibre (0.2 dB/km) 100 km long receives a signal of 0 dBm. What is the output in dBm and in mW?"
+          },
+          "hint": {
+            "vi": "dBm = 10 lg(P/1 mW). Suy giảm 100 km: 0,2·100 dB.",
+            "en": "dBm = 10 lg(P/1 mW). Loss over 100 km: 0.2·100 dB."
+          },
+          "solution": {
+            "vi": "5 mW: 10 lg 5 ≈ 7 dBm. −10 dBm: P = 10<sup>−1</sup> = 0,1 mW. Sợi 100 km suy giảm 0,2·100 = 20 dB, nên P<sub>ra</sub> = 0 − 20 = −20 dBm = 0,01 mW = 10 µW. Công suất quá yếu, cần đặt bộ khuếch đại (trạm lặp) trên đường truyền.",
+            "en": "5 mW: 10 lg 5 ≈ 7 dBm. −10 dBm: P = 10<sup>−1</sup> = 0.1 mW. The 100 km fibre has a loss of 0.2·100 = 20 dB, so the output is 0 − 20 = −20 dBm = 0.01 mW = 10 µW. This is very weak, so amplifiers (repeaters) must be placed along the line."
+          }
+        }
+      ]
+    }
+  ]
+}

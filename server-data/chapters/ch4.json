@@ -1,0 +1,413 @@
+{
+  "schemaVersion": "1.0",
+  "id": 4,
+  "code": "ch4",
+  "kind": "chapter",
+  "romanNumeral": null,
+  "sortOrder": 4,
+  "color": "#a855f7",
+  "icon": "🔌",
+  "title": {
+    "vi": "Dòng điện",
+    "en": "Electric current"
+  },
+  "description": {
+    "vi": "Cường độ dòng điện, điện trở, nguồn điện, công suất điện.",
+    "en": null
+  },
+  "chapterTestCode": "ch4-test",
+  "lessons": [
+    {
+      "id": "4.1",
+      "displayNo": null,
+      "sortOrder": 1,
+      "title": {
+        "vi": "Cường độ dòng điện",
+        "en": "Electric current"
+      },
+      "goal": {
+        "vi": "Nêu được bản chất và chiều quy ước của dòng điện; dùng I = Δq/Δt và I = nSev.",
+        "en": null
+      },
+      "simKey": "current",
+      "quizTestCode": "ch4-l4.1-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong4_Bai1_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p>Dòng điện là dòng chuyển dời <b>có hướng</b> của các hạt mang điện (electron tự do trong kim loại, ion trong dung dịch).</p>\n<div class=\"fm\">I = <span class=\"fr\"><span>Δq</span><span>Δt</span></span>  (A)<small>1 A = 1 C/s ; q = I·t</small></div>\n<ul><li>Chiều quy ước: chiều chuyển động của điện tích dương, <b>ngược chiều</b> chuyển động của electron.</li>\n<li>Số electron qua tiết diện: N = q/|e| với |e| = 1,6·10<sup>−19</sup> C.</li></ul>\n<div class=\"fm\">I = n S |e| v<small>n: mật độ hạt tải điện (m<sup>−3</sup>); S: tiết diện; v: tốc độ định hướng</small></div>\n<div class=\"note tip\">Tốc độ định hướng của electron rất nhỏ (cỡ 10<sup>−4</sup> m/s) nhưng đèn vẫn sáng ngay vì điện trường lan truyền trong dây rất nhanh.</div></div>",
+        "en": "<div class=\"prose\"><p>An electric current is the <b>ordered</b> flow of charge carriers (free electrons in metals, ions in solutions).</p>\n<div class=\"fm\">I = <span class=\"fr\"><span>Δq</span><span>Δt</span></span>  (A)<small>1 A = 1 C/s ; q = I·t</small></div>\n<ul><li>Conventional direction: the direction of motion of positive charges, <b>opposite</b> to the motion of the electrons.</li>\n<li>Number of electrons through a cross-section: N = q/|e| with |e| = 1.6·10<sup>−19</sup> C.</li></ul>\n<div class=\"fm\">I = n S |e| v<small>n: number density of carriers (m<sup>−3</sup>); S: cross-section; v: drift speed</small></div>\n<div class=\"note tip\">The drift speed of electrons is very small (about 10<sup>−4</sup> m/s), yet a lamp lights up at once because the electric field spreads through the wire extremely fast.</div></div>"
+      },
+      "summaryEn": "Electric current is the ordered flow of charge carriers. Its intensity is I = Δq/Δt, measured in amperes. By convention the current direction is that of positive charges, opposite to the electrons' motion in a metal. The current also equals I = nSev, where n is the number density of charge carriers, S the cross-section and v the drift speed.",
+      "vocab": [
+        {
+          "vi": "dòng điện",
+          "en": "electric current"
+        },
+        {
+          "vi": "cường độ dòng điện",
+          "en": "current intensity"
+        },
+        {
+          "vi": "ampe",
+          "en": "ampere"
+        },
+        {
+          "vi": "electron tự do",
+          "en": "free electron"
+        },
+        {
+          "vi": "tốc độ định hướng",
+          "en": "drift speed"
+        },
+        {
+          "vi": "tiết diện",
+          "en": "cross-section"
+        }
+      ],
+      "examples": [
+        {
+          "id": "4.1-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Dòng điện 2 A chạy qua dây dẫn trong 30 s. Tính điện lượng và số electron qua tiết diện.",
+            "en": "A current of 2 A flows through a wire for 30 s. Find the charge and the number of electrons passing through a cross-section."
+          },
+          "hint": {
+            "vi": "q = It, N = q/e.",
+            "en": "q = It, N = q/e."
+          },
+          "solution": {
+            "vi": "q = 2·30 = 60 C; N = 60/(1,6·10<sup>−19</sup>) = 3,75·10<sup>20</sup> electron.",
+            "en": "q = 2·30 = 60 C; N = 60/(1.6·10<sup>−19</sup>) = 3.75·10<sup>20</sup> electrons."
+          }
+        },
+        {
+          "id": "4.1-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Điện lượng 120 C chuyển qua tiết diện trong 1 phút. Tính cường độ dòng điện.",
+            "en": "A charge of 120 C passes through a cross-section in 1 minute. Find the current."
+          },
+          "hint": {
+            "vi": "Đổi 1 phút = 60 s.",
+            "en": "Convert 1 minute to 60 s."
+          },
+          "solution": {
+            "vi": "I = q/t = 120/60 = 2 A.",
+            "en": "I = q/t = 120/60 = 2 A."
+          }
+        },
+        {
+          "id": "4.1-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Dây đồng tiết diện 1 mm², n = 8,5·10<sup>28</sup> m<sup>−3</sup>, I = 1 A. Tính tốc độ định hướng của electron.",
+            "en": "A copper wire has cross-section 1 mm², n = 8.5·10<sup>28</sup> m<sup>−3</sup> and I = 1 A. Find the drift speed of the electrons."
+          },
+          "hint": {
+            "vi": "v = I/(nSe), đổi S sang m².",
+            "en": "v = I/(nSe); convert S to m²."
+          },
+          "solution": {
+            "vi": "v = 1/(8,5·10<sup>28</sup>·10<sup>−6</sup>·1,6·10<sup>−19</sup>) ≈ 7,4·10<sup>−5</sup> m/s.",
+            "en": "v = 1/(8.5·10<sup>28</sup>·10<sup>−6</sup>·1.6·10<sup>−19</sup>) ≈ 7.4·10<sup>−5</sup> m/s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "displayNo": null,
+      "sortOrder": 2,
+      "title": {
+        "vi": "Điện trở, định luật Ohm",
+        "en": "Resistance and Ohm's law"
+      },
+      "goal": {
+        "vi": "Vận dụng định luật Ohm, công thức điện trở dây dẫn và tính điện trở tương đương.",
+        "en": null
+      },
+      "simKey": "ohm",
+      "quizTestCode": "ch4-l4.2-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong4_Bai2_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><div class=\"fm\">R = <span class=\"fr\"><span>U</span><span>I</span></span>  ⇔  I = <span class=\"fr\"><span>U</span><span>R</span></span><small>đơn vị Ω (1 Ω = 1 V/A)</small></div>\n<div class=\"fm\">R = ρ<span class=\"fr\"><span>l</span><span>S</span></span><small>ρ: điện trở suất (Ω·m) ; l: chiều dài ; S: tiết diện</small></div>\n<table class=\"t\"><tr><th></th><th>Nối tiếp</th><th>Song song</th></tr><tr><td>Cường độ</td><td>I = I<sub>1</sub> = I<sub>2</sub></td><td>I = I<sub>1</sub> + I<sub>2</sub></td></tr><tr><td>Hiệu điện thế</td><td>U = U<sub>1</sub> + U<sub>2</sub></td><td>U = U<sub>1</sub> = U<sub>2</sub></td></tr><tr><td>Điện trở</td><td>R = R<sub>1</sub> + R<sub>2</sub></td><td>1/R = 1/R<sub>1</sub> + 1/R<sub>2</sub></td></tr></table>\n<div class=\"note\">Đồ thị U–I của dây dẫn kim loại (nhiệt độ không đổi) là đường thẳng qua gốc tọa độ, hệ số góc là R.</div></div>",
+        "en": "<div class=\"prose\"><div class=\"fm\">R = <span class=\"fr\"><span>U</span><span>I</span></span>  ⇔  I = <span class=\"fr\"><span>U</span><span>R</span></span><small>unit Ω (1 Ω = 1 V/A)</small></div>\n<div class=\"fm\">R = ρ<span class=\"fr\"><span>l</span><span>S</span></span><small>ρ: resistivity (Ω·m); l: length; S: cross-section</small></div>\n<table class=\"t\"><tr><th></th><th>In series</th><th>In parallel</th></tr><tr><td>Current</td><td>I = I<sub>1</sub> = I<sub>2</sub></td><td>I = I<sub>1</sub> + I<sub>2</sub></td></tr><tr><td>Voltage</td><td>U = U<sub>1</sub> + U<sub>2</sub></td><td>U = U<sub>1</sub> = U<sub>2</sub></td></tr><tr><td>Resistance</td><td>R = R<sub>1</sub> + R<sub>2</sub></td><td>1/R = 1/R<sub>1</sub> + 1/R<sub>2</sub></td></tr></table>\n<div class=\"note\">The U–I graph of a metallic conductor (constant temperature) is a straight line through the origin whose slope is R.</div></div>"
+      },
+      "summaryEn": "Resistance R = U/I measures how much a conductor opposes current. For a metallic conductor at constant temperature I = U/R (Ohm's law). The resistance of a wire is R = ρl/S. In series R = R₁ + R₂; in parallel 1/R = 1/R₁ + 1/R₂.",
+      "vocab": [
+        {
+          "vi": "điện trở",
+          "en": "resistance"
+        },
+        {
+          "vi": "định luật Ohm",
+          "en": "Ohm's law"
+        },
+        {
+          "vi": "điện trở suất",
+          "en": "resistivity"
+        },
+        {
+          "vi": "mắc nối tiếp",
+          "en": "in series"
+        },
+        {
+          "vi": "mắc song song",
+          "en": "in parallel"
+        },
+        {
+          "vi": "ôm",
+          "en": "ohm"
+        }
+      ],
+      "examples": [
+        {
+          "id": "4.2-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Điện trở 6 Ω nối vào nguồn 12 V. Tính cường độ dòng điện.",
+            "en": "A 6 Ω resistor is connected to a 12 V source. Find the current."
+          },
+          "hint": {
+            "vi": "I = U/R.",
+            "en": "I = U/R."
+          },
+          "solution": {
+            "vi": "I = 12/6 = 2 A.",
+            "en": "I = 12/6 = 2 A."
+          }
+        },
+        {
+          "id": "4.2-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Dây đồng ρ = 1,7·10<sup>−8</sup> Ω·m, dài 100 m, tiết diện 1 mm². Tính điện trở.",
+            "en": "A copper wire has ρ = 1.7·10<sup>−8</sup> Ω·m, length 100 m and cross-section 1 mm². Find its resistance."
+          },
+          "hint": {
+            "vi": "R = ρl/S, đổi mm² sang m².",
+            "en": "R = ρl/S; convert mm² to m²."
+          },
+          "solution": {
+            "vi": "R = 1,7·10<sup>−8</sup>·100/10<sup>−6</sup> = 1,7 Ω.",
+            "en": "R = 1.7·10<sup>−8</sup>·100/10<sup>−6</sup> = 1.7 Ω."
+          }
+        },
+        {
+          "id": "4.2-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Hai điện trở 6 Ω và 3 Ω mắc song song. Tính điện trở tương đương.",
+            "en": "Two resistors of 6 Ω and 3 Ω are connected in parallel. Find the equivalent resistance."
+          },
+          "hint": {
+            "vi": "R = R<sub>1</sub>R<sub>2</sub>/(R<sub>1</sub> + R<sub>2</sub>).",
+            "en": "R = R<sub>1</sub>R<sub>2</sub>/(R<sub>1</sub> + R<sub>2</sub>)."
+          },
+          "solution": {
+            "vi": "R = 6·3/9 = 2 Ω.",
+            "en": "R = 6·3/9 = 2 Ω."
+          }
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "displayNo": null,
+      "sortOrder": 3,
+      "title": {
+        "vi": "Nguồn điện",
+        "en": "Electric sources"
+      },
+      "goal": {
+        "vi": "Nêu suất điện động, điện trở trong; dùng định luật Ohm cho toàn mạch.",
+        "en": null
+      },
+      "simKey": "source",
+      "quizTestCode": "ch4-l4.3-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong4_Bai3_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><p>Nguồn điện tạo và duy trì hiệu điện thế giữa hai cực bằng cách thực hiện công để tách các điện tích.</p>\n<div class=\"fm\">ξ = <span class=\"fr\"><span>A</span><span>q</span></span>  (V)<small>suất điện động: công của lực lạ khi dịch chuyển 1 C qua nguồn</small></div>\n<div class=\"fm\">I = <span class=\"fr\"><span>ξ</span><span>R + r</span></span>  ;  U = ξ − Ir<small>U: hiệu điện thế hai cực (cũng là hiệu điện thế mạch ngoài)</small></div>\n<ul><li>Hở mạch (I = 0): U = ξ. Ngắn mạch (R = 0): I = ξ/r rất lớn, nguy hiểm.</li><li>Hiệu suất của nguồn: H = U/ξ = R/(R + r).</li></ul></div>",
+        "en": "<div class=\"prose\"><p>A source creates and maintains a voltage between its terminals by doing work to separate charges.</p>\n<div class=\"fm\">ξ = <span class=\"fr\"><span>A</span><span>q</span></span>  (V)<small>electromotive force (emf): the work done by non-electric forces per 1 C passing through the source</small></div>\n<div class=\"fm\">I = <span class=\"fr\"><span>ξ</span><span>R + r</span></span>  ;  U = ξ − Ir<small>U: terminal voltage (also the voltage across the external circuit)</small></div>\n<ul><li>Open circuit (I = 0): U = ξ. Short circuit (R = 0): I = ξ/r, very large and dangerous.</li><li>Efficiency of the source: H = U/ξ = R/(R + r).</li></ul></div>"
+      },
+      "summaryEn": "A source does work to separate charges. Its electromotive force (emf) is ξ = A/q. For a circuit with external resistance R and internal resistance r the current is I = ξ/(R + r) and the terminal voltage is U = ξ − Ir.",
+      "vocab": [
+        {
+          "vi": "nguồn điện",
+          "en": "source (battery)"
+        },
+        {
+          "vi": "suất điện động",
+          "en": "electromotive force (emf)"
+        },
+        {
+          "vi": "điện trở trong",
+          "en": "internal resistance"
+        },
+        {
+          "vi": "mạch ngoài",
+          "en": "external circuit"
+        },
+        {
+          "vi": "hiệu suất",
+          "en": "efficiency"
+        },
+        {
+          "vi": "ngắn mạch",
+          "en": "short circuit"
+        }
+      ],
+      "examples": [
+        {
+          "id": "4.3-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Nguồn ξ = 12 V, r = 1 Ω nối với R = 5 Ω. Tính cường độ dòng điện và hiệu điện thế hai cực.",
+            "en": "A source with ξ = 12 V and r = 1 Ω is connected to R = 5 Ω. Find the current and the terminal voltage."
+          },
+          "hint": {
+            "vi": "I = ξ/(R + r), U = IR.",
+            "en": "I = ξ/(R + r), U = IR."
+          },
+          "solution": {
+            "vi": "I = 12/6 = 2 A; U = IR = 10 V (hoặc ξ − Ir = 12 − 2 = 10 V).",
+            "en": "I = 12/6 = 2 A; U = IR = 10 V (or ξ − Ir = 12 − 2 = 10 V)."
+          }
+        },
+        {
+          "id": "4.3-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Khi mạch hở, vôn kế đo hai cực nguồn chỉ bao nhiêu?",
+            "en": "When the circuit is open, what does a voltmeter across the source terminals read?"
+          },
+          "hint": {
+            "vi": "I = 0.",
+            "en": "I = 0."
+          },
+          "solution": {
+            "vi": "U = ξ − 0 = ξ: vôn kế chỉ suất điện động.",
+            "en": "U = ξ − 0 = ξ: the voltmeter reads the emf."
+          }
+        },
+        {
+          "id": "4.3-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Nguồn ξ = 12 V, r = 1 Ω bị ngắn mạch. Tính cường độ dòng điện.",
+            "en": "A source with ξ = 12 V and r = 1 Ω is short-circuited. Find the current."
+          },
+          "hint": {
+            "vi": "R = 0.",
+            "en": "R = 0."
+          },
+          "solution": {
+            "vi": "I = ξ/r = 12 A.",
+            "en": "I = ξ/r = 12 A."
+          }
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "displayNo": null,
+      "sortOrder": 4,
+      "title": {
+        "vi": "Năng lượng và công suất điện",
+        "en": "Electrical energy and power"
+      },
+      "goal": {
+        "vi": "Tính năng lượng, công suất điện và nhiệt lượng tỏa ra; tính tiền điện.",
+        "en": null
+      },
+      "simKey": "power",
+      "quizTestCode": "ch4-l4.4-quiz",
+      "slidesUrl": "https://phungnhatanh.github.io/vatli11/bai_giang/Chuong4_Bai4_song_ngu.pptx",
+      "pdfUrls": [],
+      "knowledgeHtml": {
+        "vi": "<div class=\"prose\"><div class=\"fm\">A = UIt  ;  P = <span class=\"fr\"><span>A</span><span>t</span></span> = UI<small>đơn vị J và W (1 W = 1 J/s)</small></div>\n<div class=\"fm\">P = I²R = <span class=\"fr\"><span>U²</span><span>R</span></span>  ;  Q = I²Rt<small>định luật Joule – Lenz</small></div>\n<ul><li>Đèn ghi 220 V – 100 W: hoạt động bình thường ở 220 V, công suất 100 W.</li><li>Điện năng tiêu thụ trong nhà: 1 kWh = 1000 W · 3600 s = 3,6·10<sup>6</sup> J.</li></ul>\n<div class=\"note tip\">Tiết kiệm điện: dùng thiết bị công suất thấp (đèn LED), tắt khi không dùng.</div></div>",
+        "en": "<div class=\"prose\"><div class=\"fm\">A = UIt  ;  P = <span class=\"fr\"><span>A</span><span>t</span></span> = UI<small>units J and W (1 W = 1 J/s)</small></div>\n<div class=\"fm\">P = I²R = <span class=\"fr\"><span>U²</span><span>R</span></span>  ;  Q = I²Rt<small>Joule–Lenz law</small></div>\n<ul><li>A lamp marked 220 V – 100 W works normally at 220 V with a power of 100 W.</li><li>Household energy: 1 kWh = 1000 W · 3600 s = 3.6·10<sup>6</sup> J.</li></ul>\n<div class=\"note tip\">Saving electricity: use low-power appliances (LED lamps) and switch them off when not in use.</div></div>"
+      },
+      "summaryEn": "The electrical energy consumed by a section of circuit is A = UIt. The power is P = UI. In a resistor P = I²R = U²/R and the heat produced is Q = I²Rt (Joule's law). Household energy is measured in kilowatt-hours: 1 kWh = 3.6×10⁶ J.",
+      "vocab": [
+        {
+          "vi": "năng lượng điện",
+          "en": "electrical energy"
+        },
+        {
+          "vi": "công suất",
+          "en": "power"
+        },
+        {
+          "vi": "oát",
+          "en": "watt"
+        },
+        {
+          "vi": "nhiệt lượng",
+          "en": "heat"
+        },
+        {
+          "vi": "định luật Joule",
+          "en": "Joule's law"
+        },
+        {
+          "vi": "kilôoát giờ",
+          "en": "kilowatt-hour"
+        }
+      ],
+      "examples": [
+        {
+          "id": "4.4-ex1",
+          "sortOrder": 1,
+          "question": {
+            "vi": "Đèn ghi 220 V – 100 W. Tính điện trở và cường độ dòng điện định mức.",
+            "en": "A lamp is rated 220 V – 100 W. Find its resistance and its rated current."
+          },
+          "hint": {
+            "vi": "R = U²/P, I = P/U.",
+            "en": "R = U²/P, I = P/U."
+          },
+          "solution": {
+            "vi": "R = 220²/100 = 484 Ω; I = 100/220 ≈ 0,45 A.",
+            "en": "R = 220²/100 = 484 Ω; I = 100/220 ≈ 0.45 A."
+          }
+        },
+        {
+          "id": "4.4-ex2",
+          "sortOrder": 2,
+          "question": {
+            "vi": "Bàn là 1000 W dùng 2 giờ. Tính điện năng tiêu thụ theo kWh.",
+            "en": "A 1000 W iron is used for 2 hours. Find the energy used in kWh."
+          },
+          "hint": {
+            "vi": "A = P·t với P đổi ra kW.",
+            "en": "A = P·t with P in kW."
+          },
+          "solution": {
+            "vi": "A = 1 kW · 2 h = 2 kWh.",
+            "en": "A = 1 kW · 2 h = 2 kWh."
+          }
+        },
+        {
+          "id": "4.4-ex3",
+          "sortOrder": 3,
+          "question": {
+            "vi": "Điện trở 10 Ω, dòng điện 2 A chạy trong 60 s. Tính nhiệt lượng tỏa ra.",
+            "en": "A current of 2 A flows through a 10 Ω resistor for 60 s. Find the heat produced."
+          },
+          "hint": {
+            "vi": "Q = I²Rt.",
+            "en": "Q = I²Rt."
+          },
+          "solution": {
+            "vi": "Q = 2²·10·60 = 2400 J.",
+            "en": "Q = 2²·10·60 = 2400 J."
+          }
+        }
+      ]
+    }
+  ]
+}

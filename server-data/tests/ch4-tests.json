@@ -1,0 +1,1277 @@
+{
+  "schemaVersion": "1.0",
+  "chapterId": 4,
+  "chapterCode": "ch4",
+  "tests": [
+    {
+      "code": "ch4-l4.1-quiz",
+      "chapterId": 4,
+      "lessonCode": "4.1",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 4.1",
+        "en": "Quick Quiz Bài 4.1"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch4-l4.1-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đơn vị của cường độ dòng điện là",
+            "en": "The unit of current intensity is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "Vôn (V)",
+              "en": "the volt (V)"
+            },
+            {
+              "index": 1,
+              "vi": "Ampe (A)",
+              "en": "the ampere (A)"
+            },
+            {
+              "index": 2,
+              "vi": "Culông (C)",
+              "en": "the coulomb (C)"
+            },
+            {
+              "index": 3,
+              "vi": "Ôm (Ω)",
+              "en": "the ohm (Ω)"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Ampe, 1 A = 1 C/s.",
+            "en": "The ampere: 1 A = 1 C/s."
+          }
+        },
+        {
+          "code": "ch4-l4.1-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Dòng điện 0,5 A chạy trong 10 s. Điện lượng chuyển qua là",
+            "en": "A current of 0.5 A flows for 10 s. The charge transferred is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,05 C",
+              "en": "0.05 C"
+            },
+            {
+              "index": 1,
+              "vi": "5 C",
+              "en": "5 C"
+            },
+            {
+              "index": 2,
+              "vi": "20 C",
+              "en": "20 C"
+            },
+            {
+              "index": 3,
+              "vi": "50 C",
+              "en": "50 C"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "q = It = 5 C.",
+            "en": "q = It = 5 C."
+          }
+        },
+        {
+          "code": "ch4-l4.1-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Chiều quy ước của dòng điện là chiều chuyển động của",
+            "en": "The conventional direction of current is the direction of motion of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "electron",
+              "en": "electrons"
+            },
+            {
+              "index": 1,
+              "vi": "điện tích dương",
+              "en": "positive charges"
+            },
+            {
+              "index": 2,
+              "vi": "ion âm",
+              "en": "negative ions"
+            },
+            {
+              "index": 3,
+              "vi": "phân tử khí",
+              "en": "gas molecules"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Quy ước theo điện tích dương, ngược chiều electron.",
+            "en": "By convention it follows the positive charges, opposite to the electrons."
+          }
+        },
+        {
+          "code": "ch4-l4.1-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Trong kim loại, hạt tải điện là",
+            "en": "In a metal, the charge carriers are"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "ion dương",
+              "en": "positive ions"
+            },
+            {
+              "index": 1,
+              "vi": "ion âm",
+              "en": "negative ions"
+            },
+            {
+              "index": 2,
+              "vi": "electron tự do",
+              "en": "free electrons"
+            },
+            {
+              "index": 3,
+              "vi": "proton",
+              "en": "protons"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Electron tự do.",
+            "en": "Free electrons."
+          }
+        },
+        {
+          "code": "ch4-l4.1-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện lượng 3,2 C tương ứng bao nhiêu electron?",
+            "en": "A charge of 3.2 C corresponds to how many electrons?"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2·10<sup>19</sup>",
+              "en": "2·10<sup>19</sup>"
+            },
+            {
+              "index": 1,
+              "vi": "5·10<sup>18</sup>",
+              "en": "5·10<sup>18</sup>"
+            },
+            {
+              "index": 2,
+              "vi": "2·10<sup>−19</sup>",
+              "en": "2·10<sup>−19</sup>"
+            },
+            {
+              "index": 3,
+              "vi": "5·10<sup>19</sup>",
+              "en": "5·10<sup>19</sup>"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "N = 3,2/1,6·10<sup>−19</sup> = 2·10<sup>19</sup>.",
+            "en": "N = 3.2/(1.6·10<sup>−19</sup>) = 2·10<sup>19</sup>."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch4-l4.2-quiz",
+      "chapterId": 4,
+      "lessonCode": "4.2",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 4.2",
+        "en": "Quick Quiz Bài 4.2"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch4-l4.2-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hiệu điện thế U = 9 V, R = 3 Ω. Cường độ dòng điện là",
+            "en": "The voltage is U = 9 V and R = 3 Ω. The current is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "27 A",
+              "en": "27 A"
+            },
+            {
+              "index": 1,
+              "vi": "6 A",
+              "en": "6 A"
+            },
+            {
+              "index": 2,
+              "vi": "3 A",
+              "en": "3 A"
+            },
+            {
+              "index": 3,
+              "vi": "0,33 A",
+              "en": "0.33 A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "I = U/R = 3 A.",
+            "en": "I = U/R = 3 A."
+          }
+        },
+        {
+          "code": "ch4-l4.2-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai điện trở mắc nối tiếp thì",
+            "en": "Two resistors connected in series have"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "I bằng nhau",
+              "en": "the same current"
+            },
+            {
+              "index": 1,
+              "vi": "U bằng nhau",
+              "en": "the same voltage"
+            },
+            {
+              "index": 2,
+              "vi": "R = R<sub>1</sub>R<sub>2</sub>",
+              "en": "R = R<sub>1</sub>R<sub>2</sub>"
+            },
+            {
+              "index": 3,
+              "vi": "I tổng cộng lại",
+              "en": "currents that add up"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "Nối tiếp: cùng cường độ dòng điện.",
+            "en": "In series the current is the same through both resistors."
+          }
+        },
+        {
+          "code": "ch4-l4.2-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hai điện trở 10 Ω mắc song song có điện trở tương đương",
+            "en": "Two 10 Ω resistors in parallel have an equivalent resistance of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "20 Ω",
+              "en": "20 Ω"
+            },
+            {
+              "index": 1,
+              "vi": "10 Ω",
+              "en": "10 Ω"
+            },
+            {
+              "index": 2,
+              "vi": "5 Ω",
+              "en": "5 Ω"
+            },
+            {
+              "index": 3,
+              "vi": "2 Ω",
+              "en": "2 Ω"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "10·10/20 = 5 Ω.",
+            "en": "10·10/20 = 5 Ω."
+          }
+        },
+        {
+          "code": "ch4-l4.2-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Tăng chiều dài dây gấp đôi (tiết diện không đổi) thì điện trở",
+            "en": "If the length of a wire is doubled (same cross-section), its resistance"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 2,
+              "vi": "tăng 4 lần",
+              "en": "increases 4 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "R ∝ l.",
+            "en": "R ∝ l."
+          }
+        },
+        {
+          "code": "ch4-l4.2-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Đồ thị U theo I của điện trở thuần là",
+            "en": "The U–I graph of a pure resistor is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "đường thẳng qua gốc tọa độ",
+              "en": "a straight line through the origin"
+            },
+            {
+              "index": 1,
+              "vi": "parabol",
+              "en": "a parabola"
+            },
+            {
+              "index": 2,
+              "vi": "đường tròn",
+              "en": "a circle"
+            },
+            {
+              "index": 3,
+              "vi": "đường song song trục I",
+              "en": "a line parallel to the I axis"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "U = RI.",
+            "en": "U = RI."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch4-l4.3-quiz",
+      "chapterId": 4,
+      "lessonCode": "4.3",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 4.3",
+        "en": "Quick Quiz Bài 4.3"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch4-l4.3-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Suất điện động của nguồn điện đo bằng",
+            "en": "The electromotive force (emf) of a source is measured in"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "ampe",
+              "en": "amperes"
+            },
+            {
+              "index": 1,
+              "vi": "vôn",
+              "en": "volts"
+            },
+            {
+              "index": 2,
+              "vi": "ôm",
+              "en": "ohms"
+            },
+            {
+              "index": 3,
+              "vi": "oát",
+              "en": "watts"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Đơn vị của ξ là vôn (V).",
+            "en": "The unit of ξ is the volt (V)."
+          }
+        },
+        {
+          "code": "ch4-l4.3-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Nguồn ξ = 6 V, r = 1 Ω, R = 2 Ω. Cường độ dòng điện là",
+            "en": "A source has ξ = 6 V and r = 1 Ω, connected to R = 2 Ω. The current is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2 A",
+              "en": "2 A"
+            },
+            {
+              "index": 1,
+              "vi": "3 A",
+              "en": "3 A"
+            },
+            {
+              "index": 2,
+              "vi": "6 A",
+              "en": "6 A"
+            },
+            {
+              "index": 3,
+              "vi": "1 A",
+              "en": "1 A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "I = 6/3 = 2 A.",
+            "en": "I = 6/3 = 2 A."
+          }
+        },
+        {
+          "code": "ch4-l4.3-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi mạch hở, hiệu điện thế hai cực của nguồn",
+            "en": "In an open circuit, the voltage across the source terminals"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "bằng 0",
+              "en": "is zero"
+            },
+            {
+              "index": 1,
+              "vi": "bằng ξ",
+              "en": "equals ξ"
+            },
+            {
+              "index": 2,
+              "vi": "lớn hơn ξ",
+              "en": "is greater than ξ"
+            },
+            {
+              "index": 3,
+              "vi": "bằng Ir",
+              "en": "equals Ir"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "I = 0 ⇒ U = ξ.",
+            "en": "I = 0 ⇒ U = ξ."
+          }
+        },
+        {
+          "code": "ch4-l4.3-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Khi cường độ dòng điện tăng thì hiệu điện thế hai cực nguồn (r ≠ 0)",
+            "en": "When the current increases, the terminal voltage of the source (r ≠ 0)"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng",
+              "en": "increases"
+            },
+            {
+              "index": 1,
+              "vi": "giảm",
+              "en": "decreases"
+            },
+            {
+              "index": 2,
+              "vi": "không đổi",
+              "en": "stays the same"
+            },
+            {
+              "index": 3,
+              "vi": "bằng ξ",
+              "en": "equals ξ"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "U = ξ − Ir giảm.",
+            "en": "U = ξ − Ir decreases."
+          }
+        },
+        {
+          "code": "ch4-l4.3-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Hiệu suất của nguồn là",
+            "en": "The efficiency of a source is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "R/(R + r)",
+              "en": "R/(R + r)"
+            },
+            {
+              "index": 1,
+              "vi": "r/(R + r)",
+              "en": "r/(R + r)"
+            },
+            {
+              "index": 2,
+              "vi": "R·r",
+              "en": "R·r"
+            },
+            {
+              "index": 3,
+              "vi": "ξ/R",
+              "en": "ξ/R"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "H = U/ξ = R/(R + r).",
+            "en": "H = U/ξ = R/(R + r)."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch4-l4.4-quiz",
+      "chapterId": 4,
+      "lessonCode": "4.4",
+      "testType": "quiz",
+      "title": {
+        "vi": "Kiểm tra nhanh Bài 4.4",
+        "en": "Quick Quiz Bài 4.4"
+      },
+      "timeLimitSec": null,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch4-l4.4-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Công suất điện được tính bằng",
+            "en": "Electrical power is calculated by"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "U/I",
+              "en": "U/I"
+            },
+            {
+              "index": 1,
+              "vi": "UI",
+              "en": "UI"
+            },
+            {
+              "index": 2,
+              "vi": "U + I",
+              "en": "U + I"
+            },
+            {
+              "index": 3,
+              "vi": "I/U",
+              "en": "I/U"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "P = UI.",
+            "en": "P = UI."
+          }
+        },
+        {
+          "code": "ch4-l4.4-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Điện trở 20 Ω có I = 0,5 A. Công suất tỏa nhiệt là",
+            "en": "A 20 Ω resistor carries a current I = 0.5 A. The heating power is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "5 W",
+              "en": "5 W"
+            },
+            {
+              "index": 1,
+              "vi": "10 W",
+              "en": "10 W"
+            },
+            {
+              "index": 2,
+              "vi": "2,5 W",
+              "en": "2.5 W"
+            },
+            {
+              "index": 3,
+              "vi": "40 W",
+              "en": "40 W"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "P = I²R = 0,25·20 = 5 W.",
+            "en": "P = I²R = 0.25·20 = 5 W."
+          }
+        },
+        {
+          "code": "ch4-l4.4-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "1 kWh bằng",
+            "en": "1 kWh equals"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "3,6·10<sup>3</sup> J",
+              "en": "3.6·10<sup>3</sup> J"
+            },
+            {
+              "index": 1,
+              "vi": "3,6·10<sup>6</sup> J",
+              "en": "3.6·10<sup>6</sup> J"
+            },
+            {
+              "index": 2,
+              "vi": "10<sup>3</sup> J",
+              "en": "10<sup>3</sup> J"
+            },
+            {
+              "index": 3,
+              "vi": "60 J",
+              "en": "60 J"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "1000 W · 3600 s.",
+            "en": "1000 W · 3600 s = 3.6·10<sup>6</sup> J."
+          }
+        },
+        {
+          "code": "ch4-l4.4-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Giữ nguyên R, tăng hiệu điện thế gấp đôi thì công suất",
+            "en": "If R is kept constant and the voltage is doubled, the power"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "tăng 2 lần",
+              "en": "increases 2 times"
+            },
+            {
+              "index": 1,
+              "vi": "tăng 4 lần",
+              "en": "increases 4 times"
+            },
+            {
+              "index": 2,
+              "vi": "giảm 2 lần",
+              "en": "decreases 2 times"
+            },
+            {
+              "index": 3,
+              "vi": "không đổi",
+              "en": "stays the same"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "P = U²/R.",
+            "en": "P = U²/R."
+          }
+        },
+        {
+          "code": "ch4-l4.4-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 2,
+          "prompt": {
+            "vi": "Nhiệt lượng tỏa ra trên điện trở tỉ lệ với",
+            "en": "The heat produced in a resistor is proportional to"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "I",
+              "en": "I"
+            },
+            {
+              "index": 1,
+              "vi": "I²",
+              "en": "I²"
+            },
+            {
+              "index": 2,
+              "vi": "1/I",
+              "en": "1/I"
+            },
+            {
+              "index": 3,
+              "vi": "√I",
+              "en": "√I"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "Q = I²Rt.",
+            "en": "Q = I²Rt."
+          }
+        }
+      ]
+    },
+    {
+      "code": "ch4-test",
+      "chapterId": 4,
+      "lessonCode": null,
+      "testType": "chapter_test",
+      "title": {
+        "vi": "Kiểm tra Chương 4: Dòng điện",
+        "en": "Chapter 4 Test: Electric current"
+      },
+      "timeLimitSec": 720,
+      "maxScore": 10,
+      "questions": [
+        {
+          "code": "ch4-test-q1",
+          "sortOrder": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Điện lượng 24 C chạy qua dây trong 8 s. Cường độ dòng điện là",
+            "en": "A charge of 24 C flows through a wire in 8 s. The current is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "3 A",
+              "en": "3 A"
+            },
+            {
+              "index": 1,
+              "vi": "192 A",
+              "en": "192 A"
+            },
+            {
+              "index": 2,
+              "vi": "0,33 A",
+              "en": "0.33 A"
+            },
+            {
+              "index": 3,
+              "vi": "16 A",
+              "en": "16 A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "I = 24/8 = 3 A.",
+            "en": "I = 24/8 = 3 A."
+          }
+        },
+        {
+          "code": "ch4-test-q2",
+          "sortOrder": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Dòng điện 2 A trong 1 phút có điện lượng",
+            "en": "A current of 2 A flowing for 1 minute carries a charge of"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2 C",
+              "en": "2 C"
+            },
+            {
+              "index": 1,
+              "vi": "30 C",
+              "en": "30 C"
+            },
+            {
+              "index": 2,
+              "vi": "120 C",
+              "en": "120 C"
+            },
+            {
+              "index": 3,
+              "vi": "12 C",
+              "en": "12 C"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "q = 2·60 = 120 C.",
+            "en": "q = 2·60 = 120 C."
+          }
+        },
+        {
+          "code": "ch4-test-q3",
+          "sortOrder": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Điện trở R = 8 Ω chịu U = 16 V. Cường độ là",
+            "en": "A resistor R = 8 Ω has a voltage U = 16 V across it. The current is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,5 A",
+              "en": "0.5 A"
+            },
+            {
+              "index": 1,
+              "vi": "2 A",
+              "en": "2 A"
+            },
+            {
+              "index": 2,
+              "vi": "128 A",
+              "en": "128 A"
+            },
+            {
+              "index": 3,
+              "vi": "8 A",
+              "en": "8 A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "I = 16/8 = 2 A.",
+            "en": "I = 16/8 = 2 A."
+          }
+        },
+        {
+          "code": "ch4-test-q4",
+          "sortOrder": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "R<sub>1</sub> = 4 Ω nối tiếp R<sub>2</sub> = 6 Ω. Điện trở tương đương",
+            "en": "R<sub>1</sub> = 4 Ω is connected in series with R<sub>2</sub> = 6 Ω. The equivalent resistance is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2,4 Ω",
+              "en": "2.4 Ω"
+            },
+            {
+              "index": 1,
+              "vi": "10 Ω",
+              "en": "10 Ω"
+            },
+            {
+              "index": 2,
+              "vi": "24 Ω",
+              "en": "24 Ω"
+            },
+            {
+              "index": 3,
+              "vi": "5 Ω",
+              "en": "5 Ω"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "4 + 6 = 10 Ω.",
+            "en": "4 + 6 = 10 Ω."
+          }
+        },
+        {
+          "code": "ch4-test-q5",
+          "sortOrder": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "R<sub>1</sub> = 4 Ω song song R<sub>2</sub> = 12 Ω. Điện trở tương đương",
+            "en": "R<sub>1</sub> = 4 Ω is connected in parallel with R<sub>2</sub> = 12 Ω. The equivalent resistance is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "3 Ω",
+              "en": "3 Ω"
+            },
+            {
+              "index": 1,
+              "vi": "16 Ω",
+              "en": "16 Ω"
+            },
+            {
+              "index": 2,
+              "vi": "8 Ω",
+              "en": "8 Ω"
+            },
+            {
+              "index": 3,
+              "vi": "48 Ω",
+              "en": "48 Ω"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "4·12/16 = 3 Ω.",
+            "en": "4·12/16 = 3 Ω."
+          }
+        },
+        {
+          "code": "ch4-test-q6",
+          "sortOrder": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Nguồn ξ = 9 V, r = 1 Ω, R = 8 Ω. U hai cực nguồn là",
+            "en": "A source has ξ = 9 V, r = 1 Ω and is connected to R = 8 Ω. The terminal voltage is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "9 V",
+              "en": "9 V"
+            },
+            {
+              "index": 1,
+              "vi": "8 V",
+              "en": "8 V"
+            },
+            {
+              "index": 2,
+              "vi": "1 V",
+              "en": "1 V"
+            },
+            {
+              "index": 3,
+              "vi": "7 V",
+              "en": "7 V"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 1
+          },
+          "explanation": {
+            "vi": "I = 1 A; U = IR = 8 V.",
+            "en": "I = 1 A; U = IR = 8 V."
+          }
+        },
+        {
+          "code": "ch4-test-q7",
+          "sortOrder": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Ngắn mạch nguồn ξ = 6 V, r = 0,5 Ω. Dòng điện là",
+            "en": "A source with ξ = 6 V and r = 0.5 Ω is short-circuited. The current is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "12 A",
+              "en": "12 A"
+            },
+            {
+              "index": 1,
+              "vi": "3 A",
+              "en": "3 A"
+            },
+            {
+              "index": 2,
+              "vi": "6 A",
+              "en": "6 A"
+            },
+            {
+              "index": 3,
+              "vi": "0,5 A",
+              "en": "0.5 A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "I = ξ/r = 12 A.",
+            "en": "I = ξ/r = 12 A."
+          }
+        },
+        {
+          "code": "ch4-test-q8",
+          "sortOrder": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Đèn 220 V – 60 W. Dòng điện định mức xấp xỉ",
+            "en": "A lamp is rated 220 V – 60 W. Its rated current is approximately"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "0,27 A",
+              "en": "0.27 A"
+            },
+            {
+              "index": 1,
+              "vi": "3,7 A",
+              "en": "3.7 A"
+            },
+            {
+              "index": 2,
+              "vi": "13 A",
+              "en": "13 A"
+            },
+            {
+              "index": 3,
+              "vi": "0,06 A",
+              "en": "0.06 A"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "I = 60/220 ≈ 0,27 A.",
+            "en": "I = 60/220 ≈ 0.27 A."
+          }
+        },
+        {
+          "code": "ch4-test-q9",
+          "sortOrder": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Dùng thiết bị 500 W trong 4 giờ, điện năng là",
+            "en": "A 500 W appliance is used for 4 hours. The energy used is"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "2 kWh",
+              "en": "2 kWh"
+            },
+            {
+              "index": 1,
+              "vi": "125 kWh",
+              "en": "125 kWh"
+            },
+            {
+              "index": 2,
+              "vi": "0,5 kWh",
+              "en": "0.5 kWh"
+            },
+            {
+              "index": 3,
+              "vi": "20 kWh",
+              "en": "20 kWh"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 0
+          },
+          "explanation": {
+            "vi": "0,5 kW · 4 h = 2 kWh.",
+            "en": "0.5 kW · 4 h = 2 kWh."
+          }
+        },
+        {
+          "code": "ch4-test-q10",
+          "sortOrder": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": {
+            "vi": "Tăng dòng điện qua điện trở gấp 3 thì nhiệt tỏa ra (cùng thời gian) tăng",
+            "en": "If the current through a resistor is tripled, the heat produced in the same time increases"
+          },
+          "imageUrl": null,
+          "options": [
+            {
+              "index": 0,
+              "vi": "3 lần",
+              "en": "3 times"
+            },
+            {
+              "index": 1,
+              "vi": "6 lần",
+              "en": "6 times"
+            },
+            {
+              "index": 2,
+              "vi": "9 lần",
+              "en": "9 times"
+            },
+            {
+              "index": 3,
+              "vi": "27 lần",
+              "en": "27 times"
+            }
+          ],
+          "answerKey": {
+            "correctIndex": 2
+          },
+          "explanation": {
+            "vi": "Q ∝ I².",
+            "en": "Q ∝ I²."
+          }
+        }
+      ]
+    }
+  ]
+}
