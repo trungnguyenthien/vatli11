@@ -483,11 +483,12 @@ function renderTeachersTab() {
 
 function openAddTeacherModal() {
   const m = openModal(`<h2>Thêm tài khoản giáo viên</h2>
-    <p style="margin:0;color:var(--m-muted);font-size:13.5px">Nhập địa chỉ Google Account của giáo viên (có thể cấp trước khi giáo viên đăng nhập lần đầu).</p>
+    <p style="margin:0;color:var(--m-muted);font-size:13.5px">Nhập Google Account của giáo viên (có thể gõ tên trước <code>@gmail.com</code>, có thể cấp trước khi giáo viên đăng nhập lần đầu).</p>
     <form id="mAddTeacherForm">
       <div class="m-form-row">
-        <label for="tEmail">Email Google *</label>
-        <input class="m-field" id="tEmail" name="email" type="email" required placeholder="giaovien@gmail.com">
+        <label for="tEmail">Email hoặc tên tài khoản Google *</label>
+        <input class="m-field" id="tEmail" name="email" type="text" required autocomplete="off" placeholder="phungnhatanh hoặc giaovien@gmail.com">
+        <small style="color:var(--m-muted);font-size:12px">Nếu không nhập đuôi <code>@</code>, hệ thống tự động thêm <code>@gmail.com</code>.</small>
       </div>
       <div class="m-form-row">
         <label for="tName">Họ và tên gợi nhớ (tùy chọn)</label>
@@ -517,7 +518,8 @@ function openAddTeacherModal() {
       return;
     }
     closeModal();
-    toast('Đã cấp quyền giáo viên thành công.');
+    const savedEmail = res.data?.teacher?.email || '';
+    toast(savedEmail ? `Đã cấp quyền giáo viên cho ${savedEmail}.` : 'Đã cấp quyền giáo viên thành công.');
     await loadTeachers();
     renderTeachersTab();
   };

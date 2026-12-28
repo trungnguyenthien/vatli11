@@ -6,7 +6,14 @@ import { sql } from '../db.js';
 const uuidSchema = z.string().uuid();
 
 const addTeacherSchema = z.object({
-  email: z.string().trim().email('Địa chỉ email Google không hợp lệ.').transform((s) => s.toLowerCase()),
+  email: z
+    .string()
+    .transform((s) => {
+      const normalized = s.trim().toLowerCase();
+      if (!normalized) return normalized;
+      return normalized.includes('@') ? normalized : `${normalized}@gmail.com`;
+    })
+    .pipe(z.string().email('Địa chỉ email Google không hợp lệ.')),
   fullName: z.string().trim().max(100).optional(),
 });
 
