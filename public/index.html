@@ -70,7 +70,7 @@
    Tài khoản và nút cài app chỉ bật khi chạy như app. */
 if (window.self === window.top && !/claude/.test(location.hostname) && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
   ['js/pwa.js'].forEach(src => { const s = document.createElement('script'); s.src = src; document.body.appendChild(s); });
-  const m = document.createElement('script'); m.type = 'module'; m.src = 'js/auth.js'; document.body.appendChild(m);
+  const m = document.createElement('script'); m.type = 'module'; m.src = 'js/auth-client.js'; document.body.appendChild(m);
 }
 </script>
 </body>

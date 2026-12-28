@@ -3,3 +3,12 @@
 dong_bo_app.ps1
 DONG BO APP.bat
 firestore.rules
+
+node_modules/
+.env
+.env.local
+.env.*.local
+.vercel/
+.DS_Store
+*credentials*.json
+client_secret_*.json
