@@ -1,0 +1,1027 @@
+import { randomBytes } from 'node:crypto';
+import { Hono } from 'hono';
+import { getCookie } from 'hono/cookie';
+import { HTTPException } from 'hono/http-exception';
+import { verify } from 'hono/jwt';
+import { z } from 'zod';
+import {
+  SESSION_COOKIE_NAME,
+  requireAuth,
+  requireRole,
+  type AppEnv,
+  type AuthUser,
+} from '../auth.js';
+import { config } from '../config.js';
+import {
+  getChapterCodeForTest,
+  isValidChapterCode,
+  isValidTestCode,
+  listChapterSummaries,
+  listPublicTestsForChapter,
+} from '../data-loader.js';
+import { sql } from '../db.js';
+import { sendEmail } from '../mailer.js';
+
+const uuidSchema = z.string().uuid();
+
+const createClassSchema = z.object({
+  name: z.string().trim().min(1, 'Vui lòng nhập tên lớp.').max(60),
+  schoolName: z.string().trim().max(120).optional(),
+  schoolYear: z.string().trim().min(4, 'Vui lòng nhập năm học.').max(30),
+});
+
+const patchClassSchema = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  schoolName: z.string().trim().max(120).nullable().optional(),
+  schoolYear: z.string().trim().min(4).max(30).optional(),
+  inviteOpen: z.boolean().optional(),
+});
+
+const joinClassSchema = z.object({
+  fullName: z.string().trim().min(2, 'Họ và tên phải có ít nhất 2 ký tự.').max(80),
+  phone: z.string().trim().min(9, 'Vui lòng nhập số điện thoại hợp lệ.').max(20),
+});
+
+const reviewMemberSchema = z
+  .object({
+    action: z.enum(['approve', 'request_revision', 'remove']),
+    revisionNote: z.string().trim().max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.action === 'request_revision' && (!data.revisionNote || data.revisionNote.length < 3)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['revisionNote'],
+        message: 'Vui lòng nhập nội dung yêu cầu học sinh bổ sung.',
+      });
+    }
+  });
+
+const saveChapterTestsSchema = z.object({
+  tests: z.array(
+    z.object({
+      testCode: z.string().min(1),
+      passScore: z.number().min(0).max(10),
+      isRequired: z.boolean(),
+      sortOrder: z.number().int().min(0).max(999),
+      isActive: z.boolean(),
+    }),
+  ),
+});
+
+const overrideSchema = z.object({
+  studentId: z.string().uuid(),
+  enabled: z.boolean(),
+});
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) =>
+    ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[ch] ?? ch,
+  );
+}
+
+function generateInviteToken(): string {
+  return randomBytes(12).toString('base64url');
+}
+
+function normalizePhone(raw: string): string {
+  return raw.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0');
+}
+
+function inviteUrlFor(token: string): string {
+  return `${config.APP_BASE_URL.replace(/\/$/, '')}/join/${token}`;
+}
+
+interface OwnedClassRow {
+  id: string;
+  teacher_id: string;
+  name: string;
+  school_name: string | null;
+  school_year: string;
+  invite_token: string;
+  invite_open: boolean;
+}
+
+async function assertOwnedClass(user: AuthUser, classId: string): Promise<OwnedClassRow> {
+  if (!uuidSchema.safeParse(classId).success) {
+    throw new HTTPException(400, { message: 'Mã lớp học không hợp lệ.' });
+  }
+
+  const rows = (await sql`
+    SELECT id, teacher_id, name, school_name, school_year, invite_token, invite_open
+    FROM classes
+    WHERE id = ${classId}
+    LIMIT 1
+  `) as OwnedClassRow[];
+
+  const cls = rows[0];
+  if (!cls) {
+    throw new HTTPException(404, { message: 'Không tìm thấy lớp học.' });
+  }
+
+  if (user.role !== 'admin' && cls.teacher_id !== user.id) {
+    throw new HTTPException(403, { message: 'Bạn không có quyền quản lý lớp học này.' });
+  }
+
+  return cls;
+}
+
+async function tryGetOptionalUserId(cookieToken: string | undefined): Promise<string | null> {
+  if (!cookieToken) return null;
+  try {
+    const payload = await verify(cookieToken, config.JWT_SECRET, 'HS256');
+    return typeof payload.sub === 'string' && payload.sub.length > 0 ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+export const classesRouter = new Hono<AppEnv>();
+
+// ---------- Public / Student Invite Endpoints ----------
+
+// 1. Lấy thông tin lớp qua link mời /join/:token (kèm trạng thái đăng ký nếu đã đăng nhập)
+classesRouter.get('/classes/invite/:token', async (c) => {
+  const token = c.req.param('token');
+  if (!token || token.length < 4 || token.length > 64) {
+    return c.json({ error: 'Đường link đăng ký không hợp lệ.' }, 404);
+  }
+
+  const rows = (await sql`
+    SELECT c.id, c.name, c.school_name, c.school_year, c.invite_open,
+           u.full_name AS teacher_name, u.email AS teacher_email
+    FROM classes c
+    JOIN users u ON u.id = c.teacher_id
+    WHERE c.invite_token = ${token}
+    LIMIT 1
+  `) as {
+    id: string;
+    name: string;
+    school_name: string | null;
+    school_year: string;
+    invite_open: boolean;
+    teacher_name: string | null;
+    teacher_email: string;
+  }[];
+
+  const cls = rows[0];
+  if (!cls) {
+    return c.json({ error: 'Đường link đăng ký không tồn tại hoặc đã bị vô hiệu hóa.' }, 404);
+  }
+
+  const userId = await tryGetOptionalUserId(getCookie(c, SESSION_COOKIE_NAME));
+  let membership: {
+    id: string;
+    fullName: string;
+    phone: string;
+    status: string;
+    revisionNote: string | null;
+    updatedAt: string;
+  } | null = null;
+
+  if (userId) {
+    const memberRows = (await sql`
+      SELECT id, full_name, phone, status, revision_note, updated_at
+      FROM class_members
+      WHERE class_id = ${cls.id} AND student_id = ${userId}
+      LIMIT 1
+    `) as {
+      id: string;
+      full_name: string;
+      phone: string;
+      status: string;
+      revision_note: string | null;
+      updated_at: string | Date;
+    }[];
+    if (memberRows[0]) {
+      membership = {
+        id: memberRows[0].id,
+        fullName: memberRows[0].full_name,
+        phone: memberRows[0].phone,
+        status: memberRows[0].status,
+        revisionNote: memberRows[0].revision_note,
+        updatedAt: new Date(memberRows[0].updated_at).toISOString(),
+      };
+    }
+  }
+
+  return c.json({
+    classInfo: {
+      id: cls.id,
+      name: cls.name,
+      schoolName: cls.school_name,
+      schoolYear: cls.school_year,
+      inviteOpen: cls.invite_open,
+      teacherName: cls.teacher_name || cls.teacher_email,
+    },
+    membership,
+  });
+});
+
+// 2. Học sinh gửi thông tin đăng ký (CHỈ Họ tên + SĐT; Email lấy từ Google Account; Lớp map qua token)
+classesRouter.post('/classes/join/:token', requireAuth, async (c) => {
+  const token = c.req.param('token');
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = joinClassSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'Thông tin đăng ký chưa hợp lệ.' }, 400);
+  }
+
+  const fullName = parsed.data.fullName.replace(/\s+/g, ' ');
+  const phone = normalizePhone(parsed.data.phone);
+  if (!/^0\d{9}$/.test(phone)) {
+    return c.json({ error: 'Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng số 0.' }, 400);
+  }
+
+  const clsRows = (await sql`
+    SELECT id, name, invite_open FROM classes WHERE invite_token = ${token} LIMIT 1
+  `) as { id: string; name: string; invite_open: boolean }[];
+
+  const cls = clsRows[0];
+  if (!cls) {
+    return c.json({ error: 'Đường link đăng ký không tồn tại hoặc đã bị thay đổi.' }, 404);
+  }
+
+  const user = c.get('user');
+  const existingRows = (await sql`
+    SELECT id, status FROM class_members
+    WHERE class_id = ${cls.id} AND student_id = ${user.id}
+    LIMIT 1
+  `) as { id: string; status: string }[];
+
+  const existing = existingRows[0];
+  if (existing?.status === 'approved') {
+    return c.json({
+      membership: {
+        id: existing.id,
+        fullName,
+        phone,
+        status: 'approved',
+        revisionNote: null,
+      },
+      message: 'Em đã được duyệt vào lớp này rồi.',
+    });
+  }
+  if (existing?.status === 'removed') {
+    return c.json({ error: 'Tài khoản của em hiện đã bị gỡ khỏi lớp. Vui lòng liên hệ giáo viên.' }, 403);
+  }
+  if (!cls.invite_open && existing?.status !== 'needs_revision') {
+    return c.json({ error: 'Lớp học hiện đang tạm khóa nhận đăng ký mới.' }, 403);
+  }
+
+  const upserted = (await sql`
+    INSERT INTO class_members (class_id, student_id, full_name, phone, status, revision_note)
+    VALUES (${cls.id}, ${user.id}, ${fullName}, ${phone}, 'pending', NULL)
+    ON CONFLICT (class_id, student_id) DO UPDATE SET
+      full_name = EXCLUDED.full_name,
+      phone = EXCLUDED.phone,
+      status = 'pending',
+      revision_note = NULL,
+      updated_at = NOW()
+    RETURNING id, full_name, phone, status, revision_note, updated_at
+  `) as {
+    id: string;
+    full_name: string;
+    phone: string;
+    status: string;
+    revision_note: string | null;
+    updated_at: string | Date;
+  }[];
+
+  const m = upserted[0];
+  return c.json({
+    membership: {
+      id: m.id,
+      fullName: m.full_name,
+      phone: m.phone,
+      status: m.status,
+      revisionNote: m.revision_note,
+      updatedAt: new Date(m.updated_at).toISOString(),
+    },
+    message: 'Đã gửi yêu cầu vào lớp. Vui lòng chờ giáo viên duyệt.',
+  });
+});
+
+// ---------- Teacher / Admin Class Management Endpoints ----------
+
+// 3. Danh sách lớp do giáo viên phụ trách (kèm đếm học sinh theo trạng thái)
+classesRouter.get('/classes', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+
+  const rows = (await sql`
+    SELECT
+      c.id,
+      c.teacher_id,
+      c.name,
+      c.school_name,
+      c.school_year,
+      c.invite_token,
+      c.invite_open,
+      c.created_at,
+      c.updated_at,
+      COUNT(m.id) FILTER (WHERE m.status = 'pending') AS pending_count,
+      COUNT(m.id) FILTER (WHERE m.status = 'needs_revision') AS needs_revision_count,
+      COUNT(m.id) FILTER (WHERE m.status = 'approved') AS approved_count,
+      COUNT(m.id) FILTER (WHERE m.status = 'removed') AS removed_count
+    FROM classes c
+    LEFT JOIN class_members m ON m.class_id = c.id
+    WHERE c.teacher_id = ${user.id}
+    GROUP BY c.id
+    ORDER BY c.created_at DESC
+  `) as (OwnedClassRow & {
+    created_at: string | Date;
+    updated_at: string | Date;
+    pending_count: string | number;
+    needs_revision_count: string | number;
+    approved_count: string | number;
+    removed_count: string | number;
+  })[];
+
+  return c.json({
+    classes: rows.map((r) => ({
+      id: r.id,
+      teacherId: r.teacher_id,
+      name: r.name,
+      schoolName: r.school_name,
+      schoolYear: r.school_year,
+      inviteToken: r.invite_token,
+      inviteUrl: inviteUrlFor(r.invite_token),
+      inviteOpen: r.invite_open,
+      pendingCount: Number(r.pending_count || 0),
+      needsRevisionCount: Number(r.needs_revision_count || 0),
+      approvedCount: Number(r.approved_count || 0),
+      removedCount: Number(r.removed_count || 0),
+      createdAt: new Date(r.created_at).toISOString(),
+      updatedAt: new Date(r.updated_at).toISOString(),
+    })),
+  });
+});
+
+// 4. Tạo lớp mới (tự sinh invite_token & nạp sẵn 7 bài kiểm tra chương mặc định)
+classesRouter.post('/classes', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = createClassSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'Thông tin lớp không hợp lệ.' }, 400);
+  }
+
+  const user = c.get('user');
+  const inviteToken = generateInviteToken();
+  const schoolName = parsed.data.schoolName ? parsed.data.schoolName : null;
+
+  const inserted = (await sql`
+    INSERT INTO classes (teacher_id, name, school_name, school_year, invite_token, invite_open)
+    VALUES (${user.id}, ${parsed.data.name}, ${schoolName}, ${parsed.data.schoolYear}, ${inviteToken}, TRUE)
+    RETURNING id, teacher_id, name, school_name, school_year, invite_token, invite_open, created_at, updated_at
+  `) as (OwnedClassRow & { created_at: string | Date; updated_at: string | Date })[];
+
+  const cls = inserted[0];
+
+  // Nạp sẵn 7 bài kiểm tra chương/chuyên đề mặc định (pass_score = 5.0, bắt buộc)
+  try {
+    const summaries = listChapterSummaries();
+    for (let i = 0; i < summaries.length; i++) {
+      const ch = summaries[i];
+      await sql`
+        INSERT INTO class_chapter_tests (class_id, chapter_code, test_code, pass_score, is_required, sort_order, is_active)
+        VALUES (${cls.id}, ${ch.code}, ${ch.chapterTestCode}, 5.00, TRUE, ${i + 1}, TRUE)
+        ON CONFLICT (class_id, chapter_code, test_code) DO NOTHING
+      `;
+    }
+  } catch {
+    // Giáo viên vẫn cấu hình được ở tab Giao bài
+  }
+
+  return c.json(
+    {
+      classItem: {
+        id: cls.id,
+        teacherId: cls.teacher_id,
+        name: cls.name,
+        schoolName: cls.school_name,
+        schoolYear: cls.school_year,
+        inviteToken: cls.invite_token,
+        inviteUrl: inviteUrlFor(cls.invite_token),
+        inviteOpen: cls.invite_open,
+        pendingCount: 0,
+        needsRevisionCount: 0,
+        approvedCount: 0,
+        removedCount: 0,
+        createdAt: new Date(cls.created_at).toISOString(),
+        updatedAt: new Date(cls.updated_at).toISOString(),
+      },
+    },
+    201,
+  );
+});
+
+// 5. Cập nhật thông tin lớp / bật tắt link đăng ký
+classesRouter.patch('/classes/:classId', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const cls = await assertOwnedClass(user, c.req.param('classId'));
+
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = patchClassSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: 'Dữ liệu cập nhật lớp không hợp lệ.' }, 400);
+  }
+
+  const nextName = parsed.data.name ?? cls.name;
+  const nextSchool =
+    parsed.data.schoolName !== undefined ? parsed.data.schoolName : cls.school_name;
+  const nextYear = parsed.data.schoolYear ?? cls.school_year;
+  const nextOpen = parsed.data.inviteOpen ?? cls.invite_open;
+
+  const updated = (await sql`
+    UPDATE classes
+    SET name = ${nextName},
+        school_name = ${nextSchool},
+        school_year = ${nextYear},
+        invite_open = ${nextOpen},
+        updated_at = NOW()
+    WHERE id = ${cls.id}
+    RETURNING id, teacher_id, name, school_name, school_year, invite_token, invite_open, updated_at
+  `) as (OwnedClassRow & { updated_at: string | Date })[];
+
+  const r = updated[0];
+  return c.json({
+    classItem: {
+      id: r.id,
+      name: r.name,
+      schoolName: r.school_name,
+      schoolYear: r.school_year,
+      inviteToken: r.invite_token,
+      inviteUrl: inviteUrlFor(r.invite_token),
+      inviteOpen: r.invite_open,
+      updatedAt: new Date(r.updated_at).toISOString(),
+    },
+  });
+});
+
+// 6. Tạo lại link đăng ký mới (vô hiệu hóa link cũ)
+classesRouter.post('/classes/:classId/regenerate-invite', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const cls = await assertOwnedClass(user, c.req.param('classId'));
+  const newToken = generateInviteToken();
+
+  await sql`
+    UPDATE classes
+    SET invite_token = ${newToken},
+        updated_at = NOW()
+    WHERE id = ${cls.id}
+  `;
+
+  return c.json({
+    inviteToken: newToken,
+    inviteUrl: inviteUrlFor(newToken),
+  });
+});
+
+// 7. Danh sách học sinh đăng ký của lớp
+classesRouter.get('/classes/:classId/members', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const cls = await assertOwnedClass(user, c.req.param('classId'));
+  const statusFilter = c.req.query('status');
+  const validStatuses = new Set(['pending', 'needs_revision', 'approved', 'removed']);
+
+  const rows =
+    statusFilter && validStatuses.has(statusFilter)
+      ? ((await sql`
+          SELECT
+            m.id, m.class_id, m.student_id, m.full_name, m.phone, m.status,
+            m.revision_note, m.reviewed_at, m.created_at, m.updated_at,
+            u.email, u.avatar_url
+          FROM class_members m
+          JOIN users u ON u.id = m.student_id
+          WHERE m.class_id = ${cls.id} AND m.status = ${statusFilter}
+          ORDER BY m.created_at DESC
+        `) as {
+          id: string;
+          class_id: string;
+          student_id: string;
+          full_name: string;
+          phone: string;
+          status: string;
+          revision_note: string | null;
+          reviewed_at: string | Date | null;
+          created_at: string | Date;
+          updated_at: string | Date;
+          email: string;
+          avatar_url: string | null;
+        }[])
+      : ((await sql`
+          SELECT
+            m.id, m.class_id, m.student_id, m.full_name, m.phone, m.status,
+            m.revision_note, m.reviewed_at, m.created_at, m.updated_at,
+            u.email, u.avatar_url
+          FROM class_members m
+          JOIN users u ON u.id = m.student_id
+          WHERE m.class_id = ${cls.id}
+          ORDER BY
+            CASE m.status
+              WHEN 'pending' THEN 0
+              WHEN 'needs_revision' THEN 1
+              WHEN 'approved' THEN 2
+              ELSE 3
+            END,
+            m.full_name ASC,
+            m.created_at DESC
+        `) as {
+          id: string;
+          class_id: string;
+          student_id: string;
+          full_name: string;
+          phone: string;
+          status: string;
+          revision_note: string | null;
+          reviewed_at: string | Date | null;
+          created_at: string | Date;
+          updated_at: string | Date;
+          email: string;
+          avatar_url: string | null;
+        }[]);
+
+  return c.json({
+    members: rows.map((m) => ({
+      id: m.id,
+      classId: m.class_id,
+      studentId: m.student_id,
+      fullName: m.full_name,
+      phone: m.phone,
+      email: m.email,
+      avatarUrl: m.avatar_url,
+      status: m.status,
+      revisionNote: m.revision_note,
+      reviewedAt: m.reviewed_at ? new Date(m.reviewed_at).toISOString() : null,
+      createdAt: new Date(m.created_at).toISOString(),
+      updatedAt: new Date(m.updated_at).toISOString(),
+    })),
+  });
+});
+
+// 8. Duyệt học sinh ("Cho vào lớp") / Yêu cầu bổ sung / Gỡ khỏi lớp
+classesRouter.patch('/classes/:classId/members/:memberId', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const cls = await assertOwnedClass(user, c.req.param('classId'));
+  const targetParam = c.req.param('memberId');
+  if (!uuidSchema.safeParse(targetParam).success) {
+    return c.json({ error: 'Mã học sinh không hợp lệ.' }, 400);
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = reviewMemberSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'Yêu cầu duyệt không hợp lệ.' }, 400);
+  }
+
+  const foundRows = (await sql`
+    SELECT m.id, m.student_id, m.full_name, u.email
+    FROM class_members m
+    JOIN users u ON u.id = m.student_id
+    WHERE m.class_id = ${cls.id}
+      AND (m.id = ${targetParam} OR m.student_id = ${targetParam})
+    LIMIT 1
+  `) as { id: string; student_id: string; full_name: string; email: string }[];
+
+  const member = foundRows[0];
+  if (!member) {
+    return c.json({ error: 'Không tìm thấy học sinh trong lớp này.' }, 404);
+  }
+
+  const { action, revisionNote } = parsed.data;
+  const nextStatus =
+    action === 'approve' ? 'approved' : action === 'request_revision' ? 'needs_revision' : 'removed';
+  const nextNote = action === 'request_revision' ? (revisionNote || null) : null;
+
+  await sql`
+    UPDATE class_members
+    SET status = ${nextStatus},
+        revision_note = ${nextNote},
+        reviewed_by = ${user.id},
+        reviewed_at = NOW(),
+        updated_at = NOW()
+    WHERE id = ${member.id}
+  `;
+
+  if (action === 'approve') {
+    await sendEmail({
+      to: member.email,
+      emailType: 'student_approved',
+      refId: member.id,
+      subject: `[Vật lí 11] Em đã được cho vào lớp ${cls.name}`,
+      html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b">
+        <h2 style="margin:0 0 8px">Chào mừng em đến với lớp ${escapeHtml(cls.name)}!</h2>
+        <p>Chào <b>${escapeHtml(member.full_name)}</b>,</p>
+        <p>Giáo viên đã duyệt yêu cầu và <b>cho em vào lớp ${escapeHtml(cls.name)}</b> (năm học ${escapeHtml(cls.school_year)}).</p>
+        <p>Em có thể bấm vào đây để bắt đầu học ngay: <a href="${escapeHtml(config.APP_BASE_URL)}">Mở trang học Vật lí 11</a></p>
+      </div>`,
+    });
+  } else if (action === 'request_revision' && nextNote) {
+    const joinLink = inviteUrlFor(cls.invite_token);
+    await sendEmail({
+      to: member.email,
+      emailType: 'student_revision',
+      refId: member.id,
+      subject: `[Vật lí 11] Giáo viên yêu cầu bổ sung thông tin – Lớp ${cls.name}`,
+      html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b">
+        <h2 style="margin:0 0 8px">Cần bổ sung thông tin đăng ký lớp ${escapeHtml(cls.name)}</h2>
+        <p>Chào <b>${escapeHtml(member.full_name)}</b>,</p>
+        <p>Giáo viên đã gửi lời nhắn yêu cầu em bổ sung thông tin trước khi duyệt vào lớp:</p>
+        <blockquote style="border-left:4px solid #f59e0b;padding:8px 12px;margin:12px 0;background:#fffbeb">${escapeHtml(nextNote)}</blockquote>
+        <p>Em vui lòng mở lại đường link đăng ký để chỉnh sửa và gửi lại: <a href="${escapeHtml(joinLink)}">${escapeHtml(joinLink)}</a></p>
+      </div>`,
+    });
+  }
+
+  return c.json({
+    ok: true,
+    memberId: member.id,
+    status: nextStatus,
+    revisionNote: nextNote,
+  });
+});
+
+// ---------- Giao bài & Tiến độ (cho màn hình /manage) ----------
+
+// 9. Lấy danh sách bài test của chương (kho JSON + cấu hình đã lưu)
+classesRouter.get(
+  '/classes/:classId/chapters/:chapterCode/tests',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const cls = await assertOwnedClass(user, c.req.param('classId'));
+    const chapterCode = c.req.param('chapterCode');
+
+    if (!isValidChapterCode(chapterCode)) {
+      return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+    }
+
+    const availableTests = listPublicTestsForChapter(chapterCode);
+    const configRows = (await sql`
+      SELECT test_code, pass_score, is_required, sort_order, is_active
+      FROM class_chapter_tests
+      WHERE class_id = ${cls.id} AND chapter_code = ${chapterCode}
+    `) as {
+      test_code: string;
+      pass_score: string | number;
+      is_required: boolean;
+      sort_order: number;
+      is_active: boolean;
+    }[];
+
+    const configMap = new Map(configRows.map((r) => [r.test_code, r]));
+
+    const tests = availableTests.map((t, idx) => {
+      const saved = configMap.get(t.code);
+      return {
+        testCode: t.code,
+        testType: t.testType,
+        lessonCode: t.lessonCode,
+        title: t.title.vi,
+        questionCount: t.questions.length,
+        timeLimitSec: t.timeLimitSec,
+        isActive: saved ? saved.is_active : false,
+        isRequired: saved ? saved.is_required : true,
+        passScore: saved ? Number(saved.pass_score) : 5.0,
+        sortOrder: saved ? Number(saved.sort_order) : idx + 1,
+      };
+    });
+
+    tests.sort((a, b) => a.sortOrder - b.sortOrder || a.testCode.localeCompare(b.testCode));
+    return c.json({ chapterCode, tests });
+  },
+);
+
+// 10. Lưu cấu hình Giao bài (bật/tắt bài test, cờ bắt buộc, điểm đạt tối thiểu)
+classesRouter.put(
+  '/classes/:classId/chapters/:chapterCode/tests',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const cls = await assertOwnedClass(user, c.req.param('classId'));
+    const chapterCode = c.req.param('chapterCode');
+
+    if (!isValidChapterCode(chapterCode)) {
+      return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+    }
+
+    const parsed = saveChapterTestsSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return c.json({ error: 'Cấu hình bài tập không hợp lệ.' }, 400);
+    }
+
+    for (const item of parsed.data.tests) {
+      if (!isValidTestCode(item.testCode) || getChapterCodeForTest(item.testCode) !== chapterCode) {
+        return c.json({ error: `Mã bài test không thuộc chương ${chapterCode}: ${item.testCode}` }, 400);
+      }
+    }
+
+    for (const item of parsed.data.tests) {
+      await sql`
+        INSERT INTO class_chapter_tests (
+          class_id, chapter_code, test_code, pass_score, is_required, sort_order, is_active
+        )
+        VALUES (
+          ${cls.id}, ${chapterCode}, ${item.testCode}, ${item.passScore},
+          ${item.isRequired}, ${item.sortOrder}, ${item.isActive}
+        )
+        ON CONFLICT (class_id, chapter_code, test_code) DO UPDATE SET
+          pass_score = EXCLUDED.pass_score,
+          is_required = EXCLUDED.is_required,
+          sort_order = EXCLUDED.sort_order,
+          is_active = EXCLUDED.is_active,
+          updated_at = NOW()
+      `;
+    }
+
+    return c.json({ ok: true, count: parsed.data.tests.length });
+  },
+);
+
+// 11. Bảng ma trận Tiến độ (Học sinh × Bài test của chương)
+classesRouter.get(
+  '/classes/:classId/chapters/:chapterCode/progress',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const cls = await assertOwnedClass(user, c.req.param('classId'));
+    const chapterCode = c.req.param('chapterCode');
+
+    if (!isValidChapterCode(chapterCode)) {
+      return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+    }
+
+    const testMap = new Map(
+      listPublicTestsForChapter(chapterCode).map((t) => [t.code, t]),
+    );
+
+    const activeTests = (await sql`
+      SELECT test_code, pass_score, is_required, sort_order
+      FROM class_chapter_tests
+      WHERE class_id = ${cls.id}
+        AND chapter_code = ${chapterCode}
+        AND is_active = TRUE
+      ORDER BY sort_order ASC, test_code ASC
+    `) as {
+      test_code: string;
+      pass_score: string | number;
+      is_required: boolean;
+      sort_order: number;
+    }[];
+
+    const members = (await sql`
+      SELECT m.student_id, m.full_name, m.phone, u.email
+      FROM class_members m
+      JOIN users u ON u.id = m.student_id
+      WHERE m.class_id = ${cls.id} AND m.status = 'approved'
+      ORDER BY m.full_name ASC
+    `) as { student_id: string; full_name: string; phone: string; email: string }[];
+
+    const overrideRows = (await sql`
+      SELECT student_id, reason
+      FROM class_chapter_overrides
+      WHERE class_id = ${cls.id} AND chapter_code = ${chapterCode}
+    `) as { student_id: string; reason: string }[];
+    const overrideMap = new Map(overrideRows.map((o) => [o.student_id, o.reason]));
+
+    const attemptAggs = (await sql`
+      SELECT
+        student_id,
+        test_code,
+        MAX(score) AS best_score,
+        COUNT(id) AS attempt_count,
+        MAX(submitted_at) AS last_submitted_at
+      FROM attempts
+      WHERE class_id = ${cls.id}
+        AND chapter_code = ${chapterCode}
+        AND status = 'submitted'
+      GROUP BY student_id, test_code
+    `) as {
+      student_id: string;
+      test_code: string;
+      best_score: string | number;
+      attempt_count: string | number;
+      last_submitted_at: string | Date | null;
+    }[];
+
+    const aggMap = new Map<string, (typeof attemptAggs)[number]>();
+    for (const a of attemptAggs) {
+      aggMap.set(`${a.student_id}:${a.test_code}`, a);
+    }
+
+    const columns = activeTests.map((t) => ({
+      testCode: t.test_code,
+      title: testMap.get(t.test_code)?.title.vi || t.test_code,
+      passScore: Number(t.pass_score),
+      isRequired: t.is_required,
+      sortOrder: Number(t.sort_order),
+    }));
+
+    const rows = members.map((m) => {
+      let requiredTotal = 0;
+      let requiredPassed = 0;
+      let anyStarted = false;
+
+      const cells = columns.map((col) => {
+        const agg = aggMap.get(`${m.student_id}:${col.testCode}`);
+        const bestScore = agg ? Number(agg.best_score) : null;
+        const attemptCount = agg ? Number(agg.attempt_count) : 0;
+        const passed = bestScore !== null && bestScore >= col.passScore;
+        if (attemptCount > 0) anyStarted = true;
+        if (col.isRequired) {
+          requiredTotal++;
+          if (passed) requiredPassed++;
+        }
+        return {
+          testCode: col.testCode,
+          bestScore,
+          attemptCount,
+          passed,
+          lastSubmittedAt: agg?.last_submitted_at ? new Date(agg.last_submitted_at).toISOString() : null,
+        };
+      });
+
+      const chapterCompleted = requiredTotal === 0 || requiredPassed === requiredTotal;
+      return {
+        studentId: m.student_id,
+        fullName: m.full_name,
+        phone: m.phone,
+        email: m.email,
+        overrideReason: overrideMap.get(m.student_id) || null,
+        chapterCompleted,
+        anyStarted,
+        cells,
+      };
+    });
+
+    return c.json({
+      classInfo: { id: cls.id, name: cls.name, schoolYear: cls.school_year },
+      chapterCode,
+      columns,
+      rows,
+    });
+  },
+);
+
+// 12. Xem lịch sử làm bài của 1 học sinh trong chương
+classesRouter.get(
+  '/classes/:classId/chapters/:chapterCode/students/:studentId/attempts',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const cls = await assertOwnedClass(user, c.req.param('classId'));
+    const chapterCode = c.req.param('chapterCode');
+    const studentId = c.req.param('studentId');
+
+    if (!uuidSchema.safeParse(studentId).success) {
+      return c.json({ error: 'Mã học sinh không hợp lệ.' }, 400);
+    }
+
+    const testFilter = c.req.query('testCode');
+    const testMap = new Map(
+      listPublicTestsForChapter(chapterCode).map((t) => [t.code, t.title.vi]),
+    );
+
+    const rows = testFilter
+      ? ((await sql`
+          SELECT id, test_code, score, right_count, total_count, pass_score_snapshot, duration_sec, submitted_at
+          FROM attempts
+          WHERE class_id = ${cls.id}
+            AND chapter_code = ${chapterCode}
+            AND student_id = ${studentId}
+            AND test_code = ${testFilter}
+            AND status = 'submitted'
+          ORDER BY submitted_at DESC
+        `) as {
+          id: string;
+          test_code: string;
+          score: string | number;
+          right_count: number;
+          total_count: number;
+          pass_score_snapshot: string | number;
+          duration_sec: number | null;
+          submitted_at: string | Date;
+        }[])
+      : ((await sql`
+          SELECT id, test_code, score, right_count, total_count, pass_score_snapshot, duration_sec, submitted_at
+          FROM attempts
+          WHERE class_id = ${cls.id}
+            AND chapter_code = ${chapterCode}
+            AND student_id = ${studentId}
+            AND status = 'submitted'
+          ORDER BY submitted_at DESC
+        `) as {
+          id: string;
+          test_code: string;
+          score: string | number;
+          right_count: number;
+          total_count: number;
+          pass_score_snapshot: string | number;
+          duration_sec: number | null;
+          submitted_at: string | Date;
+        }[]);
+
+    return c.json({
+      attempts: rows.map((r) => ({
+        id: r.id,
+        testCode: r.test_code,
+        title: testMap.get(r.test_code) || r.test_code,
+        score: Number(r.score),
+        rightCount: r.right_count,
+        totalCount: r.total_count,
+        passScore: Number(r.pass_score_snapshot ?? 5),
+        durationSec: r.duration_sec ?? 0,
+        submittedAt: new Date(r.submitted_at).toISOString(),
+      })),
+    });
+  },
+);
+
+// 13. Mở khóa / thu hồi mở khóa ngoại lệ chương cho học sinh
+classesRouter.post(
+  '/classes/:classId/chapters/:chapterCode/override',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const cls = await assertOwnedClass(user, c.req.param('classId'));
+    const chapterCode = c.req.param('chapterCode');
+
+    if (!isValidChapterCode(chapterCode)) {
+      return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+    }
+
+    const parsed = overrideSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return c.json({ error: 'Thông tin mở khóa ngoại lệ không hợp lệ.' }, 400);
+    }
+
+    if (parsed.data.enabled) {
+      await sql`
+        INSERT INTO class_chapter_overrides (class_id, student_id, chapter_code, reason, granted_by)
+        VALUES (${cls.id}, ${parsed.data.studentId}, ${chapterCode}, 'teacher_override', ${user.id})
+        ON CONFLICT (class_id, student_id, chapter_code) DO UPDATE SET
+          reason = 'teacher_override',
+          granted_by = ${user.id},
+          created_at = NOW()
+      `;
+    } else {
+      await sql`
+        DELETE FROM class_chapter_overrides
+        WHERE class_id = ${cls.id}
+          AND student_id = ${parsed.data.studentId}
+          AND chapter_code = ${chapterCode}
+      `;
+    }
+
+    return c.json({ ok: true, enabled: parsed.data.enabled });
+  },
+);

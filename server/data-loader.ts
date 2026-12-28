@@ -145,3 +145,15 @@ export function isValidTestCode(code: string): boolean {
 export function getChapterCodeForTest(testCode: string): string | null {
   return loadAllData().testChapterCodeByTestCode.get(testCode) ?? null;
 }
+
+export function listPublicTestsForChapter(chapterCode: string): PublicTestItem[] {
+  const data = loadAllData();
+  const out: PublicTestItem[] = [];
+  for (const [testCode, chCode] of data.testChapterCodeByTestCode.entries()) {
+    if (chCode === chapterCode) {
+      const pub = data.publicTestsByCode.get(testCode);
+      if (pub) out.push(pub);
+    }
+  }
+  return out;
+}

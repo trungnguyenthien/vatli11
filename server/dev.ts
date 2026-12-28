@@ -8,6 +8,9 @@ import { config } from './config.js';
 const devApp = new Hono();
 
 devApp.route('/', apiApp);
+devApp.get('/manage', serveStatic({ path: './public/manage.html' }));
+devApp.get('/manage/*', serveStatic({ path: './public/manage.html' }));
+devApp.get('/join/*', serveStatic({ path: './public/join.html' }));
 devApp.use('/*', serveStatic({ root: './public' }));
 devApp.get('/', serveStatic({ path: './public/index.html' }));
 

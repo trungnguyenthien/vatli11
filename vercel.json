@@ -10,6 +10,18 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
+    },
+    {
+      "source": "/manage",
+      "destination": "/manage.html"
+    },
+    {
+      "source": "/manage/(.*)",
+      "destination": "/manage.html"
+    },
+    {
+      "source": "/join/(.*)",
+      "destination": "/join.html"
     }
   ]
 }

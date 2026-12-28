@@ -182,6 +182,9 @@ async function openModal() {
 
   if (currentUser) {
     const roleText = ROLE_LABEL[currentUser.role] || currentUser.role;
+    const manageBtn = (currentUser.role === 'admin' || currentUser.role === 'teacher')
+      ? `<a class="btn" href="/manage" style="width:100%;justify-content:center;margin-top:18px;box-sizing:border-box">⚙ Trang quản lý</a>`
+      : '';
     modal.innerHTML = `<div class="auth-card">
       ${closeBtnHtml}
       <div class="auth-profile">
@@ -191,6 +194,7 @@ async function openModal() {
         <span class="auth-role">${escHtml(roleText)}</span>
       </div>
       <p id="vl11AuthMsg" class="auth-msg"></p>
+      ${manageBtn}
       <button type="button" class="auth-logout" id="vl11AuthLogout">Đăng xuất</button>
     </div>`;
     document.body.appendChild(modal);

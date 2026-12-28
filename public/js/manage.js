@@ -1,0 +1,1077 @@
+/* Màn hình quản lý hợp nhất /manage (phong cách Microsoft Office)
+   Dành cho Admin & Giáo viên: Danh sách giáo viên · Danh sách lớp · Giao bài · Tiến độ */
+
+const root = document.getElementById('manageRoot');
+
+if (localStorage.getItem('vl_theme') === 'dark') {
+  document.documentElement.dataset.theme = 'dark';
+}
+
+const ROLE_LABEL = {
+  admin: 'Quản trị viên',
+  teacher: 'Giáo viên',
+  student: 'Học sinh'
+};
+
+const MEMBER_STATUS = {
+  pending: { label: 'Chờ duyệt', cls: 'warn' },
+  needs_revision: { label: 'Cần bổ sung', cls: 'info' },
+  approved: { label: 'Đã vào lớp', cls: 'ok' },
+  removed: { label: 'Đã gỡ', cls: 'muted' }
+};
+
+const TEACHER_STATUS = {
+  active: { label: 'Đang hoạt động', cls: 'ok' },
+  pending_login: { label: 'Chưa đăng nhập', cls: 'info' },
+  revoked: { label: 'Đã tạm gỡ quyền', cls: 'warn' }
+};
+
+const state = {
+  user: null,
+  tab: null, // 'teachers' | 'classes' | 'assignments' | 'progress'
+  chapters: [],
+  teachers: [],
+  teacherSearch: '',
+  teacherFilter: 'all',
+  classes: [],
+  selectedClassId: null,
+  memberTab: 'pending',
+  members: [],
+  selectedChapterCode: 'ch1',
+  assignmentTests: [],
+  progressData: null,
+  progressSearch: '',
+  progressFilter: 'all',
+  drawerOpen: false
+};
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function fmtDate(iso) {
+  if (!iso) return '–';
+  try { return new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }); }
+  catch (_) { return iso; }
+}
+
+function fmtScore(n) {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return '–';
+  return String(Math.round(Number(n) * 100) / 100).replace('.', ',');
+}
+
+function toast(msg, kind = 'ok') {
+  const prev = document.getElementById('mToast');
+  if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.id = 'mToast';
+  el.className = `m-toast ${kind}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+async function apiJson(url, opts = {}) {
+  const res = await fetch(url, {
+    credentials: 'include',
+    headers: {
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(opts.headers || {})
+    },
+    ...opts
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  return { ok: res.ok, status: res.status, data };
+}
+
+let gsiPromise = null;
+function loadGsi() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  if (!gsiPromise) {
+    gsiPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Không tải được Google Sign-In.'));
+      document.head.appendChild(s);
+    });
+  }
+  return gsiPromise;
+}
+
+function openModal(html, wide = false) {
+  closeModal();
+  const bg = document.createElement('div');
+  bg.id = 'mModal';
+  bg.className = 'm-modal-bg';
+  bg.innerHTML = `<div class="m-modal ${wide ? 'wide' : ''}">
+    <button type="button" class="m-modal-close" id="mModalClose" aria-label="Đóng">×</button>
+    ${html}
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg) closeModal(); };
+  bg.querySelector('#mModalClose').onclick = closeModal;
+  return bg;
+}
+function closeModal() {
+  const el = document.getElementById('mModal');
+  if (el) el.remove();
+}
+
+function totalPendingStudents() {
+  return state.classes.reduce((sum, cl) => sum + (cl.pendingCount || 0), 0);
+}
+
+function currentSchoolYear() {
+  const t = new Date();
+  const y = t.getMonth() >= 7 ? t.getFullYear() : t.getFullYear() - 1;
+  return `${y}-${y + 1}`;
+}
+
+function chapterLabel(ch) {
+  return ch.kind === 'topic'
+    ? `Chuyên đề ${ch.romanNumeral}: ${ch.title.vi}`
+    : `Chương ${ch.id}: ${ch.title.vi}`;
+}
+
+function navItemsForRole(role) {
+  const pending = totalPendingStudents();
+  const items = [];
+  if (role === 'admin') {
+    items.push({ group: 'Quản trị hệ thống' });
+    items.push({ id: 'teachers', icon: '🧑‍🏫', label: 'Danh sách giáo viên' });
+  }
+  items.push({ group: 'Giảng dạy & Lớp học' });
+  items.push({ id: 'classes', icon: '🏫', label: 'Danh sách lớp', badge: pending > 0 ? pending : null });
+  items.push({ id: 'assignments', icon: '🗂', label: 'Giao bài' });
+  items.push({ id: 'progress', icon: '📊', label: 'Tiến độ' });
+  return items;
+}
+
+function renderGate(mode, message) {
+  if (mode === 'login') {
+    root.innerHTML = `<div class="m-gate">
+      <div class="m-gate-card">
+        <div class="m-gate-logo">⚛</div>
+        <h2 style="margin:0 0 6px">Trang quản lý – Vật lí 11</h2>
+        <p style="margin:0 0 18px;color:var(--m-muted)">Đăng nhập bằng tài khoản Google của Quản trị viên hoặc Giáo viên để tiếp tục.</p>
+        <div id="mGsiBtn" style="display:flex;justify-content:center;min-height:44px"></div>
+        <p id="mGateErr" class="m-err"></p>
+        <p style="margin:18px 0 0"><a href="/">← Quay lại trang học</a></p>
+      </div>
+    </div>`;
+    (async () => {
+      try {
+        const cfg = await apiJson('/api/auth/config');
+        if (!cfg.ok || !cfg.data?.googleClientId) {
+          throw new Error('Máy chủ chưa cấu hình GOOGLE_CLIENT_ID.');
+        }
+        await loadGsi();
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        window.google.accounts.id.initialize({
+          client_id: cfg.data.googleClientId,
+          callback: async resp => {
+            const r = await apiJson('/api/auth/google', {
+              method: 'POST',
+              body: JSON.stringify({ credential: resp.credential })
+            });
+            if (!r.ok) {
+              document.getElementById('mGateErr').textContent = r.data?.error || 'Đăng nhập thất bại.';
+              return;
+            }
+            init();
+          }
+        });
+        window.google.accounts.id.renderButton(document.getElementById('mGsiBtn'), {
+          theme: isDark ? 'filled_black' : 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          locale: 'vi',
+          width: 280
+        });
+      } catch (err) {
+        document.getElementById('mGateErr').textContent = err?.message || 'Không tải được đăng nhập Google.';
+      }
+    })();
+    return;
+  }
+
+  root.innerHTML = `<div class="m-gate">
+    <div class="m-gate-card">
+      <div class="m-gate-logo">🔒</div>
+      <h2 style="margin:0 0 8px">Không có quyền truy cập</h2>
+      <p style="margin:0 0 18px;color:var(--m-muted)">${esc(message || 'Trang quản lý chỉ dành cho Quản trị viên và Giáo viên.')}</p>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <a class="m-btn" href="/">← Về trang học</a>
+        <button type="button" class="m-btn secondary" id="mGateOut">Đăng xuất</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('mGateOut').onclick = async () => {
+    await apiJson('/api/auth/logout', { method: 'POST' });
+    init();
+  };
+}
+
+function renderShell(mainHtml) {
+  const u = state.user;
+  const initial = esc((u.full_name || u.email || 'U').trim().charAt(0).toUpperCase());
+  const avatarHtml = u.avatar_url
+    ? `<img src="${esc(u.avatar_url)}" alt="" referrerpolicy="no-referrer">`
+    : initial;
+
+  const navHtml = navItemsForRole(u.role).map(item => {
+    if (item.group) return `<div class="m-nav-group">${esc(item.group)}</div>`;
+    const badge = item.badge ? `<span class="m-nav-badge">${item.badge}</span>` : '';
+    return `<button type="button" class="m-nav-item ${state.tab === item.id ? 'active' : ''}" data-tab="${item.id}">
+      <span class="m-nav-ic">${item.icon}</span>
+      <span class="m-nav-label">${esc(item.label)}</span>
+      ${badge}
+    </button>`;
+  }).join('');
+
+  root.innerHTML = `<div class="m-shell">
+    <header class="m-topbar">
+      <div class="m-topbar-left">
+        <button type="button" class="m-burger" id="mBurger" aria-label="Menu">☰</button>
+        <a class="m-brand" href="/manage">
+          <span class="m-brand-mark">⚛</span>
+          <span>Quản lý · Vật lí 11</span>
+        </a>
+      </div>
+      <div class="m-topbar-right">
+        <a class="m-top-link" href="/">← Trang học</a>
+        <button type="button" class="m-top-btn" id="mThemeBtn" title="Đổi giao diện Sáng/Tối">◐</button>
+        <div class="m-user-pill">
+          <span class="m-user-avatar">${avatarHtml}</span>
+          <span class="m-user-name">${esc(u.full_name || u.email)}</span>
+          <span class="m-user-role">${esc(ROLE_LABEL[u.role] || u.role)}</span>
+        </div>
+        <button type="button" class="m-top-btn" id="mLogoutBtn" title="Đăng xuất">Thoát</button>
+      </div>
+    </header>
+    <div class="m-body">
+      <div class="m-sidebar-backdrop ${state.drawerOpen ? 'open' : ''}" id="mBackdrop"></div>
+      <aside class="m-sidebar ${state.drawerOpen ? 'open' : ''}" id="mSidebar">${navHtml}</aside>
+      <main class="m-main">${mainHtml}</main>
+    </div>
+  </div>`;
+
+  document.getElementById('mBurger').onclick = () => {
+    state.drawerOpen = !state.drawerOpen;
+    document.getElementById('mSidebar').classList.toggle('open', state.drawerOpen);
+    document.getElementById('mBackdrop').classList.toggle('open', state.drawerOpen);
+  };
+  document.getElementById('mBackdrop').onclick = () => {
+    state.drawerOpen = false;
+    document.getElementById('mSidebar').classList.remove('open');
+    document.getElementById('mBackdrop').classList.remove('open');
+  };
+  document.getElementById('mThemeBtn').onclick = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    if (isDark) delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = 'dark';
+    localStorage.setItem('vl_theme', isDark ? 'light' : 'dark');
+  };
+  document.getElementById('mLogoutBtn').onclick = async () => {
+    await apiJson('/api/auth/logout', { method: 'POST' });
+    init();
+  };
+  root.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+}
+
+async function switchTab(tab) {
+  state.tab = tab;
+  state.drawerOpen = false;
+  if (tab === 'teachers') await loadTeachers();
+  if (tab === 'classes') {
+    await loadClasses();
+    if (state.selectedClassId) await loadMembers(state.selectedClassId);
+  }
+  if (tab === 'assignments') {
+    await loadClasses();
+    if (state.selectedClassId) await loadAssignments();
+  }
+  if (tab === 'progress') {
+    await loadClasses();
+    if (state.selectedClassId) await loadProgress();
+  }
+  renderActiveTab();
+}
+
+function renderActiveTab() {
+  if (state.tab === 'teachers') return renderTeachersTab();
+  if (state.tab === 'classes') return renderClassesTab();
+  if (state.tab === 'assignments') return renderAssignmentsTab();
+  if (state.tab === 'progress') return renderProgressTab();
+}
+
+/* ---------- Data Loaders ---------- */
+async function loadChapters() {
+  const res = await apiJson('/api/chapters');
+  if (res.ok && Array.isArray(res.data?.chapters)) {
+    state.chapters = res.data.chapters;
+    if (!state.chapters.some(c => c.code === state.selectedChapterCode) && state.chapters[0]) {
+      state.selectedChapterCode = state.chapters[0].code;
+    }
+  }
+}
+
+async function loadTeachers() {
+  const res = await apiJson('/api/admin/teachers');
+  if (res.ok && Array.isArray(res.data?.teachers)) {
+    state.teachers = res.data.teachers;
+  } else {
+    toast(res.data?.error || 'Không tải được danh sách giáo viên.', 'bad');
+  }
+}
+
+async function loadClasses() {
+  const res = await apiJson('/api/classes');
+  if (res.ok && Array.isArray(res.data?.classes)) {
+    state.classes = res.data.classes;
+    if (!state.classes.some(c => c.id === state.selectedClassId)) {
+      state.selectedClassId = state.classes[0]?.id || null;
+    }
+  }
+}
+
+async function loadMembers(classId) {
+  if (!classId) { state.members = []; return; }
+  const res = await apiJson(`/api/classes/${encodeURIComponent(classId)}/members`);
+  if (res.ok && Array.isArray(res.data?.members)) {
+    state.members = res.data.members;
+  }
+}
+
+async function loadAssignments() {
+  if (!state.selectedClassId) { state.assignmentTests = []; return; }
+  const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`);
+  if (res.ok && Array.isArray(res.data?.tests)) {
+    state.assignmentTests = res.data.tests;
+  } else {
+    toast(res.data?.error || 'Không tải được cấu hình giao bài.', 'bad');
+  }
+}
+
+async function loadProgress() {
+  if (!state.selectedClassId) { state.progressData = null; return; }
+  const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/progress`);
+  if (res.ok) {
+    state.progressData = res.data;
+  } else {
+    toast(res.data?.error || 'Không tải được bảng tiến độ.', 'bad');
+  }
+}
+
+/* ---------- 1. (Admin) Danh sách giáo viên ---------- */
+function renderTeachersTab() {
+  const q = state.teacherSearch.trim().toLowerCase();
+  const filtered = state.teachers.filter(t => {
+    if (state.teacherFilter !== 'all' && t.status !== state.teacherFilter) return false;
+    if (!q) return true;
+    return (t.email || '').toLowerCase().includes(q) || (t.fullName || '').toLowerCase().includes(q);
+  });
+
+  const rowsHtml = filtered.length
+    ? filtered.map(t => {
+        const st = TEACHER_STATUS[t.status] || { label: t.status, cls: 'muted' };
+        const actionBtn = t.status === 'revoked'
+          ? `<button type="button" class="m-btn ok sm" data-teacher-restore="${t.id}" data-email="${esc(t.email)}">Khôi phục quyền</button>`
+          : `<button type="button" class="m-btn warn sm" data-teacher-revoke="${t.id}" data-email="${esc(t.email)}">Tạm gỡ quyền</button>`;
+        return `<tr>
+          <td><b>${esc(t.fullName || '(Chưa cập nhật tên)')}</b></td>
+          <td>${esc(t.email)}</td>
+          <td><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
+          <td>${t.classCount} lớp · ${t.studentCount} HS</td>
+          <td>${fmtDate(t.createdAt)}</td>
+          <td><div class="m-actions">${actionBtn}</div></td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="6" class="m-empty">Chưa có giáo viên nào khớp điều kiện lọc.</td></tr>`;
+
+  renderShell(`
+    <div class="m-cmdbar">
+      <div class="m-cmdbar-title">
+        <h1>Danh sách giáo viên</h1>
+        <p>Cấp quyền giáo viên bằng Google Account. Khi tạm gỡ quyền, toàn bộ lớp học và dữ liệu vẫn được giữ nguyên.</p>
+      </div>
+      <div class="m-cmdbar-actions">
+        <button type="button" class="m-btn" id="mAddTeacher">+ Thêm giáo viên</button>
+      </div>
+    </div>
+    <div class="m-toolbar">
+      <input class="m-field grow" id="mTeacherSearch" placeholder="Tìm theo tên hoặc email Google…" value="${esc(state.teacherSearch)}">
+      <select class="m-field" id="mTeacherFilter">
+        <option value="all" ${state.teacherFilter === 'all' ? 'selected' : ''}>Tất cả trạng thái</option>
+        <option value="active" ${state.teacherFilter === 'active' ? 'selected' : ''}>Đang hoạt động</option>
+        <option value="pending_login" ${state.teacherFilter === 'pending_login' ? 'selected' : ''}>Chưa đăng nhập</option>
+        <option value="revoked" ${state.teacherFilter === 'revoked' ? 'selected' : ''}>Đã tạm gỡ quyền</option>
+      </select>
+    </div>
+    <div class="m-table-wrap">
+      <table class="m-table">
+        <thead><tr>
+          <th>Họ và tên</th><th>Email Google</th><th>Trạng thái</th><th>Phụ trách</th><th>Ngày cấp</th><th>Thao tác</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `);
+
+  document.getElementById('mTeacherSearch').oninput = e => {
+    state.teacherSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    renderTeachersTab();
+    const next = document.getElementById('mTeacherSearch');
+    if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+  };
+  document.getElementById('mTeacherFilter').onchange = e => {
+    state.teacherFilter = e.target.value;
+    renderTeachersTab();
+  };
+  document.getElementById('mAddTeacher').onclick = openAddTeacherModal;
+
+  root.querySelectorAll('[data-teacher-revoke]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.teacherRevoke;
+      const email = btn.dataset.email;
+      const m = openModal(`<h2>Tạm gỡ quyền giáo viên</h2>
+        <p style="color:var(--m-muted)">Tài khoản <b>${esc(email)}</b> sẽ tạm thời không truy cập được trang <code>/manage</code>.</p>
+        <p style="font-size:13.5px">Toàn bộ lớp học, danh sách học sinh, cấu hình bài giao và điểm số <b>vẫn được giữ nguyên 100%</b>. Bạn có thể bấm <b>Khôi phục quyền</b> bất cứ lúc nào.</p>
+        <div class="m-form-btns">
+          <button type="button" class="m-btn secondary" id="mCancel">Hủy</button>
+          <button type="button" class="m-btn warn" id="mConfirm">Tạm gỡ quyền</button>
+        </div>`);
+      m.querySelector('#mCancel').onclick = closeModal;
+      m.querySelector('#mConfirm').onclick = async () => {
+        const res = await apiJson(`/api/admin/teachers/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'revoke' })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không thực hiện được.', 'bad');
+        closeModal();
+        toast('Đã tạm gỡ quyền giáo viên (dữ liệu được giữ nguyên).');
+        await loadTeachers();
+        renderTeachersTab();
+      };
+    };
+  });
+
+  root.querySelectorAll('[data-teacher-restore]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.teacherRestore;
+      const res = await apiJson(`/api/admin/teachers/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'restore' })
+      });
+      if (!res.ok) return toast(res.data?.error || 'Không khôi phục được.', 'bad');
+      toast('Đã khôi phục quyền giáo viên.');
+      await loadTeachers();
+      renderTeachersTab();
+    };
+  });
+}
+
+function openAddTeacherModal() {
+  const m = openModal(`<h2>Thêm tài khoản giáo viên</h2>
+    <p style="margin:0;color:var(--m-muted);font-size:13.5px">Nhập địa chỉ Google Account của giáo viên (có thể cấp trước khi giáo viên đăng nhập lần đầu).</p>
+    <form id="mAddTeacherForm">
+      <div class="m-form-row">
+        <label for="tEmail">Email Google *</label>
+        <input class="m-field" id="tEmail" name="email" type="email" required placeholder="giaovien@gmail.com">
+      </div>
+      <div class="m-form-row">
+        <label for="tName">Họ và tên gợi nhớ (tùy chọn)</label>
+        <input class="m-field" id="tName" name="fullName" maxlength="100" placeholder="VD: Thầy Nguyễn Văn B">
+      </div>
+      <p class="m-err" id="tErr"></p>
+      <div class="m-form-btns">
+        <button type="button" class="m-btn secondary" id="tCancel">Hủy</button>
+        <button type="submit" class="m-btn">Cấp quyền giáo viên</button>
+      </div>
+    </form>`);
+  m.querySelector('#tCancel').onclick = closeModal;
+  m.querySelector('#mAddTeacherForm').onsubmit = async e => {
+    e.preventDefault();
+    const form = e.target;
+    const errEl = m.querySelector('#tErr');
+    errEl.textContent = '';
+    const res = await apiJson('/api/admin/teachers', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: form.elements.email.value.trim(),
+        fullName: form.elements.fullName.value.trim()
+      })
+    });
+    if (!res.ok) {
+      errEl.textContent = res.data?.error || 'Không thể thêm giáo viên.';
+      return;
+    }
+    closeModal();
+    toast('Đã cấp quyền giáo viên thành công.');
+    await loadTeachers();
+    renderTeachersTab();
+  };
+}
+
+/* ---------- 2. (Giáo viên) Danh sách lớp & Duyệt học sinh ---------- */
+function renderClassesTab() {
+  const selectedClass = state.classes.find(c => c.id === state.selectedClassId) || null;
+
+  const classListHtml = state.classes.length
+    ? state.classes.map(cl => `
+      <button type="button" class="m-class-item ${cl.id === state.selectedClassId ? 'active' : ''}" data-select-class="${cl.id}">
+        <div class="m-class-item-top">
+          <span>${esc(cl.name)}</span>
+          ${cl.pendingCount > 0 ? `<span class="m-badge warn">${cl.pendingCount} chờ</span>` : `<span class="m-badge ok">${cl.approvedCount} HS</span>`}
+        </div>
+        <div class="m-class-item-meta">${esc(cl.schoolYear)}${cl.schoolName ? ' · ' + esc(cl.schoolName) : ''}</div>
+      </button>`).join('')
+    : `<div class="m-card m-empty">Chưa có lớp nào. Bấm <b>+ Tạo lớp mới</b> để bắt đầu.</div>`;
+
+  let detailHtml = `<div class="m-card m-empty">Chọn một lớp bên trái (hoặc tạo lớp mới) để lấy link đăng ký và duyệt học sinh.</div>`;
+
+  if (selectedClass) {
+    const counts = {
+      pending: state.members.filter(m => m.status === 'pending').length,
+      needs_revision: state.members.filter(m => m.status === 'needs_revision').length,
+      approved: state.members.filter(m => m.status === 'approved').length,
+      removed: state.members.filter(m => m.status === 'removed').length
+    };
+    const visibleMembers = state.members.filter(m => m.status === state.memberTab);
+    const fullInviteUrl = `${location.origin}/join/${selectedClass.inviteToken}`;
+
+    const memberRowsHtml = visibleMembers.length
+      ? visibleMembers.map(m => {
+          const st = MEMBER_STATUS[m.status] || { label: m.status, cls: 'muted' };
+          const btns = [];
+          if (m.status === 'pending' || m.status === 'needs_revision') {
+            btns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lớp</button>`);
+            btns.push(`<button type="button" class="m-btn warn sm" data-revise="${m.id}" data-name="${esc(m.fullName)}">Yêu cầu bổ sung</button>`);
+          }
+          if (m.status === 'approved') {
+            btns.push(`<button type="button" class="m-btn danger sm" data-remove="${m.id}" data-name="${esc(m.fullName)}">Gỡ khỏi lớp</button>`);
+          }
+          if (m.status === 'removed') {
+            btns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lại</button>`);
+          }
+          return `<tr>
+            <td><b>${esc(m.fullName)}</b>${m.revisionNote ? `<div style="font-size:12px;color:var(--m-warn);margin-top:3px">Lời nhắn: ${esc(m.revisionNote)}</div>` : ''}</td>
+            <td>${esc(m.email)}</td>
+            <td>${esc(m.phone)}</td>
+            <td>${fmtDate(m.createdAt)}</td>
+            <td><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
+            <td><div class="m-actions">${btns.join('')}</div></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="6" class="m-empty">Không có học sinh nào ở trạng thái này.</td></tr>`;
+
+    detailHtml = `
+      <div class="m-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+          <div>
+            <h2 style="margin:0">${esc(selectedClass.name)} <span class="m-badge ${selectedClass.inviteOpen ? 'ok' : 'muted'}">${selectedClass.inviteOpen ? 'Đang mở đăng ký' : 'Đã tạm khóa link'}</span></h2>
+            <p style="margin:4px 0 0;color:var(--m-muted);font-size:13px">Năm học ${esc(selectedClass.schoolYear)}${selectedClass.schoolName ? ' · ' + esc(selectedClass.schoolName) : ''}</p>
+          </div>
+          <div class="m-actions">
+            <button type="button" class="m-btn secondary sm" id="mToggleInvite">${selectedClass.inviteOpen ? 'Tạm khóa link' : 'Mở lại link'}</button>
+            <button type="button" class="m-btn secondary sm" id="mRegenInvite">Tạo link mới</button>
+          </div>
+        </div>
+        <div class="m-invite-box">
+          <input class="m-invite-url" id="mInviteUrl" readonly value="${esc(fullInviteUrl)}">
+          <button type="button" class="m-btn sm" id="mCopyInvite">Sao chép link</button>
+        </div>
+        <p style="margin:8px 0 0;color:var(--m-muted);font-size:12.5px">Gửi link này cho học sinh. Học sinh đăng nhập Google, chỉ cần nhập <b>Họ tên</b> và <b>SĐT</b> rồi chờ bạn duyệt ở danh sách bên dưới.</p>
+      </div>
+
+      <div class="m-tabs">
+        <button type="button" class="m-tab ${state.memberTab === 'pending' ? 'active' : ''}" data-mtab="pending">Chờ duyệt (${counts.pending})</button>
+        <button type="button" class="m-tab ${state.memberTab === 'needs_revision' ? 'active' : ''}" data-mtab="needs_revision">Cần bổ sung (${counts.needs_revision})</button>
+        <button type="button" class="m-tab ${state.memberTab === 'approved' ? 'active' : ''}" data-mtab="approved">Đã vào lớp (${counts.approved})</button>
+        <button type="button" class="m-tab ${state.memberTab === 'removed' ? 'active' : ''}" data-mtab="removed">Đã gỡ (${counts.removed})</button>
+      </div>
+
+      <div class="m-table-wrap">
+        <table class="m-table">
+          <thead><tr>
+            <th>Họ và tên</th><th>Email Google</th><th>Số điện thoại</th><th>Ngày gửi</th><th>Trạng thái</th><th>Thao tác</th>
+          </tr></thead>
+          <tbody>${memberRowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  renderShell(`
+    <div class="m-cmdbar">
+      <div class="m-cmdbar-title">
+        <h1>Danh sách lớp</h1>
+        <p>Tạo lớp học, chia sẻ link đăng ký riêng và duyệt học sinh vào lớp.</p>
+      </div>
+      <div class="m-cmdbar-actions">
+        <button type="button" class="m-btn" id="mCreateClass">+ Tạo lớp mới</button>
+      </div>
+    </div>
+    <div class="m-class-split">
+      <div class="m-class-list">${classListHtml}</div>
+      <div>${detailHtml}</div>
+    </div>
+  `);
+
+  document.getElementById('mCreateClass').onclick = openCreateClassModal;
+
+  root.querySelectorAll('[data-select-class]').forEach(btn => {
+    btn.onclick = async () => {
+      state.selectedClassId = btn.dataset.selectClass;
+      await loadMembers(state.selectedClassId);
+      renderClassesTab();
+    };
+  });
+
+  if (!selectedClass) return;
+
+  document.getElementById('mCopyInvite').onclick = async () => {
+    const input = document.getElementById('mInviteUrl');
+    input.select();
+    try { await navigator.clipboard.writeText(input.value); } catch (_) { document.execCommand('copy'); }
+    toast('Đã sao chép link đăng ký lớp.');
+  };
+
+  document.getElementById('mToggleInvite').onclick = async () => {
+    const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ inviteOpen: !selectedClass.inviteOpen })
+    });
+    if (!res.ok) return toast(res.data?.error || 'Không cập nhật được.', 'bad');
+    toast(selectedClass.inviteOpen ? 'Đã tạm khóa link đăng ký.' : 'Đã mở lại link đăng ký.');
+    await loadClasses();
+    renderClassesTab();
+  };
+
+  document.getElementById('mRegenInvite').onclick = () => {
+    const m = openModal(`<h2>Tạo link đăng ký mới</h2>
+      <p style="color:var(--m-muted)">Đường link cũ sẽ bị <b>vô hiệu hóa ngay lập tức</b>. Các học sinh đã gửi yêu cầu trước đó không bị ảnh hưởng.</p>
+      <div class="m-form-btns">
+        <button type="button" class="m-btn secondary" id="rCancel">Hủy</button>
+        <button type="button" class="m-btn" id="rOk">Tạo link mới</button>
+      </div>`);
+    m.querySelector('#rCancel').onclick = closeModal;
+    m.querySelector('#rOk').onclick = async () => {
+      const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/regenerate-invite`, { method: 'POST' });
+      if (!res.ok) return toast(res.data?.error || 'Không tạo được link mới.', 'bad');
+      closeModal();
+      toast('Đã tạo link đăng ký mới.');
+      await loadClasses();
+      renderClassesTab();
+    };
+  };
+
+  root.querySelectorAll('[data-mtab]').forEach(btn => {
+    btn.onclick = () => {
+      state.memberTab = btn.dataset.mtab;
+      renderClassesTab();
+    };
+  });
+
+  root.querySelectorAll('[data-approve]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.approve;
+      const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'approve' })
+      });
+      if (!res.ok) return toast(res.data?.error || 'Không duyệt được.', 'bad');
+      toast('Đã cho học sinh vào lớp.');
+      await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
+      renderClassesTab();
+    };
+  });
+
+  root.querySelectorAll('[data-revise]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.revise;
+      const name = btn.dataset.name;
+      const m = openModal(`<h2>Yêu cầu bổ sung thông tin</h2>
+        <p style="margin:0;color:var(--m-muted);font-size:13.5px">Gửi lời nhắn riêng cho học sinh <b>${esc(name)}</b>:</p>
+        <form id="mRevForm">
+          <div class="m-form-row">
+            <label for="revNote">Nội dung yêu cầu *</label>
+            <textarea class="m-field" id="revNote" name="note" rows="4" required maxlength="500" placeholder="VD: Em vui lòng ghi đầy đủ họ tên có dấu và kiểm tra lại số điện thoại 10 chữ số."></textarea>
+          </div>
+          <p class="m-err" id="revErr"></p>
+          <div class="m-form-btns">
+            <button type="button" class="m-btn secondary" id="revCancel">Hủy</button>
+            <button type="submit" class="m-btn warn">Gửi yêu cầu bổ sung</button>
+          </div>
+        </form>`);
+      m.querySelector('#revCancel').onclick = closeModal;
+      m.querySelector('#mRevForm').onsubmit = async e => {
+        e.preventDefault();
+        const note = e.target.elements.note.value.trim();
+        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'request_revision', revisionNote: note })
+        });
+        if (!res.ok) {
+          m.querySelector('#revErr').textContent = res.data?.error || 'Không gửi được.';
+          return;
+        }
+        closeModal();
+        toast('Đã gửi yêu cầu bổ sung cho học sinh.');
+        await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
+        renderClassesTab();
+      };
+    };
+  });
+
+  root.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.remove;
+      const name = btn.dataset.name;
+      const m = openModal(`<h2>Gỡ học sinh khỏi lớp</h2>
+        <p style="color:var(--m-muted)">Xác nhận gỡ <b>${esc(name)}</b> khỏi lớp <b>${esc(selectedClass.name)}</b>? Lịch sử bài làm cũ vẫn được giữ nguyên để đối chiếu.</p>
+        <div class="m-form-btns">
+          <button type="button" class="m-btn secondary" id="rmCancel">Hủy</button>
+          <button type="button" class="m-btn danger" id="rmOk">Gỡ khỏi lớp</button>
+        </div>`);
+      m.querySelector('#rmCancel').onclick = closeModal;
+      m.querySelector('#rmOk').onclick = async () => {
+        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'remove' })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không gỡ được.', 'bad');
+        closeModal();
+        toast('Đã gỡ học sinh khỏi lớp.');
+        await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
+        renderClassesTab();
+      };
+    };
+  });
+}
+
+function openCreateClassModal() {
+  const m = openModal(`<h2>Tạo lớp học mới</h2>
+    <p style="margin:0;color:var(--m-muted);font-size:13.5px">Hệ thống sẽ tự sinh đường link đăng ký riêng cho lớp này.</p>
+    <form id="mCreateClassForm">
+      <div class="m-form-row">
+        <label for="cName">Tên lớp *</label>
+        <input class="m-field" id="cName" name="name" required maxlength="60" placeholder="VD: 11A3">
+      </div>
+      <div class="m-form-row">
+        <label for="cSchool">Trường học (tùy chọn)</label>
+        <input class="m-field" id="cSchool" name="schoolName" maxlength="120" value="THPT Nguyễn Hữu Huân">
+      </div>
+      <div class="m-form-row">
+        <label for="cYear">Năm học *</label>
+        <input class="m-field" id="cYear" name="schoolYear" required maxlength="30" value="${esc(currentSchoolYear())}">
+      </div>
+      <p class="m-err" id="cErr"></p>
+      <div class="m-form-btns">
+        <button type="button" class="m-btn secondary" id="cCancel">Hủy</button>
+        <button type="submit" class="m-btn">Tạo lớp</button>
+      </div>
+    </form>`);
+  m.querySelector('#cCancel').onclick = closeModal;
+  m.querySelector('#mCreateClassForm').onsubmit = async e => {
+    e.preventDefault();
+    const form = e.target;
+    const res = await apiJson('/api/classes', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: form.elements.name.value.trim(),
+        schoolName: form.elements.schoolName.value.trim(),
+        schoolYear: form.elements.schoolYear.value.trim()
+      })
+    });
+    if (!res.ok) {
+      m.querySelector('#cErr').textContent = res.data?.error || 'Không tạo được lớp.';
+      return;
+    }
+    closeModal();
+    state.selectedClassId = res.data.classItem.id;
+    state.memberTab = 'pending';
+    toast('Đã tạo lớp học mới.');
+    await loadClasses();
+    await loadMembers(state.selectedClassId);
+    renderClassesTab();
+  };
+}
+
+/* ---------- 3. (Giáo viên) Giao bài ---------- */
+function renderClassChapterToolbar(extraHtml = '') {
+  const classOpts = state.classes.map(cl => `<option value="${cl.id}" ${cl.id === state.selectedClassId ? 'selected' : ''}>${esc(cl.name)} (${esc(cl.schoolYear)})</option>`).join('');
+  const chOpts = state.chapters.map(ch => `<option value="${ch.code}" ${ch.code === state.selectedChapterCode ? 'selected' : ''}>${esc(chapterLabel(ch))}</option>`).join('');
+  return `<div class="m-toolbar">
+    <label style="font-size:13px;font-weight:600">Lớp:</label>
+    <select class="m-field" id="mSelClass">${classOpts}</select>
+    <label style="font-size:13px;font-weight:600">Chương:</label>
+    <select class="m-field" id="mSelChapter">${chOpts}</select>
+    ${extraHtml}
+  </div>`;
+}
+
+function renderAssignmentsTab() {
+  if (!state.classes.length) {
+    renderShell(`<div class="m-cmdbar"><div class="m-cmdbar-title"><h1>Giao bài</h1><p>Cấu hình các bài test học sinh phải hoàn thành và điểm tối thiểu.</p></div></div>
+      <div class="m-card m-empty">Bạn chưa có lớp học nào. Hãy vào mục <b>Danh sách lớp</b> để tạo lớp trước.</div>`);
+    return;
+  }
+
+  const rowsHtml = state.assignmentTests.length
+    ? state.assignmentTests.map((t, idx) => `
+      <tr data-test-row="${idx}">
+        <td><input type="checkbox" data-field="isActive" ${t.isActive ? 'checked' : ''}></td>
+        <td><b>${esc(t.title)}</b><div style="font-size:12px;color:var(--m-muted)">${esc(t.testCode)} · ${t.questionCount} câu${t.timeLimitSec ? ` · ${Math.round(t.timeLimitSec / 60)} phút` : ''}</div></td>
+        <td><span class="m-badge ${t.testType === 'chapter_test' ? 'info' : 'muted'}">${t.testType === 'chapter_test' ? 'Kiểm tra chương' : 'Kiểm tra nhanh'}</span></td>
+        <td><input type="checkbox" data-field="isRequired" ${t.isRequired ? 'checked' : ''}></td>
+        <td><input type="number" class="m-field" data-field="passScore" min="0" max="10" step="0.5" style="width:84px" value="${esc(t.passScore)}"></td>
+        <td><input type="number" class="m-field" data-field="sortOrder" min="0" max="999" style="width:72px" value="${esc(t.sortOrder)}"></td>
+      </tr>`).join('')
+    : `<tr><td colspan="6" class="m-empty">Không có bài test nào trong chương này.</td></tr>`;
+
+  renderShell(`
+    <div class="m-cmdbar">
+      <div class="m-cmdbar-title">
+        <h1>Giao bài</h1>
+        <p>Chọn bài test từ kho JSON của chương và đặt điểm số tối thiểu để đạt (tắt bài vẫn giữ lịch sử làm bài cũ).</p>
+      </div>
+      <div class="m-cmdbar-actions">
+        <button type="button" class="m-btn" id="mSaveAssignments">Lưu cấu hình</button>
+      </div>
+    </div>
+    ${renderClassChapterToolbar()}
+    <div class="m-table-wrap">
+      <table class="m-table">
+        <thead><tr>
+          <th>Giao bài</th><th>Tên bài test</th><th>Loại bài</th><th>Bắt buộc qua chương</th><th>Điểm đạt (≥)</th><th>Thứ tự</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `);
+
+  document.getElementById('mSelClass').onchange = async e => {
+    state.selectedClassId = e.target.value;
+    await loadAssignments();
+    renderAssignmentsTab();
+  };
+  document.getElementById('mSelChapter').onchange = async e => {
+    state.selectedChapterCode = e.target.value;
+    await loadAssignments();
+    renderAssignmentsTab();
+  };
+  document.getElementById('mSaveAssignments').onclick = async () => {
+    const payload = [];
+    root.querySelectorAll('[data-test-row]').forEach(tr => {
+      const idx = Number(tr.dataset.testRow);
+      const orig = state.assignmentTests[idx];
+      if (!orig) return;
+      payload.push({
+        testCode: orig.testCode,
+        isActive: tr.querySelector('[data-field="isActive"]').checked,
+        isRequired: tr.querySelector('[data-field="isRequired"]').checked,
+        passScore: Math.max(0, Math.min(10, Number(tr.querySelector('[data-field="passScore"]').value) || 0)),
+        sortOrder: Math.max(0, Math.min(999, Math.floor(Number(tr.querySelector('[data-field="sortOrder"]').value) || 0)))
+      });
+    });
+    const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`, {
+      method: 'PUT',
+      body: JSON.stringify({ tests: payload })
+    });
+    if (!res.ok) return toast(res.data?.error || 'Không lưu được cấu hình.', 'bad');
+    toast('Đã lưu cấu hình giao bài.');
+    await loadAssignments();
+    renderAssignmentsTab();
+  };
+}
+
+/* ---------- 4. (Giáo viên) Tiến độ ---------- */
+function exportProgressCsv(data) {
+  if (!data || !data.rows?.length) return toast('Không có dữ liệu để xuất.', 'warn');
+  const headers = ['Họ và tên', 'Email', 'SĐT', 'Trạng thái chương', ...data.columns.map(c => `${c.title} (>=${c.passScore})`)];
+  const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [headers.map(csvEsc).join(',')];
+  for (const r of data.rows) {
+    const row = [
+      r.fullName,
+      r.email,
+      `'${r.phone}`,
+      r.chapterCompleted ? 'Đạt' : 'Chưa đạt',
+      ...r.cells.map(cell => cell.bestScore === null ? 'Chưa làm' : String(cell.bestScore).replace('.', ','))
+    ];
+    lines.push(row.map(csvEsc).join(','));
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `tien-do-${data.classInfo.name}-${data.chapterCode}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast('Đã tải xuống bảng tiến độ (mở trực tiếp bằng Excel).');
+}
+
+function renderProgressTab() {
+  if (!state.classes.length) {
+    renderShell(`<div class="m-cmdbar"><div class="m-cmdbar-title"><h1>Tiến độ</h1><p>Theo dõi tiến độ học tập theo từng lớp và chương học.</p></div></div>
+      <div class="m-card m-empty">Bạn chưa có lớp học nào. Hãy vào mục <b>Danh sách lớp</b> để tạo lớp trước.</div>`);
+    return;
+  }
+
+  const data = state.progressData;
+  const cols = data?.columns || [];
+  const q = state.progressSearch.trim().toLowerCase();
+  const rows = (data?.rows || []).filter(r => {
+    if (state.progressFilter === 'completed' && !r.chapterCompleted) return false;
+    if (state.progressFilter === 'incomplete' && r.chapterCompleted) return false;
+    if (state.progressFilter === 'not_started' && r.anyStarted) return false;
+    if (!q) return true;
+    return r.fullName.toLowerCase().includes(q) || r.email.toLowerCase().includes(q);
+  });
+
+  const headCols = cols.map(c => `<th>${esc(c.title)}<div style="font-weight:500;font-size:11px">Đạt ≥ ${fmtScore(c.passScore)}${c.isRequired ? ' · Bắt buộc' : ''}</div></th>`).join('');
+  const bodyRows = rows.length
+    ? rows.map(r => {
+        const stBadge = r.chapterCompleted
+          ? `<span class="m-badge ok">✅ Đạt</span>`
+          : `<span class="m-badge warn">⏳ Chưa đạt</span>`;
+        const overrideBtn = r.overrideReason
+          ? `<button type="button" class="m-btn ok sm" data-override="${r.studentId}" data-enabled="0" title="Bấm để gỡ ngoại lệ">🔓 Đã mở tay</button>`
+          : `<button type="button" class="m-btn secondary sm" data-override="${r.studentId}" data-enabled="1" title="Mở khóa ngoại lệ chương này">Mở tay</button>`;
+        const cellHtml = r.cells.map(cell => {
+          if (cell.bestScore === null) {
+            return `<td><button type="button" class="m-cell-btn none" disabled>Chưa làm</button></td>`;
+          }
+          const cls = cell.passed ? 'passed' : 'failed';
+          return `<td><button type="button" class="m-cell-btn ${cls}" data-history-stu="${r.studentId}" data-history-name="${esc(r.fullName)}" data-history-test="${esc(cell.testCode)}">${fmtScore(cell.bestScore)} <small style="font-weight:500">(${cell.attemptCount})</small></button></td>`;
+        }).join('');
+        return `<tr>
+          <td class="sticky-col"><b>${esc(r.fullName)}</b><div style="margin-top:4px">${stBadge}</div></td>
+          ${cellHtml}
+          <td>${overrideBtn}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="${cols.length + 2}" class="m-empty">${cols.length === 0 ? 'Chưa bật bài test nào cho chương này (vào mục Giao bài để cấu hình).' : 'Chưa có học sinh đã duyệt hoặc không khớp bộ lọc.'}</td></tr>`;
+
+  renderShell(`
+    <div class="m-cmdbar">
+      <div class="m-cmdbar-title">
+        <h1>Tiến độ</h1>
+        <p>Ma trận điểm cao nhất theo học sinh và từng bài đã giao trong chương.</p>
+      </div>
+      <div class="m-cmdbar-actions">
+        <button type="button" class="m-btn secondary" id="mExportCsv">⬇ Xuất Excel (.csv)</button>
+      </div>
+    </div>
+    ${renderClassChapterToolbar(`
+      <input class="m-field grow" id="mProgSearch" placeholder="Tìm học sinh…" value="${esc(state.progressSearch)}">
+      <select class="m-field" id="mProgFilter">
+        <option value="all" ${state.progressFilter === 'all' ? 'selected' : ''}>Tất cả HS</option>
+        <option value="completed" ${state.progressFilter === 'completed' ? 'selected' : ''}>Đã đạt chương</option>
+        <option value="incomplete" ${state.progressFilter === 'incomplete' ? 'selected' : ''}>Chưa đạt chương</option>
+        <option value="not_started" ${state.progressFilter === 'not_started' ? 'selected' : ''}>Chưa làm bài nào</option>
+      </select>
+    `)}
+    <div class="m-table-wrap">
+      <table class="m-table">
+        <thead><tr>
+          <th class="sticky-col">Học sinh</th>
+          ${headCols}
+          <th>Ngoại lệ</th>
+        </tr></thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    </div>
+  `);
+
+  document.getElementById('mSelClass').onchange = async e => {
+    state.selectedClassId = e.target.value;
+    await loadProgress();
+    renderProgressTab();
+  };
+  document.getElementById('mSelChapter').onchange = async e => {
+    state.selectedChapterCode = e.target.value;
+    await loadProgress();
+    renderProgressTab();
+  };
+  document.getElementById('mProgSearch').oninput = e => {
+    state.progressSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    renderProgressTab();
+    const next = document.getElementById('mProgSearch');
+    if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+  };
+  document.getElementById('mProgFilter').onchange = e => {
+    state.progressFilter = e.target.value;
+    renderProgressTab();
+  };
+  document.getElementById('mExportCsv').onclick = () => exportProgressCsv(data);
+
+  root.querySelectorAll('[data-override]').forEach(btn => {
+    btn.onclick = async () => {
+      const studentId = btn.dataset.override;
+      const enabled = btn.dataset.enabled === '1';
+      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override`, {
+        method: 'POST',
+        body: JSON.stringify({ studentId, enabled })
+      });
+      if (!res.ok) return toast(res.data?.error || 'Không cập nhật được ngoại lệ.', 'bad');
+      toast(enabled ? 'Đã mở khóa ngoại lệ chương.' : 'Đã gỡ mở khóa ngoại lệ.');
+      await loadProgress();
+      renderProgressTab();
+    };
+  });
+
+  root.querySelectorAll('[data-history-stu]').forEach(btn => {
+    btn.onclick = async () => {
+      const studentId = btn.dataset.historyStu;
+      const name = btn.dataset.historyName;
+      const testCode = btn.dataset.historyTest;
+      const m = openModal(`<h2>Lịch sử làm bài: ${esc(name)}</h2><p style="color:var(--m-muted)">Đang tải…</p>`, true);
+      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/students/${encodeURIComponent(studentId)}/attempts?testCode=${encodeURIComponent(testCode)}`);
+      if (!res.ok) {
+        m.querySelector('p').textContent = res.data?.error || 'Không tải được lịch sử.';
+        return;
+      }
+      const list = res.data.attempts || [];
+      m.querySelector('p').remove();
+      m.insertAdjacentHTML('beforeend', list.length
+        ? `<div class="m-table-wrap"><table class="m-table"><thead><tr><th>Thời điểm nộp</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Kết quả</th></tr></thead><tbody>
+            ${list.map(a => `<tr><td>${fmtDate(a.submittedAt)}</td><td><b>${fmtScore(a.score)}</b></td><td>${a.rightCount}/${a.totalCount}</td><td>${Math.floor(a.durationSec / 60)}p ${a.durationSec % 60}s</td><td><span class="m-badge ${a.score >= a.passScore ? 'ok' : 'bad'}">${a.score >= a.passScore ? 'Đạt' : 'Chưa đạt'}</span></td></tr>`).join('')}
+          </tbody></table></div>`
+        : `<p class="m-empty">Chưa có lượt nộp bài nào.</p>`);
+    };
+  });
+}
+
+/* ---------- Boot ---------- */
+async function init() {
+  root.innerHTML = `<div class="m-gate"><div class="m-gate-card"><p style="margin:0;color:var(--m-muted)">⏳ Đang mở trang quản lý…</p></div></div>`;
+  const me = await apiJson('/api/auth/me');
+  if (!me.ok || !me.data?.user) {
+    renderGate('login');
+    return;
+  }
+  state.user = me.data.user;
+  if (state.user.role !== 'admin' && state.user.role !== 'teacher') {
+    renderGate('denied', `Tài khoản ${state.user.email} hiện có vai trò Học sinh, không có quyền vào trang quản lý.`);
+    return;
+  }
+
+  await loadChapters();
+  const defaultTab = state.user.role === 'admin' ? 'teachers' : 'classes';
+  await switchTab(defaultTab);
+}
+
+init();

@@ -9,9 +9,10 @@ CREATE TABLE IF NOT EXISTS users (
   email       TEXT UNIQUE NOT NULL,                 -- lưu chữ thường
   full_name   TEXT,
   avatar_url  TEXT,
-  role        TEXT NOT NULL DEFAULT 'student'
-              CHECK (role IN ('admin', 'teacher', 'student')),
-  is_active   BOOLEAN NOT NULL DEFAULT TRUE,
+  role               TEXT NOT NULL DEFAULT 'student'
+                     CHECK (role IN ('admin', 'teacher', 'student')),
+  teacher_revoked_at TIMESTAMPTZ,                   -- khác NULL = đang tạm gỡ quyền GV (giữ nguyên dữ liệu)
+  is_active          BOOLEAN NOT NULL DEFAULT TRUE,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
