@@ -118,7 +118,12 @@ function ensureButton() {
   updateButton();
 }
 
+function onModalKeydown(e) {
+  if (e.key === 'Escape') closeModal();
+}
+
 function closeModal() {
+  document.removeEventListener('keydown', onModalKeydown);
   const el = document.getElementById('vl11AuthModal');
   if (el) el.remove();
 }
@@ -126,8 +131,11 @@ function closeModal() {
 function setMsg(text, isError) {
   const el = document.getElementById('vl11AuthMsg');
   if (!el) return;
-  el.style.color = isError ? 'var(--bad, #dc2626)' : 'var(--ok, #16a34a)';
   el.textContent = text;
+  el.classList.remove('is-err', 'is-ok');
+  if (text) {
+    el.classList.add(isError ? 'is-err' : 'is-ok');
+  }
 }
 
 async function handleGoogleCredential(response) {
@@ -153,25 +161,40 @@ async function handleGoogleCredential(response) {
   }
 }
 
+function avatarHtml(user) {
+  const label = (user.full_name || user.email || 'U').trim();
+  const initial = escHtml(label.charAt(0).toUpperCase());
+  if (user.avatar_url) {
+    return `<div class="auth-avatar"><img src="${escHtml(user.avatar_url)}" alt="${escHtml(label)}" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.textContent='${initial}'"></div>`;
+  }
+  return `<div class="auth-avatar">${initial}</div>`;
+}
+
 async function openModal() {
   closeModal();
   const modal = document.createElement('div');
   modal.id = 'vl11AuthModal';
-  modal.className = 'modal';
+  modal.className = 'auth-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+
+  const closeBtnHtml = `<button type="button" class="auth-close" id="vl11AuthClose" aria-label="Đóng" title="Đóng">×</button>`;
 
   if (currentUser) {
     const roleText = ROLE_LABEL[currentUser.role] || currentUser.role;
-    modal.innerHTML = `<div class="modal-box">
-      <h3 style="margin-top:0">👤 Tài khoản</h3>
-      <p style="margin:0"><b>${escHtml(currentUser.full_name || currentUser.email)}</b></p>
-      <p style="margin:4px 0 12px;color:var(--mute)">${escHtml(currentUser.email)} · <b style="color:var(--brand)">${escHtml(roleText)}</b></p>
-      <p id="vl11AuthMsg" style="min-height:1.2em;margin:8px 0"></p>
-      <div class="modal-btns">
-        <button type="button" class="btn ghost" id="vl11AuthClose">Đóng</button>
-        <button type="button" class="btn" id="vl11AuthLogout" style="background:var(--bad, #dc2626)">Đăng xuất</button>
+    modal.innerHTML = `<div class="auth-card">
+      ${closeBtnHtml}
+      <div class="auth-profile">
+        ${avatarHtml(currentUser)}
+        <h3 class="auth-title">${escHtml(currentUser.full_name || currentUser.email)}</h3>
+        <p class="auth-sub">${escHtml(currentUser.email)}</p>
+        <span class="auth-role">${escHtml(roleText)}</span>
       </div>
+      <p id="vl11AuthMsg" class="auth-msg"></p>
+      <button type="button" class="auth-logout" id="vl11AuthLogout">Đăng xuất</button>
     </div>`;
     document.body.appendChild(modal);
+    document.addEventListener('keydown', onModalKeydown);
     modal.onclick = e => { if (e.target === modal) closeModal(); };
     modal.querySelector('#vl11AuthClose').onclick = closeModal;
     modal.querySelector('#vl11AuthLogout').onclick = async () => {
@@ -181,14 +204,18 @@ async function openModal() {
     return;
   }
 
-  modal.innerHTML = `<div class="modal-box">
-    <h3 style="margin-top:0">Đăng nhập bằng Google</h3>
-    <p style="margin:0 0 14px;color:var(--mute);font-size:14px">Dùng tài khoản Google để xác thực học sinh / giáo viên.</p>
-    <div id="vl11GsiBtn" style="display:flex;justify-content:center;min-height:44px"></div>
-    <p id="vl11AuthMsg" style="min-height:1.2em;margin:10px 0 0;font-size:14px"></p>
-    <div class="modal-btns"><button type="button" class="btn ghost" id="vl11AuthClose">Đóng</button></div>
+  modal.innerHTML = `<div class="auth-card">
+    ${closeBtnHtml}
+    <div class="auth-logo" aria-hidden="true">⚛</div>
+    <h3 class="auth-title">Đăng nhập</h3>
+    <p class="auth-sub">Học Vật lí 11 · THPT Nguyễn Hữu Huân</p>
+    <p class="auth-desc">Dùng tài khoản Google để xác thực học sinh / giáo viên và đồng bộ kết quả học tập.</p>
+    <div id="vl11GsiBtn" class="auth-gsi"></div>
+    <p id="vl11AuthMsg" class="auth-msg"></p>
+    <p class="auth-foot">Bằng việc đăng nhập, bạn đồng ý với <a href="terms.html">Điều khoản</a> và <a href="privacy.html">Chính sách bảo mật</a>.</p>
   </div>`;
   document.body.appendChild(modal);
+  document.addEventListener('keydown', onModalKeydown);
   modal.onclick = e => { if (e.target === modal) closeModal(); };
   modal.querySelector('#vl11AuthClose').onclick = closeModal;
 
@@ -197,16 +224,18 @@ async function openModal() {
     await loadGsiScript();
     const container = modal.querySelector('#vl11GsiBtn');
     if (!container) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     window.google.accounts.id.initialize({
       client_id: clientId,
       callback: handleGoogleCredential
     });
     window.google.accounts.id.renderButton(container, {
-      theme: 'outline',
+      theme: isDark ? 'filled_black' : 'outline',
       size: 'large',
       shape: 'pill',
       text: 'signin_with',
-      locale: 'vi'
+      locale: 'vi',
+      width: 280
     });
   } catch (err) {
     setMsg((err && err.message) || 'Không khởi tạo được đăng nhập Google.', true);
