@@ -360,7 +360,13 @@ async function switchTab(tab) {
   }
   if (tab === 'assignments') {
     await loadClasses();
-    if (state.selectedClassId) await loadAssignments();
+    if (state.assignmentClassIds.length > 0) {
+      await loadAssignments();
+    } else {
+      state.assignmentSourceClassId = null;
+      state.assignmentTests = [];
+      state.assignmentDirty = false;
+    }
   }
   if (tab === 'progress') {
     await Promise.all([loadClasses(), loadProgressOverview()]);
@@ -405,11 +411,8 @@ async function loadClasses() {
       state.selectedClassId = state.classes[0]?.id || null;
     }
     state.assignmentClassIds = state.assignmentClassIds.filter(id => validIds.has(id));
-    if (!state.assignmentClassIds.length && state.selectedClassId) {
-      state.assignmentClassIds = [state.selectedClassId];
-    }
     if (!validIds.has(state.assignmentSourceClassId)) {
-      state.assignmentSourceClassId = state.assignmentClassIds[0] || state.selectedClassId || null;
+      state.assignmentSourceClassId = state.assignmentClassIds[0] || null;
     }
   }
 }
@@ -1125,8 +1128,13 @@ function renderAssignmentsTab() {
     </div>`;
   }
 
-  const testsHtml = state.assignmentTests.length
-    ? state.assignmentTests.map((t, idx) => `
+  const testsHtml = selectedClasses.length === 0
+    ? `<div class="m-card m-empty" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+        <div>Hãy chọn một hoặc nhiều lớp ở mục <b>2. Lớp áp dụng</b> để xem và cấu hình bài tập cho chương này.</div>
+        <button type="button" class="m-btn secondary sm" id="mAssignSelectAllEmpty">Chọn tất cả (${state.classes.length} lớp)</button>
+      </div>`
+    : state.assignmentTests.length
+      ? state.assignmentTests.map((t, idx) => `
       <div class="m-drag-row ${t.isActive ? '' : 'is-off'}" draggable="true" data-test-idx="${idx}">
         <div class="m-drag-handle" title="Kéo để đổi thứ tự">
           <span class="m-grip" aria-hidden="true">⋮⋮</span>
@@ -1144,7 +1152,7 @@ function renderAssignmentsTab() {
         </div>
         <div class="m-drag-controls">
           <label class="m-ctrl-label" title="Bắt buộc đạt bài này để hoàn thành chương">
-            <input type="checkbox" data-field="isRequired" ${t.isRequired ? 'checked' : ''}>
+            <input type="checkbox" class="m-ios-toggle" role="switch" data-field="isRequired" ${t.isRequired ? 'checked' : ''} aria-label="Bắt buộc ${esc(t.title)}">
             <span>Bắt buộc</span>
           </label>
           <label class="m-ctrl-label">
@@ -1163,7 +1171,7 @@ function renderAssignmentsTab() {
     <div class="m-cmdbar">
       <div class="m-cmdbar-title">
         <h1>Giao bài</h1>
-        <p>Chọn 1 hoặc nhiều lớp bên trái để áp dụng giống nhau, sau đó kéo thả sắp xếp thứ tự bài tập ở bên phải.</p>
+        <p>Chọn chương trước, sau đó chọn 1 hoặc nhiều lớp để cùng cấu hình và kéo thả sắp xếp thứ tự bài tập.</p>
       </div>
       <div class="m-cmdbar-actions">
         <button type="button" class="m-btn" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
@@ -1173,19 +1181,19 @@ function renderAssignmentsTab() {
       <aside class="m-assign-left">
         <section class="m-assign-box">
           <div class="m-assign-box-head">
-            <h3>1. Lớp áp dụng (${selectedClasses.length}/${state.classes.length})</h3>
-            <div class="m-link-actions">
-              ${selectedClasses.length < state.classes.length ? `<button type="button" class="m-link-btn" id="mAssignSelectAll">Chọn tất cả</button>` : ''}
-              ${selectedClasses.length > 1 ? `<button type="button" class="m-link-btn" id="mAssignSelectOne">Chỉ 1 lớp</button>` : ''}
-            </div>
+            <h3>1. Chương / Chuyên đề</h3>
           </div>
-          <div class="m-class-check-list">${classListHtml}</div>
+          <div class="m-chapter-list">${chapterListHtml}</div>
         </section>
         <section class="m-assign-box">
           <div class="m-assign-box-head">
-            <h3>2. Chương / Chuyên đề</h3>
+            <h3>2. Lớp áp dụng (${selectedClasses.length}/${state.classes.length})</h3>
+            <div class="m-link-actions">
+              ${selectedClasses.length > 0 ? `<button type="button" class="m-link-btn" id="mAssignClearAll">Bỏ chọn</button>` : ''}
+            </div>
           </div>
-          <div class="m-chapter-list">${chapterListHtml}</div>
+          ${selectedClasses.length < state.classes.length ? `<div style="margin-top:8px"><button type="button" class="m-btn secondary sm" id="mAssignSelectAll" style="width:100%">Chọn tất cả ${state.classes.length} lớp</button></div>` : ''}
+          <div class="m-class-check-list">${classListHtml}</div>
         </section>
       </aside>
       <section class="m-assign-right">
@@ -1213,38 +1221,47 @@ function renderAssignmentsTab() {
       } else {
         state.assignmentClassIds = state.assignmentClassIds.filter(id => id !== cid);
       }
-      if (state.assignmentClassIds.length === 1) {
+      if (state.assignmentClassIds.length === 0) {
+        state.assignmentSourceClassId = null;
+        state.assignmentTests = [];
+        state.assignmentDirty = false;
+      } else if (state.assignmentClassIds.length === 1) {
         const onlyId = state.assignmentClassIds[0];
         state.selectedClassId = onlyId;
         if (prevCount === 0 || (!state.assignmentDirty && onlyId !== state.assignmentSourceClassId)) {
           root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
           await loadAssignments(onlyId);
         }
+      } else if (prevCount === 0) {
+        root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
+        await loadAssignments(state.assignmentClassIds[0]);
       }
       renderAssignmentsTab();
     };
   });
 
-  const selAllBtn = document.getElementById('mAssignSelectAll');
-  if (selAllBtn) {
-    selAllBtn.onclick = async () => {
-      syncAssignmentsFromDom();
-      state.assignmentClassIds = state.classes.map(c => c.id);
-      if (!state.assignmentSourceClassId && state.classes[0]) {
-        root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
-        await loadAssignments(state.classes[0].id);
-      }
-      renderAssignmentsTab();
-    };
-  }
+  const selectAllClasses = async () => {
+    syncAssignmentsFromDom();
+    state.assignmentClassIds = state.classes.map(c => c.id);
+    if (!state.assignmentSourceClassId && state.classes[0]) {
+      root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
+      await loadAssignments(state.classes[0].id);
+    }
+    renderAssignmentsTab();
+  };
 
-  const selOneBtn = document.getElementById('mAssignSelectOne');
-  if (selOneBtn) {
-    selOneBtn.onclick = () => {
-      syncAssignmentsFromDom();
-      const keepId = state.assignmentSourceClassId || state.assignmentClassIds[0] || state.classes[0].id;
-      state.assignmentClassIds = [keepId];
-      state.selectedClassId = keepId;
+  const selAllBtn = document.getElementById('mAssignSelectAll');
+  if (selAllBtn) selAllBtn.onclick = selectAllClasses;
+  const selAllEmptyBtn = document.getElementById('mAssignSelectAllEmpty');
+  if (selAllEmptyBtn) selAllEmptyBtn.onclick = selectAllClasses;
+
+  const clearAllBtn = document.getElementById('mAssignClearAll');
+  if (clearAllBtn) {
+    clearAllBtn.onclick = () => {
+      state.assignmentClassIds = [];
+      state.assignmentSourceClassId = null;
+      state.assignmentTests = [];
+      state.assignmentDirty = false;
       renderAssignmentsTab();
     };
   }
@@ -1258,15 +1275,16 @@ function renderAssignmentsTab() {
     };
   }
 
-  // Đổi chương học
+  // Đổi chương học -> reset việc chọn lớp (không chọn lớp nào)
   root.querySelectorAll('[data-assign-chapter]').forEach(btn => {
-    btn.onclick = async () => {
+    btn.onclick = () => {
       const code = btn.dataset.assignChapter;
       if (code === state.selectedChapterCode) return;
       state.selectedChapterCode = code;
-      root.querySelectorAll('[data-assign-chapter]').forEach(b => b.classList.toggle('active', b === btn));
-      root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
-      await loadAssignments();
+      state.assignmentClassIds = [];
+      state.assignmentSourceClassId = null;
+      state.assignmentTests = [];
+      state.assignmentDirty = false;
       renderAssignmentsTab();
     };
   });
