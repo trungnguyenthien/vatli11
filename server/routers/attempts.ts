@@ -227,16 +227,13 @@ function buildAnswerReviewEmailHtml(test: TestItem, gradingDetail: GradedQuestio
       r && typeof r.selectedIndex === 'number'
         ? q.options.find((o) => o.index === r.selectedIndex)
         : null;
-    const correctOpt = q.options.find((o) => o.index === (r?.correctIndex ?? q.answerKey.correctIndex));
     const isCorrect = Boolean(r?.isCorrect);
     const unanswered = !r || r.selectedIndex === null;
     const badgeStyle = isCorrect
       ? 'background:#dcfce7;color:#166534;'
       : 'background:#fee2e2;color:#991b1b;';
-    const badgeText = isCorrect ? '✅ Đúng' : unanswered ? '⚠ Chưa trả lời' : '❌ Chưa đúng';
+    const badgeText = isCorrect ? '✅ Đúng' : unanswered ? '⚠ Chưa trả lời' : '❌ Sai';
     const selLetter = selectedOpt ? 'ABCDEFGH'[selectedOpt.index] || '' : '';
-    const corLetter = correctOpt ? 'ABCDEFGH'[correctOpt.index] || '' : '';
-    const explVi = q.explanation?.vi || '';
 
     return `<div style="padding:10px 12px;margin:8px 0;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc">
       <div style="font-weight:700;margin-bottom:4px">
@@ -244,32 +241,27 @@ function buildAnswerReviewEmailHtml(test: TestItem, gradingDetail: GradedQuestio
         <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;${badgeStyle}">${badgeText}</span>
       </div>
       ${selectedOpt ? `<div style="font-size:13px;color:#334155">Em chọn: <b>${selLetter ? selLetter + '. ' : ''}${selectedOpt.vi}</b></div>` : ''}
-      ${correctOpt ? `<div style="font-size:13px;color:#166534">Đáp án đúng: <b>${corLetter ? corLetter + '. ' : ''}${correctOpt.vi}</b></div>` : ''}
-      ${explVi ? `<div style="font-size:13px;color:#475569;margin-top:4px"><b>Giải thích:</b> ${explVi}</div>` : ''}
+      ${!isCorrect ? `<div style="font-size:12.5px;color:#991b1b;margin-top:4px">Câu trả lời chưa chính xác — em hãy ôn lại bài và thử làm lại nhé.</div>` : ''}
     </div>`;
   });
 
-  return `<h3 style="margin:18px 0 6px;color:#0f172a">Đáp án và lời giải chi tiết</h3>${items.join('')}`;
+  return `<h3 style="margin:18px 0 6px;color:#0f172a">Chi tiết kết quả từng câu</h3>${items.join('')}`;
 }
 
 function buildAnswerReviewEmailText(test: TestItem, gradingDetail: GradedQuestionResult[]): string[] {
   if (!gradingDetail.length) return [];
   const detailMap = new Map(gradingDetail.map((g) => [g.code, g]));
-  const lines: string[] = ['', 'ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT:'];
+  const lines: string[] = ['', 'CHI TIẾT KẾT QUẢ TỪNG CÂU:'];
   test.questions.forEach((q, idx) => {
     const r = detailMap.get(q.code);
     const selectedOpt =
       r && typeof r.selectedIndex === 'number'
         ? q.options.find((o) => o.index === r.selectedIndex)
         : null;
-    const correctOpt = q.options.find((o) => o.index === (r?.correctIndex ?? q.answerKey.correctIndex));
     const selLetter = selectedOpt ? 'ABCDEFGH'[selectedOpt.index] || '' : '';
-    const corLetter = correctOpt ? 'ABCDEFGH'[correctOpt.index] || '' : '';
     const status = r?.isCorrect ? 'Đúng' : !r || r.selectedIndex === null ? 'Chưa trả lời' : 'Sai';
     lines.push(`Câu ${idx + 1} (${status}): ${stripHtmlTags(q.prompt.vi)}`);
     if (selectedOpt) lines.push(`  Em chọn: ${selLetter ? selLetter + '. ' : ''}${stripHtmlTags(selectedOpt.vi)}`);
-    if (correctOpt) lines.push(`  Đáp án đúng: ${corLetter ? corLetter + '. ' : ''}${stripHtmlTags(correctOpt.vi)}`);
-    if (q.explanation?.vi) lines.push(`  Giải thích: ${stripHtmlTags(q.explanation.vi)}`);
   });
   return lines;
 }
@@ -405,13 +397,13 @@ async function recordChangeEventAndNotify(params: {
     textLines.push(`Chúc mừng! Em đã hoàn thành ${chapterTitle} và mở khóa ${unlockedNextTitle}!`);
   }
   textLines.push(...reviewText);
-  textLines.push('', `Xem lại đáp án trong Danh sách bài tập: ${tasksUrl}`);
+  textLines.push('', `Xem lại kết quả đúng/sai của từng câu trong Danh sách bài tập: ${tasksUrl}`);
 
   await sendEmail({
     to: user.email,
     emailType: 'student_result',
     refId: attempt.id,
-    subject: `[Vật lí 11] Kết quả & Đáp án ${test.title.vi}: ${scoreText}/10`,
+    subject: `[Vật lí 11] Kết quả bài làm ${test.title.vi}: ${scoreText}/10`,
     html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b;max-width:680px">
       <h2 style="margin:0 0 8px">Kết quả bài làm: ${escapeHtml(test.title.vi)}</h2>
       ${autoNote}
@@ -424,7 +416,7 @@ async function recordChangeEventAndNotify(params: {
         <li><b>Trạng thái:</b> ${statusLabel}</li>
       </ul>
       ${reviewHtml}
-      <p style="margin-top:16px">Em cũng có thể mở lại <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để xem lại đáp án và lời giải.</p>
+      <p style="margin-top:16px">Em cũng có thể mở lại <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để xem lại kết quả đúng/sai của từng câu.</p>
     </div>`,
     text: textLines.join('\n'),
   });
@@ -531,10 +523,6 @@ async function finalizeAttempt(params: {
     passed: finalScore >= finalPass,
     durationSec: finalRow.duration_sec ?? durationSec,
     submittedAt: toIso(finalRow.submitted_at),
-    questions: materializePublicQuestions(test, finalRow.question_order),
-    results: Array.isArray(finalRow.grading_detail)
-      ? finalRow.grading_detail
-      : graded.gradingDetail,
   };
 }
 
@@ -854,6 +842,22 @@ attemptsRouter.post('/attempts/:id/submit', requireAuth, async (c) => {
     ? savedDraft
     : { ...savedDraft, ...(parsed.data.answers ?? {}) };
 
+  if (!isLate) {
+    const missingCount = test.questions.filter(
+      (q) => !Object.prototype.hasOwnProperty.call(answersToGrade, q.code),
+    ).length;
+    if (missingCount > 0) {
+      return c.json(
+        {
+          error: 'Em cần trả lời đầy đủ tất cả các câu trước khi nộp bài.',
+          code: 'INCOMPLETE_ANSWERS',
+          missingCount,
+        },
+        400,
+      );
+    }
+  }
+
   const result = await finalizeAttempt({
     attempt,
     test,
@@ -910,6 +914,20 @@ attemptsRouter.post('/attempts/quick-submit', requireAuth, async (c) => {
       );
     }
     throw err;
+  }
+
+  const missingCount = test.questions.filter(
+    (q) => !Object.prototype.hasOwnProperty.call(answers, q.code),
+  ).length;
+  if (missingCount > 0) {
+    return c.json(
+      {
+        error: 'Em cần trả lời đầy đủ tất cả các câu trước khi nộp bài.',
+        code: 'INCOMPLETE_ANSWERS',
+        missingCount,
+      },
+      400,
+    );
   }
 
   const passScore = await getConfiguredPassScore(classId, chapterCode, testCode);

@@ -202,12 +202,46 @@ chaptersRouter.get('/tests/:testCode', (c) => {
   return c.json({ test: getPublicTest(testCode) });
 });
 
-// 5. Chấm điểm phía server (hỗ trợ chấm 1 câu quiz nhanh hoặc cả bài test chương; sẽ lưu DB ở Solution 02)
+// 5. Chấm điểm phía server (chỉ dành cho học sinh tự do; KHÔNG trả đáp án đúng hay lời giải)
 chaptersRouter.post('/tests/:testCode/check', async (c) => {
   const testCode = c.req.param('testCode');
   const test = getTestWithAnswers(testCode);
   if (!test) {
     return c.json({ error: 'Không tìm thấy bài kiểm tra.' }, 404);
+  }
+
+  // Chặn học sinh thuộc lớp quản lý gọi thẳng API này để dò đúng/sai trước khi nộp bài qua lớp
+  const token = getCookie(c, SESSION_COOKIE_NAME);
+  if (token) {
+    try {
+      const payload = (await verify(token, config.JWT_SECRET, 'HS256')) as { sub?: string };
+      if (payload?.sub) {
+        const userRows = (await sql`
+          SELECT id, role FROM users WHERE id = ${payload.sub} AND is_active = TRUE LIMIT 1
+        `) as { id: string; role: string }[];
+        const u = userRows[0];
+        if (u && u.role === 'student') {
+          await ensureClassArchivedColumn();
+          const memberRows = (await sql`
+            SELECT 1
+            FROM class_members m
+            JOIN classes c ON c.id = m.class_id
+            WHERE m.student_id = ${u.id}
+              AND m.status = 'approved'
+              AND c.archived_at IS NULL
+            LIMIT 1
+          `) as Record<string, unknown>[];
+          if (memberRows.length > 0) {
+            return c.json(
+              { error: 'Học sinh thuộc lớp quản lý vui lòng nộp bài qua lớp học.' },
+              403,
+            );
+          }
+        }
+      }
+    } catch {
+      // Token hết hạn hoặc không hợp lệ -> coi như khách tự do
+    }
   }
 
   let rawBody: unknown;
@@ -223,34 +257,38 @@ chaptersRouter.post('/tests/:testCode/check', async (c) => {
   }
 
   const answers = parsed.data.answers;
-  const submittedCodes = Object.keys(answers);
-  const questionsToGrade =
-    submittedCodes.length > 0 && submittedCodes.length < test.questions.length
-      ? test.questions.filter((q) => Object.prototype.hasOwnProperty.call(answers, q.code))
-      : test.questions;
+  const missingCount = test.questions.filter(
+    (q) => !Object.prototype.hasOwnProperty.call(answers, q.code),
+  ).length;
+  if (missingCount > 0) {
+    return c.json(
+      {
+        error: 'Em cần trả lời đầy đủ tất cả các câu trước khi nộp bài.',
+        code: 'INCOMPLETE_ANSWERS',
+        missingCount,
+      },
+      400,
+    );
+  }
 
   let rightCount = 0;
   let answeredCount = 0;
 
-  const results = questionsToGrade.map((q) => {
-    const hasAnswer = Object.prototype.hasOwnProperty.call(answers, q.code);
-    const selectedIndex = hasAnswer ? answers[q.code] : null;
-    if (selectedIndex !== null) answeredCount++;
+  const results = test.questions.map((q) => {
+    const selectedIndex = answers[q.code];
+    answeredCount++;
 
-    const correctIndex =
+    const correctIdx =
       typeof q.answerKey.correctIndex === 'number'
         ? q.answerKey.correctIndex
         : null;
-    const isCorrect =
-      selectedIndex !== null && correctIndex !== null && selectedIndex === correctIndex;
+    const isCorrect = correctIdx !== null && selectedIndex === correctIdx;
     if (isCorrect) rightCount++;
 
     return {
       code: q.code,
       selectedIndex,
       isCorrect,
-      correctIndex,
-      explanation: q.explanation,
     };
   });
 
@@ -540,7 +578,7 @@ chaptersRouter.get('/classes/:classId/my-tasks/:testCode/review', requireAuth, a
 
   const attempt = rows[0];
   if (!attempt) {
-    return c.json({ error: 'Em cần nộp bài trước khi xem đáp án.' }, 404);
+    return c.json({ error: 'Em cần nộp bài trước khi xem kết quả.' }, 404);
   }
 
   const test = getTestWithAnswers(testCode);
@@ -554,6 +592,7 @@ chaptersRouter.get('/classes/:classId/my-tasks/:testCode/review', requireAuth, a
     (Array.isArray(attempt.grading_detail) ? attempt.grading_detail : []).map((d) => [d.code, d]),
   );
 
+  // TUYỆT ĐỐI không trả đáp án đúng hay lời giải về cho học sinh — chỉ trả trạng thái đúng/sai
   const questions = publicQuestions.map((pq) => {
     const full = fullByCode.get(pq.code);
     const det = detailByCode.get(pq.code);
@@ -562,19 +601,17 @@ chaptersRouter.get('/classes/:classId/my-tasks/:testCode/review', requireAuth, a
         ? attempt.answers_json[pq.code]
         : null;
     const selectedIndex = det ? det.selectedIndex : fallbackSel;
-    const correctIndex =
+    const rightIdx =
       det?.correctIndex ??
       (typeof full?.answerKey.correctIndex === 'number' ? full.answerKey.correctIndex : null);
     const isCorrect =
-      det ? det.isCorrect : selectedIndex !== null && correctIndex !== null && selectedIndex === correctIndex;
+      det ? det.isCorrect : selectedIndex !== null && rightIdx !== null && selectedIndex === rightIdx;
     return {
       code: pq.code,
       prompt: pq.prompt,
       options: pq.options,
       selectedIndex,
-      correctIndex,
       isCorrect,
-      explanation: det?.explanation ?? full?.explanation ?? { vi: '', en: null },
     };
   });
 

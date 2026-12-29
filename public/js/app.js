@@ -502,15 +502,11 @@ function quizWidget(box, testCode, qs, onDone, opts) {
 
   const paintBar = () => {
     const doneCnt = selected.filter(x => x >= 0).length;
-    $('#qres', box).innerHTML = `<div class="quiz-bar"><span style="font-size:13.5px;color:var(--mute)">Đã chọn <b>${doneCnt}/${sq.length}</b> câu · Đáp án sẽ được gửi về email và mở trong mục <b>Danh sách bài tập</b> sau khi nộp.</span><button type="button" class="btn sm" id="qSub">Nộp bài kiểm tra nhanh</button></div>`;
+    const incomplete = doneCnt < sq.length;
+    $('#qres', box).innerHTML = `<div class="quiz-bar"><span style="font-size:13.5px;color:var(--mute)">Đã chọn <b>${doneCnt}/${sq.length}</b> câu · Hoàn thành tất cả các câu để nộp bài và xem kết quả đúng/sai ở mục <b>Danh sách bài tập</b>.</span><button type="button" class="btn sm" id="qSub" ${incomplete ? 'disabled' : ''}>Nộp bài kiểm tra nhanh</button></div>`;
     $('#qSub', box).onclick = () => {
-      if (submitted) return;
-      const missing = selected.filter(x => x < 0).length;
-      if (missing > 0) {
-        askYN(`Em còn ${missing} câu chưa trả lời. Vẫn nộp bài?`, () => submitQuiz());
-      } else {
-        submitQuiz();
-      }
+      if (submitted || selected.includes(-1)) return;
+      submitQuiz();
     };
   };
 
@@ -564,9 +560,7 @@ function quizWidget(box, testCode, qs, onDone, opts) {
               prompt: { vi: q.q, en: q.en ? q.en.q : null },
               options: q.o.map((vi, j) => ({ index: q.origIdx[j], vi, en: q.en ? q.en.o[j] : null })),
               selectedIndex: selected[i] >= 0 ? q.origIdx[selected[i]] : null,
-              correctIndex: r.correctIndex,
-              isCorrect: Boolean(r.isCorrect),
-              explanation: r.explanation || { vi: '', en: null }
+              isCorrect: Boolean(r.isCorrect)
             };
           })
         });
@@ -578,14 +572,14 @@ function quizWidget(box, testCode, qs, onDone, opts) {
         ? ` · Chỉ tiêu: ≥ ${String(passScore).replace('.', ',')} (${passed ? 'Đạt ✅' : 'Chưa đạt'})`
         : '';
       const mailNote = mailSent
-        ? 'Đáp án và lời giải chi tiết đã được <b>gửi về email của em</b> và lưu trong trang <b>Danh sách bài tập</b>.'
-        : 'Đáp án và lời giải chi tiết đã được mở trong trang <b>Danh sách bài tập</b> (bấm <i>Xem đáp án</i>).';
+        ? 'Kết quả chi tiết (câu đúng/sai) đã được <b>gửi về email của em</b> và lưu trong trang <b>Danh sách bài tập</b>.'
+        : 'Kết quả chi tiết (câu đúng/sai) đã được mở trong trang <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).';
 
       $('#qres', box).innerHTML = `<div class="submit-summary">
         <div class="score"><span class="big">${rightCount}/${totalCount}</span><div><b>Điểm: ${scoreStr}/10${passLine}</b><br><span style="font-size:13px;color:var(--mute)">Đã nộp bài kiểm tra nhanh thành công.</span></div></div>
         <div class="submit-notice">📩 ${mailNote}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn sm" href="#/tasks">📋 Xem đáp án ở Danh sách bài tập</a>
+          <a class="btn sm" href="#/tasks">📋 Xem kết quả ở Danh sách bài tập</a>
           <button type="button" class="btn ghost sm" id="retry">Làm lại</button>
         </div>
       </div>`;
@@ -742,8 +736,8 @@ function renderTestResultView(c, opts) {
     ? `<div class="unlock-banner"><span>🎉 <b>Chúc mừng!</b> Em đã mở khóa <b>${escH(cname(newlyUnlockedChapter))}: ${escH(newlyUnlockedChapter.title)}</b>.</span><a class="btn sm" href="#/ch/${newlyUnlockedChapter.id}">Học ngay →</a></div>`
     : '';
   const noticeMsg = isServerMode
-    ? 'Đáp án và lời giải chi tiết đã được <b>gửi về email của em</b> và mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem đáp án</i>).'
-    : 'Đáp án và lời giải chi tiết đã được mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem đáp án</i>).';
+    ? 'Kết quả chi tiết (câu đúng/sai) đã được <b>gửi về email của em</b> và mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).'
+    : 'Kết quả chi tiết (câu đúng/sai) đã được mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).';
   const legacyCodeSection = isServerMode ? '' : `<div class="card" style="margin:16px 0"><h3>📤 Gửi kết quả cho thầy</h3>${codeBox()}</div>`;
   render(`<div class="lhead" style="--cc:${c.color}"><h1>${auto ? '⏰ Hết giờ (tự nộp)! ' : ''}Kết quả: ${scoreText}/10</h1><p>Đúng ${right}/${n} câu · Thời gian làm bài ${Math.floor(used / 60)} phút ${used % 60} giây${passBadge}${Store.d.name ? ' · ' + escH(Store.d.name) : ''}</p></div>
   ${unlockBanner}
@@ -751,7 +745,7 @@ function renderTestResultView(c, opts) {
     <h3 style="margin-top:0">Đã ghi nhận kết quả bài làm</h3>
     <div class="submit-notice">📩 ${noticeMsg}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn" href="#/tasks">📋 Xem đáp án ở Danh sách bài tập</a>
+      <a class="btn" href="#/tasks">📋 Xem kết quả ở Danh sách bài tập</a>
       <a class="btn ghost" href="#/ch/${c.id}">← Về chương</a>
       <button class="btn ghost" onclick="go('/test/${c.id}')">Làm lại</button>
     </div>
@@ -805,7 +799,7 @@ function pageTest(id) {
     : '';
   render(`<div class="crumb"><a href="#/">Trang chủ</a> › <a href="#/ch/${id}">${cname(c)}</a> › Kiểm tra</div>
   <div class="lhead" style="--cc:${c.color}"><h1>📝 Kiểm tra ${cname(c)}. ${c.title}</h1><p>${c.test.count} câu · ${c.test.time} phút · tự động lưu nháp & chấm điểm trên máy chủ</p></div>
-  <div class="card" style="margin-top:18px"><h3>Lưu ý</h3><ul><li>Đồng hồ đếm ngược bắt đầu khi em bấm “Bắt đầu”. Hết giờ hệ thống tự nộp bài.</li><li>Tiến độ được <b>tự động lưu nháp</b> (chuyển tab hay tải lại trang vẫn không mất câu đã chọn).</li><li>Sau khi nộp, em biết ngay điểm; <b>đáp án &amp; lời giải chi tiết</b> sẽ được gửi về email và lưu trong <b>Danh sách bài tập</b>.</li></ul>${draftBanner}<button class="btn" id="go">${hasActiveDraft ? '▶ Tiếp tục bài đang làm' : '▶ Bắt đầu làm bài'}</button></div>
+  <div class="card" style="margin-top:18px"><h3>Lưu ý</h3><ul><li>Đồng hồ đếm ngược bắt đầu khi em bấm “Bắt đầu”. Hết giờ hệ thống tự nộp bài.</li><li>Tiến độ được <b>tự động lưu nháp</b> (chuyển tab hay tải lại trang vẫn không mất câu đã chọn).</li><li>Cần hoàn thành tất cả các câu trước khi nộp bài; kết quả <b>đúng/sai từng câu</b> xem ở trang <b>Danh sách bài tập</b> sau khi hoàn thành.</li></ul>${draftBanner}<button class="btn" id="go">${hasActiveDraft ? '▶ Tiếp tục bài đang làm' : '▶ Bắt đầu làm bài'}</button></div>
   ${hist.length ? `<div class="card" style="margin-top:16px"><h3>Các lần làm gần đây</h3><table class="hist"><tr><th>Thời điểm</th><th>Điểm</th><th>Đúng</th></tr>${hist.map(h => `<tr><td>${new Date(h.at).toLocaleString('vi-VN')}</td><td><b>${h.score}</b></td><td>${h.right}/${h.n}</td></tr>`).join('')}</table></div>` : ''}`);
   $('#go').onclick = () => { if (profDone()) runTest(c); else profForm(() => runTest(c)); };
 }
@@ -839,12 +833,6 @@ async function runTest(c) {
 
       if (started.mode === 'auto_submitted') {
         clearLocalDraft(c.chapterTestCode);
-        const sQs = (started.questions || []).map(prepServerQ);
-        const byCode = new Map((started.results || []).map(r => [r.code, r]));
-        const sA = sQs.map(q => {
-          const r = byCode.get(q.code);
-          return r && typeof r.selectedIndex === 'number' ? q.origIdx.indexOf(r.selectedIndex) : -1;
-        });
         Store.d.tests.push({ ch: c.id, score: started.score, right: started.rightCount, n: started.totalCount, at: Date.now(), used: started.durationSec || 0 });
         Store.save();
         const prevLocked = new Set(CH.filter(x => { const s = getChapterUnlock(x.code); return s && !s.unlocked; }).map(x => x.code));
@@ -856,9 +844,6 @@ async function runTest(c) {
           right: started.rightCount,
           n: started.totalCount,
           used: started.durationSec || 0,
-          qs: sQs,
-          A: sA,
-          byCode,
           passScore: started.passScore,
           passed: started.passed,
           newlyUnlockedChapter,
@@ -1029,10 +1014,14 @@ async function runTest(c) {
     return left;
   }
 
-  async function finish(auto, forced) {
+  async function finish(auto) {
     if (finished) return;
-    if (!auto && !forced && A.includes(-1)) {
-      askYN(`Em còn ${A.filter(x => x < 0).length} câu chưa trả lời. Vẫn nộp bài?`, () => finish(false, true));
+    if (!auto && A.includes(-1)) {
+      const missing = A.filter(x => x < 0).length;
+      cur = A.indexOf(-1);
+      saveLocalNow();
+      paint();
+      alert(`Em còn ${missing} câu chưa trả lời. Hãy hoàn thành đầy đủ tất cả các câu trước khi nộp bài!`);
       return;
     }
     finished = true;
@@ -1049,7 +1038,6 @@ async function runTest(c) {
           body: JSON.stringify({ answers: answersMap })
         });
         clearLocalDraft(c.chapterTestCode);
-        const byCode = new Map((res.results || []).map(r => [r.code, r]));
         Store.d.tests.push({ ch: c.id, score: res.score, right: res.rightCount, n: res.totalCount, at: Date.now(), used: res.durationSec || 0 });
         Store.save();
         await loadUnlockStatus(true);
@@ -1060,9 +1048,6 @@ async function runTest(c) {
           right: res.rightCount,
           n: res.totalCount,
           used: res.durationSec || Math.max(0, total - getLeftSec()),
-          qs,
-          A,
-          byCode,
           passScore: res.passScore,
           passed: res.passed,
           newlyUnlockedChapter,
@@ -1089,9 +1074,7 @@ async function runTest(c) {
               prompt: { vi: q.q, en: q.en ? q.en.q : null },
               options: q.o.map((vi, j) => ({ index: q.origIdx[j], vi, en: q.en ? q.en.o[j] : null })),
               selectedIndex: A[i] >= 0 ? q.origIdx[A[i]] : null,
-              correctIndex: r.correctIndex,
-              isCorrect: Boolean(r.isCorrect),
-              explanation: r.explanation || { vi: '', en: null }
+              isCorrect: Boolean(r.isCorrect)
             };
           })
         });
@@ -1103,9 +1086,6 @@ async function runTest(c) {
           right: graded.rightCount,
           n,
           used,
-          qs,
-          A,
-          byCode,
           isServerMode: false
         });
       }
@@ -1185,18 +1165,27 @@ function renderReviewQuestionsHtml(questions) {
   return (questions || []).map((q, i) => {
     const opts = q.options || [];
     const ok = Boolean(q.isCorrect);
-    const explVi = (q.explanation && q.explanation.vi) || '';
-    const explEn = (q.explanation && q.explanation.en) || '';
+    const unanswered = q.selectedIndex === null || q.selectedIndex === undefined;
+    const statusBadge = ok
+      ? `<span class="task-pill ok">✅ Đúng</span>`
+      : unanswered
+        ? `<span class="task-pill wip">⚠ Chưa trả lời</span>`
+        : `<span class="task-pill bad">❌ Sai</span>`;
+    const noteHtml = ok
+      ? ''
+      : `<div class="expl show bad">${unanswered ? 'Em chưa chọn đáp án cho câu này.' : 'Câu trả lời chưa chính xác. Em hãy xem lại bài học và thử làm lại.'}</div>`;
     return `<div class="quiz-q" style="margin:12px 0">
-      <div class="qt">Câu ${i + 1}. ${(q.prompt && q.prompt.vi) || ''}${q.prompt && q.prompt.en ? `<div class="en2">${q.prompt.en}</div>` : ''}</div>
+      <div class="qt" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span style="flex:1;min-width:0">Câu ${i + 1}. ${(q.prompt && q.prompt.vi) || ''}${q.prompt && q.prompt.en ? `<div class="en2">${q.prompt.en}</div>` : ''}</span>
+        ${statusBadge}
+      </div>
       <div class="opts">${opts.map((o, j) => {
-        const isRight = o.index === q.correctIndex;
         const isSel = o.index === q.selectedIndex;
-        const cls = isRight ? 'right' : (isSel ? 'wrong' : '');
-        const mark = isRight ? ' ✔ (đáp án đúng)' : (isSel ? ' ✘ (em chọn)' : '');
+        const cls = isSel ? (ok ? 'right' : 'wrong') : '';
+        const mark = isSel ? (ok ? ' ✔ (em chọn đúng)' : ' ✘ (em chọn sai)') : '';
         return `<div class="opt ${cls}"><span class="k">${'ABCD'[j]}.</span><span>${o.vi}${mark}${o.en ? `<span class="en2">${o.en}</span>` : ''}</span></div>`;
       }).join('')}</div>
-      <div class="expl show ${ok ? '' : 'bad'}">${q.selectedIndex === null || q.selectedIndex === undefined ? '⚠ Em chưa trả lời. ' : ''}<b>Giải thích:</b> ${explVi}${explEn ? `<div class="en2"><b>Explanation:</b> ${explEn}</div>` : ''}</div>
+      ${noteHtml}
     </div>`;
   }).join('');
 }
@@ -1209,8 +1198,8 @@ function openReviewModal(title, loader) {
   modal.className = 'modal';
   modal.innerHTML = `<div class="modal-box review-modal-box">
     <button type="button" class="review-modal-close" aria-label="Đóng">×</button>
-    <h2 style="margin:0 36px 6px 0">📋 Đáp án: ${escH(title)}</h2>
-    <div id="revBody" style="color:var(--mute);padding:18px 0">⏳ Đang tải đáp án chi tiết…</div>
+    <h2 style="margin:0 36px 6px 0">📋 Kết quả: ${escH(title)}</h2>
+    <div id="revBody" style="color:var(--mute);padding:18px 0">⏳ Đang tải kết quả chi tiết…</div>
   </div>`;
   document.body.appendChild(modal);
 
@@ -1229,7 +1218,7 @@ function openReviewModal(title, loader) {
       const body = modal.querySelector('#revBody');
       if (!body) return;
       if (!data || !Array.isArray(data.questions)) {
-        body.innerHTML = `<p style="color:var(--bad)">Không có dữ liệu đáp án.</p>`;
+        body.innerHTML = `<p style="color:var(--bad)">Không có dữ liệu kết quả.</p>`;
         return;
       }
       const a = data.attempt || {};
@@ -1244,7 +1233,7 @@ function openReviewModal(title, loader) {
     })
     .catch(err => {
       const body = modal.querySelector('#revBody');
-      if (body) body.innerHTML = `<p style="color:var(--bad)">${escH((err && err.message) || 'Không tải được đáp án.')}</p>`;
+      if (body) body.innerHTML = `<p style="color:var(--bad)">${escH((err && err.message) || 'Không tải được kết quả.')}</p>`;
     });
 }
 
@@ -1379,7 +1368,7 @@ function renderManagedTasksView(payload, managedClasses) {
                 ? `<span class="task-pill bad">❌ Chưa đạt · ${String(t.bestScore).replace('.', ',')}/10</span>`
                 : `<span class="task-pill muted">Chưa làm</span>`;
           const reviewBtn = (ch.unlocked && t.attemptCount > 0)
-            ? `<button type="button" class="btn sm ghost" data-review-managed="${escH(t.testCode)}" data-review-class="${escH(classInfo.id)}" data-review-title="${escH(t.title)}">👁 Xem đáp án</button>`
+            ? `<button type="button" class="btn sm ghost" data-review-managed="${escH(t.testCode)}" data-review-class="${escH(classInfo.id)}" data-review-title="${escH(t.title)}">👁 Xem kết quả</button>`
             : '';
           const actionHtml = !ch.unlocked
             ? `<button type="button" class="btn sm task-lock-btn" disabled>🔒 Chưa mở khóa</button>`
@@ -1496,7 +1485,7 @@ function renderFreeTasksView(catalog) {
       }
       const savedRev = readFreeReview(t.testCode);
       const revBtn = savedRev
-        ? `<button type="button" class="btn sm ghost" data-review-free="${escH(t.testCode)}" data-review-title="${escH(t.title)}">👁 Xem đáp án</button>`
+        ? `<button type="button" class="btn sm ghost" data-review-free="${escH(t.testCode)}" data-review-title="${escH(t.title)}">👁 Xem kết quả</button>`
         : '';
       return `<div class="task-row">
         <div class="task-row-main">
