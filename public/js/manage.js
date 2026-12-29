@@ -1491,8 +1491,8 @@ function renderProgressTab() {
       const tone = pct >= 80 ? 'high' : pct >= 40 ? 'mid' : 'low';
       return `<td><button type="button" class="m-ov-cell ${tone}${isSelected ? ' active' : ''}" data-ov-class="${cl.id}" data-ov-chapter="${esc(ch.code)}" title="Xem chi tiết ${esc(ch.title)} – lớp ${esc(cl.name)}">
         <span class="m-ov-pct">${pct}%</span>
+        <span class="m-ov-meta">(${cell.completedStudents}/${cell.totalStudents})</span>
         <span class="m-ov-bar"><i style="width:${pct}%"></i></span>
-        <span class="m-ov-meta">${cell.completedStudents}/${cell.totalStudents} HS</span>
       </button></td>`;
     }).join('');
     return `<tr>
