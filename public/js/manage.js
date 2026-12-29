@@ -1567,8 +1567,20 @@ async function init() {
   }
 
   await loadChapters();
+  const params = new URLSearchParams(window.location.search);
+  const allowedTabs = state.user.role === 'admin'
+    ? ['teachers', 'classes', 'assignments', 'progress']
+    : ['classes', 'assignments', 'progress'];
+  const requestedTab = params.get('tab');
+  const requestedClassId = params.get('classId');
+  const requestedChapter = params.get('chapter');
+  if (requestedClassId) state.selectedClassId = requestedClassId;
+  if (requestedChapter && state.chapters.some(c => c.code === requestedChapter)) {
+    state.selectedChapterCode = requestedChapter;
+  }
   const defaultTab = state.user.role === 'admin' ? 'teachers' : 'classes';
-  await switchTab(defaultTab);
+  const initialTab = allowedTabs.includes(requestedTab) ? requestedTab : defaultTab;
+  await switchTab(initialTab);
 }
 
 init();

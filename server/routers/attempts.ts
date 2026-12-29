@@ -8,6 +8,7 @@ import {
   getTestWithAnswers,
   isValidChapterCode,
   isValidTestCode,
+  listChapterSummaries,
 } from '../data-loader.js';
 import { sql } from '../db.js';
 import {
@@ -22,7 +23,9 @@ import {
 import { sendEmail } from '../mailer.js';
 import type { TestItem } from '../schemas/content.js';
 import {
+  formatChapterLabel,
   formatLockedMessage,
+  getNextChapterCode,
   getStudentChapterUnlock,
   type ChapterUnlockStatus,
 } from '../unlock.js';
@@ -270,7 +273,13 @@ async function recordChangeEventAndNotify(params: {
     eventType = 'score_improved';
   }
 
-  if (classInfo) {
+  const isMeaningfulChange =
+    oldStatus === 'not_started' ||
+    (oldStatus !== 'passed' && newStatus === 'passed') ||
+    (oldBestScore !== null && score > oldBestScore) ||
+    eventType === 'chapter_completed';
+
+  if (classInfo && isMeaningfulChange) {
     try {
       await sql`
         INSERT INTO chapter_change_events (
@@ -300,6 +309,38 @@ async function recordChangeEventAndNotify(params: {
   const scoreText = String(score).replace('.', ',');
   const passText = String(passScore).replace('.', ',');
 
+  const summaries = listChapterSummaries();
+  const currentCh = summaries.find((ch) => ch.code === attempt.chapter_code);
+  const chapterTitle = currentCh ? formatChapterLabel(currentCh) : attempt.chapter_code;
+
+  let unlockedNextTitle: string | null = null;
+  if (chapterCompleted && oldStatus !== 'passed' && newStatus === 'passed') {
+    const nextCode = getNextChapterCode(attempt.chapter_code);
+    if (nextCode) {
+      const nextCh = summaries.find((ch) => ch.code === nextCode);
+      if (nextCh) unlockedNextTitle = formatChapterLabel(nextCh);
+    }
+  }
+
+  const unlockHtml = unlockedNextTitle
+    ? `<div style="margin:14px 0;padding:12px 14px;border-radius:8px;background:#dcfce7;border:1px solid #86efac;color:#14532d">
+        🎉 <b>Chúc mừng!</b> Em đã hoàn thành <b>${escapeHtml(chapterTitle)}</b> và mở khóa <b>${escapeHtml(unlockedNextTitle)}</b>!
+      </div>`
+    : '';
+
+  const textLines = [
+    `Kết quả bài làm: ${test.title.vi}`,
+    `Chào ${displayName}${className ? ` (Lớp ${className})` : ''},`,
+    `- Chương: ${chapterTitle}`,
+    `- Điểm số: ${scoreText}/${test.maxScore} (${rightCount}/${totalCount} câu đúng)`,
+    `- Điểm tối thiểu để đạt: ${passText}`,
+    `- Trạng thái: ${statusLabel}`,
+  ];
+  if (unlockedNextTitle) {
+    textLines.push(`Chúc mừng! Em đã hoàn thành ${chapterTitle} và mở khóa ${unlockedNextTitle}!`);
+  }
+  textLines.push(`Xem lại bài làm tại: ${config.APP_BASE_URL}`);
+
   await sendEmail({
     to: user.email,
     emailType: 'student_result',
@@ -308,14 +349,17 @@ async function recordChangeEventAndNotify(params: {
     html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b">
       <h2 style="margin:0 0 8px">Kết quả bài làm: ${escapeHtml(test.title.vi)}</h2>
       ${autoNote}
+      ${unlockHtml}
       <p>Chào <b>${escapeHtml(displayName)}</b>${className ? ` (Lớp <b>${escapeHtml(className)}</b>)` : ''},</p>
       <ul>
+        <li><b>Chương:</b> ${escapeHtml(chapterTitle)}</li>
         <li><b>Điểm số:</b> ${scoreText}/${test.maxScore} (${rightCount}/${totalCount} câu đúng)</li>
         <li><b>Điểm tối thiểu để đạt:</b> ${passText}</li>
         <li><b>Trạng thái:</b> ${statusLabel}</li>
       </ul>
       <p>Em có thể mở lại <a href="${escapeHtml(config.APP_BASE_URL)}">trang học Vật lí 11</a> để xem lại chi tiết đáp án và lời giải.</p>
     </div>`,
+    text: textLines.join('\n'),
   });
 }
 

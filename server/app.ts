@@ -13,6 +13,7 @@ import {
 } from './auth.js';
 import { config } from './config.js';
 import { sql } from './db.js';
+import { runTeacherDigestJob } from './digest.js';
 import { adminRouter } from './routers/admin.js';
 import { attemptsRouter } from './routers/attempts.js';
 import { chaptersRouter } from './routers/chapters.js';
@@ -99,15 +100,11 @@ app.get('/auth/me', requireAuth, (c) => {
   return c.json({ user: toPublicUser(c.get('user')) });
 });
 
-app.post('/cron/teacher-digest', (c) => {
+app.post('/cron/teacher-digest', async (c) => {
   if (!verifyBearerSecret(c.req.header('authorization'), config.CRON_SECRET)) {
     return c.json({ error: 'Unauthorized' }, 401);
   }
 
-  // Phần gom chapter_change_events và gọi sendEmail sẽ triển khai theo Solution 06.
-  return c.json({
-    ok: true,
-    processed: 0,
-    message: 'Teacher digest endpoint ready (Solution 06 pending).',
-  });
+  const summary = await runTeacherDigestJob();
+  return c.json(summary);
 });
