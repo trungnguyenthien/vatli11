@@ -42,6 +42,7 @@ const state = {
   assignmentSourceClassId: null,
   assignmentDirty: false,
   assignmentTests: [],
+  assignmentSavedTests: [],
   progressOverview: null,
   progressData: null,
   progressSearch: '',
@@ -365,6 +366,7 @@ async function switchTab(tab) {
     } else {
       state.assignmentSourceClassId = null;
       state.assignmentTests = [];
+      state.assignmentSavedTests = [];
       state.assignmentDirty = false;
     }
   }
@@ -429,12 +431,14 @@ async function loadAssignments(sourceClassId) {
   const cid = sourceClassId || state.assignmentSourceClassId || state.assignmentClassIds[0] || state.selectedClassId;
   if (!cid) {
     state.assignmentTests = [];
+    state.assignmentSavedTests = [];
     state.assignmentDirty = false;
     return;
   }
   const res = await apiJson(`/api/classes/${encodeURIComponent(cid)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`);
   if (res.ok && Array.isArray(res.data?.tests)) {
-    state.assignmentTests = res.data.tests;
+    state.assignmentTests = res.data.tests.map(t => ({ ...t }));
+    state.assignmentSavedTests = res.data.tests.map(t => ({ ...t }));
     state.assignmentSourceClassId = cid;
     state.assignmentDirty = false;
   } else {
@@ -725,23 +729,28 @@ function renderClassesTab() {
 
     detailHtml = `
       <div class="m-card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
-          <div>
-            <div class="m-class-title-row">
+        <div class="m-class-head">
+          <div class="m-class-title-row">
+            <div class="m-class-title-left">
               <button type="button" class="m-btn danger sm" id="mArchiveClass">Khóa lớp</button>
-              <h2 style="margin:0">${esc(selectedClass.name)} <span class="m-badge ${selectedClass.inviteOpen ? 'ok' : 'muted'}">${selectedClass.inviteOpen ? 'Đang mở đăng ký' : 'Đã tạm khóa link'}</span></h2>
+              <h2 style="margin:0">${esc(selectedClass.name)}</h2>
             </div>
-            <p style="margin:4px 0 0;color:var(--m-muted);font-size:13px">Năm học ${esc(selectedClass.schoolYear)}${selectedClass.schoolName ? ' · ' + esc(selectedClass.schoolName) : ''}</p>
+            <span class="m-badge ${selectedClass.inviteOpen ? 'ok' : 'muted'}">${selectedClass.inviteOpen ? 'Đang mở đăng ký' : 'Đã tạm khóa link'}</span>
           </div>
-          <div class="m-actions">
-            <button type="button" class="m-btn secondary sm" id="mToggleInvite">${selectedClass.inviteOpen ? 'Tạm khóa link' : 'Mở lại link'}</button>
-            <button type="button" class="m-btn secondary sm" id="mRegenInvite">Tạo link mới</button>
+          <div class="m-class-sub-row">
+            <p style="margin:0;color:var(--m-muted);font-size:13px">Năm học ${esc(selectedClass.schoolYear)}${selectedClass.schoolName ? ' · ' + esc(selectedClass.schoolName) : ''}</p>
+            <div class="m-actions">
+              <button type="button" class="m-btn secondary sm" id="mToggleInvite">${selectedClass.inviteOpen ? 'Tạm khóa link' : 'Mở lại link'}</button>
+              <button type="button" class="m-btn secondary sm" id="mRegenInvite">Tạo link mới</button>
+            </div>
           </div>
         </div>
         <div class="m-invite-box">
           <input class="m-invite-url" id="mInviteUrl" readonly value="${esc(fullInviteUrl)}">
-          <button type="button" class="m-btn sm" id="mCopyInvite">Copy link</button>
-          <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Copy tin nhắn mẫu</button>
+          <div class="m-invite-actions">
+            <button type="button" class="m-btn sm" id="mCopyInvite">Copy link</button>
+            <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Copy tin nhắn mẫu</button>
+          </div>
         </div>
         <p style="margin:8px 0 0;color:var(--m-muted);font-size:12.5px">Học sinh mở link, đăng nhập Google, tự nhập <b>Họ tên</b> và <b>SĐT</b> rồi chờ bạn duyệt ở danh sách bên dưới.</p>
       </div>
@@ -764,7 +773,6 @@ function renderClassesTab() {
         <h1>Danh sách lớp</h1>
         <button type="button" class="m-btn sm" id="mCreateClass">+ Tạo lớp mới</button>
       </div>
-      <p class="m-cmdbar-sub">Tạo lớp học, chia sẻ link đăng ký riêng và duyệt học sinh vào lớp.</p>
     </div>
     <div class="m-class-bar">${classBarHtml}</div>
     <div id="mClassDetail">${detailHtml}</div>
@@ -1242,7 +1250,10 @@ function renderAssignmentsTab() {
     <div class="m-dirty-bar" id="mDirtyBar" ${state.assignmentDirty && selectedClasses.length > 0 ? '' : 'hidden'}>
       <div class="m-dirty-bar-inner" role="status" aria-live="polite">
         <span class="m-dirty-bar-msg"><span class="m-dirty-dot" aria-hidden="true"></span>Chưa lưu thay đổi</span>
-        <button type="button" class="m-btn sm" id="mSaveAssignmentsTop" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
+        <div class="m-dirty-bar-actions">
+          <button type="button" class="m-btn secondary sm" id="mDiscardAssignments">Hoàn tác</button>
+          <button type="button" class="m-btn sm" id="mSaveAssignmentsTop" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
+        </div>
       </div>
     </div>
     <div class="m-cmdbar">
@@ -1300,6 +1311,7 @@ function renderAssignmentsTab() {
       if (state.assignmentClassIds.length === 0) {
         state.assignmentSourceClassId = null;
         state.assignmentTests = [];
+        state.assignmentSavedTests = [];
         state.assignmentDirty = false;
       } else if (state.assignmentClassIds.length === 1) {
         const onlyId = state.assignmentClassIds[0];
@@ -1337,6 +1349,7 @@ function renderAssignmentsTab() {
       state.assignmentClassIds = [];
       state.assignmentSourceClassId = null;
       state.assignmentTests = [];
+      state.assignmentSavedTests = [];
       state.assignmentDirty = false;
       renderAssignmentsTab();
     };
@@ -1360,6 +1373,7 @@ function renderAssignmentsTab() {
       state.assignmentClassIds = [];
       state.assignmentSourceClassId = null;
       state.assignmentTests = [];
+      state.assignmentSavedTests = [];
       state.assignmentDirty = false;
       renderAssignmentsTab();
     };
@@ -1482,6 +1496,21 @@ function renderAssignmentsTab() {
     document.getElementById('mSaveAssignments'),
     document.getElementById('mSaveAssignmentsTop')
   ].filter(Boolean);
+  const discardBtn = document.getElementById('mDiscardAssignments');
+  if (discardBtn) {
+    discardBtn.onclick = async () => {
+      if (isSaving) return;
+      closeScoreSheet();
+      if (state.assignmentSavedTests.length) {
+        state.assignmentTests = state.assignmentSavedTests.map(t => ({ ...t }));
+        state.assignmentDirty = false;
+      } else {
+        await loadAssignments();
+      }
+      renderAssignmentsTab();
+      toast('Đã hoàn tác các thay đổi.');
+    };
+  }
   const handleSaveAssignments = async () => {
     if (isSaving) return;
     syncAssignmentsFromDom();
@@ -1503,6 +1532,7 @@ function renderAssignmentsTab() {
       b.disabled = true;
       b.innerHTML = `<span class="m-spinner"></span> Đang lưu…`;
     });
+    if (discardBtn) discardBtn.disabled = true;
     try {
       const res = await apiJson(`/api/classes/bulk/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`, {
         method: 'PUT',
@@ -1525,6 +1555,9 @@ function renderAssignmentsTab() {
           b.innerHTML = origHtmls[i];
         }
       });
+      if (discardBtn && discardBtn.isConnected) {
+        discardBtn.disabled = false;
+      }
     }
   };
   saveBtns.forEach(b => { b.onclick = handleSaveAssignments; });
