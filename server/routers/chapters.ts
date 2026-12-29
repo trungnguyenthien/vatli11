@@ -11,10 +11,12 @@ import {
   isValidChapterCode,
   isValidTestCode,
   listChapterSummaries,
+  listPublicTestsForChapter,
 } from '../data-loader.js';
 import { sql } from '../db.js';
 import {
   buildAllUnlockedStatuses,
+  formatChapterLabel,
   formatLockedMessage,
   getStudentChapterUnlock,
   getStudentChapterUnlocks,
@@ -253,5 +255,216 @@ chaptersRouter.post('/tests/:testCode/check', async (c) => {
     answeredCount,
     score,
     results,
+  });
+});
+
+// 6. Danh mục bài tập công khai cho học sinh tự do (KHÔNG khóa chương, KHÔNG chỉ tiêu điểm, KHÔNG kèm đáp án)
+chaptersRouter.get('/tasks/catalog', (c) => {
+  const summaries = listChapterSummaries();
+  const chapters = summaries.map((ch) => {
+    const lessonOrder = new Map(ch.lessons.map((l) => [l.id, l.sortOrder]));
+    const tests = listPublicTestsForChapter(ch.code)
+      .slice()
+      .sort((a, b) => {
+        if (a.testType !== b.testType) {
+          return a.testType === 'chapter_test' ? 1 : -1;
+        }
+        const oa = a.lessonCode ? (lessonOrder.get(a.lessonCode) ?? 999) : 999;
+        const ob = b.lessonCode ? (lessonOrder.get(b.lessonCode) ?? 999) : 999;
+        return oa - ob || a.code.localeCompare(b.code);
+      });
+
+    return {
+      chapterCode: ch.code,
+      chapterId: ch.id,
+      chapterTitle: formatChapterLabel(ch),
+      color: ch.color,
+      icon: ch.icon,
+      tests: tests.map((t) => ({
+        testCode: t.code,
+        testType: t.testType,
+        lessonCode: t.lessonCode,
+        title: t.title.vi,
+        questionCount: t.questions.length,
+        timeLimitSec: t.timeLimitSec,
+      })),
+    };
+  });
+
+  return c.json({ chapters });
+});
+
+// 7. Danh sách bài tập theo lớp quản lý cho học sinh (có chỉ tiêu pass_score, bắt buộc, trạng thái mở khóa tuần tự)
+chaptersRouter.get('/classes/:classId/my-tasks', requireAuth, async (c) => {
+  const classId = c.req.param('classId');
+  if (!uuidSchema.safeParse(classId).success) {
+    return c.json({ error: 'Mã lớp học không hợp lệ.' }, 400);
+  }
+
+  const user = c.get('user');
+  const classRows = (await sql`
+    SELECT id, teacher_id, name, school_name, school_year
+    FROM classes
+    WHERE id = ${classId}
+    LIMIT 1
+  `) as {
+    id: string;
+    teacher_id: string;
+    name: string;
+    school_name: string | null;
+    school_year: string;
+  }[];
+
+  const cls = classRows[0];
+  if (!cls) {
+    return c.json({ error: 'Không tìm thấy lớp học.' }, 404);
+  }
+
+  const isStaff =
+    user.role === 'admin' || (user.role === 'teacher' && cls.teacher_id === user.id);
+
+  if (!isStaff) {
+    const memberRows = (await sql`
+      SELECT 1 FROM class_members
+      WHERE class_id = ${classId}
+        AND student_id = ${user.id}
+        AND status = 'approved'
+      LIMIT 1
+    `) as Record<string, unknown>[];
+    if (memberRows.length === 0) {
+      return c.json({ error: 'Bạn chưa được duyệt vào lớp học này.' }, 403);
+    }
+  }
+
+  const [unlockStatuses, assignedRows, scoreRows, inProgressRows] = (await Promise.all([
+    isStaff ? Promise.resolve(buildAllUnlockedStatuses()) : getStudentChapterUnlocks(classId, user.id),
+    sql`
+      SELECT chapter_code, test_code, pass_score, is_required, sort_order
+      FROM class_chapter_tests
+      WHERE class_id = ${classId}
+        AND is_active = TRUE
+      ORDER BY sort_order ASC, test_code ASC
+    `,
+    sql`
+      SELECT
+        chapter_code,
+        test_code,
+        MAX(score) AS best_score,
+        COUNT(id) AS attempt_count,
+        MAX(submitted_at) AS last_submitted_at
+      FROM attempts
+      WHERE class_id = ${classId}
+        AND student_id = ${user.id}
+        AND status = 'submitted'
+      GROUP BY chapter_code, test_code
+    `,
+    sql`
+      SELECT test_code, expires_at
+      FROM attempts
+      WHERE class_id = ${classId}
+        AND student_id = ${user.id}
+        AND status = 'in_progress'
+    `,
+  ])) as [
+    Awaited<ReturnType<typeof getStudentChapterUnlocks>>,
+    {
+      chapter_code: string;
+      test_code: string;
+      pass_score: string | number;
+      is_required: boolean;
+      sort_order: number;
+    }[],
+    {
+      chapter_code: string;
+      test_code: string;
+      best_score: string | number | null;
+      attempt_count: string | number;
+      last_submitted_at: string | Date | null;
+    }[],
+    { test_code: string; expires_at: string | Date | null }[],
+  ];
+
+  const summaries = listChapterSummaries();
+  const unlockMap = new Map(unlockStatuses.map((u) => [u.chapterCode, u]));
+
+  const scoreMap = new Map<
+    string,
+    { bestScore: number | null; attemptCount: number; lastSubmittedAt: string | null }
+  >();
+  for (const r of scoreRows) {
+    scoreMap.set(`${r.chapter_code}:${r.test_code}`, {
+      bestScore: r.best_score === null ? null : Number(r.best_score),
+      attemptCount: Number(r.attempt_count || 0),
+      lastSubmittedAt: r.last_submitted_at ? new Date(r.last_submitted_at).toISOString() : null,
+    });
+  }
+
+  const inProgressSet = new Set(inProgressRows.map((r) => r.test_code));
+
+  const assignedByChapter = new Map<string, typeof assignedRows>();
+  for (const row of assignedRows) {
+    const arr = assignedByChapter.get(row.chapter_code);
+    if (arr) arr.push(row);
+    else assignedByChapter.set(row.chapter_code, [row]);
+  }
+
+  const chapters = summaries.map((ch) => {
+    const pubTests = new Map(listPublicTestsForChapter(ch.code).map((t) => [t.code, t]));
+    const st = unlockMap.get(ch.code);
+    const assigned = assignedByChapter.get(ch.code) ?? [];
+
+    const tests = assigned
+      .map((row) => {
+        const pub = pubTests.get(row.test_code);
+        if (!pub) return null;
+        const agg = scoreMap.get(`${ch.code}:${row.test_code}`);
+        const passScore = Number(row.pass_score);
+        const bestScore = agg?.bestScore ?? null;
+        const passed = bestScore !== null && bestScore >= passScore;
+        return {
+          testCode: pub.code,
+          testType: pub.testType,
+          lessonCode: pub.lessonCode,
+          title: pub.title.vi,
+          questionCount: pub.questions.length,
+          timeLimitSec: pub.timeLimitSec,
+          passScore,
+          isRequired: Boolean(row.is_required),
+          sortOrder: Number(row.sort_order),
+          bestScore,
+          attemptCount: agg?.attemptCount ?? 0,
+          passed,
+          inProgress: inProgressSet.has(pub.code),
+          lastSubmittedAt: agg?.lastSubmittedAt ?? null,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    return {
+      chapterCode: ch.code,
+      chapterId: ch.id,
+      chapterTitle: formatChapterLabel(ch),
+      color: ch.color,
+      icon: ch.icon,
+      unlocked: st ? st.unlocked : true,
+      completed: st ? st.completed : false,
+      overrideReason: st ? st.overrideReason : null,
+      requiredCount: st ? st.requiredCount : 0,
+      passedRequiredCount: st ? st.passedRequiredCount : 0,
+      blockingChapterCode: st ? st.blockingChapterCode : null,
+      blockingChapterTitle: st ? st.blockingChapterTitle : null,
+      blockingMissingTests: st ? st.blockingMissingTests : [],
+      tests,
+    };
+  });
+
+  return c.json({
+    classInfo: {
+      id: cls.id,
+      name: cls.name,
+      schoolName: cls.school_name,
+      schoolYear: cls.school_year,
+    },
+    chapters,
   });
 });

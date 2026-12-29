@@ -57,7 +57,7 @@ function route() {
   const raw = location.hash.replace(/^#/, ''); let h = raw.startsWith('/') ? raw.slice(1) : raw.replace(/-/g, '/').replace(/_/g, '.'); if (h === 'home') h = ''; const [p, a] = h.split('/');
   $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.r === (p || 'home') || (p === 'lesson' && x.dataset.r === 'home') || (p === 'ch' && x.dataset.r === 'home') || (p === 'test' && x.dataset.r === 'home') || (p === 'exam' && x.dataset.r === 'exams') || (p === 'thi' && x.dataset.r === 'games') || ((p === 'pisacd' || p === 'pisat' || p === 'pisahs') && x.dataset.r === 'pisa')));
   try {
-    if (!p) pageHome(); else if (p === 'ch') pageChapter(+a); else if (p === 'lesson') pageLesson(a); else if (p === 'test') pageTest(+a); else if (p === 'exams') pageExams(); else if (p === 'exam') pageExam(a);
+    if (!p) pageHome(); else if (p === 'tasks') pageTasks(); else if (p === 'ch') pageChapter(+a); else if (p === 'lesson') pageLesson(a); else if (p === 'test') pageTest(+a); else if (p === 'exams') pageExams(); else if (p === 'exam') pageExam(a);
     else if (p === 'pisa') pagePisa(); else if (p === 'pisacd') pagePisaCd(); else if (p === 'pisat') pagePisaTest(a); else if (p === 'pisahs') pagePisaHs();
     else if (p === 'lab') pageLab(a); else if (p === 'games') pageGames(a); else if (p === 'thi') pageThi(); else if (p === 'progress') pageProgress(); else if (p === 'teacher') pageTeacher(); else pageHome();
   } catch (e) { console.error(e); render(`<div class="card"><h2>Có lỗi xảy ra</h2><pre>${e.message}</pre><a class="btn" href="#/">Về trang chủ</a></div>`); window.__err = e.message; }
@@ -357,10 +357,21 @@ async function loadUnlockStatus(force) {
   }
 }
 
+function syncStudentNavVisibility() {
+  const navTasks = document.getElementById('navTasks');
+  if (!navTasks) return;
+  const user = window.VL11Auth && typeof window.VL11Auth.getUser === 'function'
+    ? window.VL11Auth.getUser()
+    : null;
+  const hide = Boolean(user && (user.role === 'admin' || user.role === 'teacher'));
+  navTasks.style.display = hide ? 'none' : '';
+}
+
 window.addEventListener('vl11:auth-changed', () => {
-  activeClassCache = { userId: null, classId: null, loaded: false };
+  activeClassCache = { userId: null, classId: null, classes: [], loaded: false };
   unlockStatusCache = { classId: null, byCode: new Map(), loaded: false };
   chapterContentCache.clear();
+  syncStudentNavVisibility();
   if (!chaptersReady) return;
   loadUnlockStatus(true).then(() => {
     if (!timerHandle) route();
@@ -566,11 +577,19 @@ async function pageLesson(id) {
   quizWidget($('#quizbox'), L.quizTestCode, quizTest.questions, r => { Store.d.quiz[id] = Math.max(Store.d.quiz[id] || 0, r); if (r >= 4) Store.d.done[id] = true; Store.save(); const m = $('#markdone'); if (Store.d.done[id]) m.textContent = '✓ Đã hoàn thành bài'; }, { chapterCode: c.code });
   $('#markdone').onclick = () => { Store.d.done[id] = true; Store.save(); $('#markdone').textContent = '✓ Đã hoàn thành bài'; };
   $$('.tabs a', app).forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); });
+  try {
+    if (sessionStorage.getItem('vl11_scroll_to') === 's4') {
+      sessionStorage.removeItem('vl11_scroll_to');
+      setTimeout(() => { const el = document.getElementById('s4'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 60);
+    }
+  } catch (_) {}
 }
 
 /* ---------- Lưu nháp 2 lớp, Resume & Chấm điểm máy chủ (Solution 02) ---------- */
 const DRAFT_PREFIX = 'vl11_draft_';
-let activeClassCache = { userId: null, classId: null, loaded: false };
+let activeClassCache = { userId: null, classId: null, classes: [], loaded: false };
+let selectedStudentClassId = null;
+let taskFilter = 'all';
 
 function draftKey(testCode) { return DRAFT_PREFIX + testCode; }
 function readLocalDraft(testCode) {
@@ -592,23 +611,42 @@ function clearLocalDraft(testCode) {
   } catch (_) {}
 }
 
-async function getActiveClassId() {
+async function loadMyClassesList() {
   const user = window.VL11Auth && typeof window.VL11Auth.getUser === 'function'
     ? window.VL11Auth.getUser()
     : null;
-  if (!user) return null;
+  if (!user) return [];
   if (activeClassCache.loaded && activeClassCache.userId === user.id) {
-    return activeClassCache.classId;
+    return activeClassCache.classes || [];
   }
   try {
     const data = await fetchApiJson('/api/attempts/my-classes');
-    const first = data && Array.isArray(data.classes) && data.classes[0];
-    const classId = first ? first.id : null;
-    activeClassCache = { userId: user.id, classId, loaded: true };
-    return classId;
+    const classes = data && Array.isArray(data.classes) ? data.classes : [];
+    const chosenId = (selectedStudentClassId && classes.some(c => c.id === selectedStudentClassId))
+      ? selectedStudentClassId
+      : (classes[0] ? classes[0].id : null);
+    activeClassCache = { userId: user.id, classId: chosenId, classes, loaded: true };
+    return classes;
   } catch (_) {
-    return null;
+    return [];
   }
+}
+
+async function getActiveClassId() {
+  const classes = await loadMyClassesList();
+  if (!classes.length) return null;
+  if (selectedStudentClassId && classes.some(c => c.id === selectedStudentClassId)) {
+    return selectedStudentClassId;
+  }
+  return classes[0].id;
+}
+
+async function getStudentManagedClasses() {
+  const user = window.VL11Auth && typeof window.VL11Auth.getUser === 'function'
+    ? window.VL11Auth.getUser()
+    : null;
+  if (!user || user.role !== 'student') return [];
+  return loadMyClassesList();
 }
 
 function renderTestResultView(c, opts) {
@@ -1031,6 +1069,296 @@ function pageGames(k) {
   <div class="sec-title"><h2>🎲 Trò chơi tổng hợp</h2></div><div class="grid g3">${E.filter(([k, g]) => !g.lesson).map(gcard).join('')}</div>`);
 }
 
+/* ---------- Danh sách bài tập (#/tasks) ---------- */
+function fmtTaskTime(sec) {
+  if (!sec) return '';
+  return ` · ${Math.round(sec / 60)} phút`;
+}
+
+function openTaskTest(chapterId, testType, lessonCode) {
+  if (testType === 'chapter_test') {
+    go(`/test/${chapterId}`);
+    return;
+  }
+  if (lessonCode) {
+    try { sessionStorage.setItem('vl11_scroll_to', 's4'); } catch (_) {}
+    go(`/lesson/${lessonCode}`);
+    return;
+  }
+  go(`/ch/${chapterId}`);
+}
+
+async function pageTasks() {
+  const reqHash = location.hash;
+  renderLoading('Đang tải danh sách bài tập…');
+  const managedClasses = await getStudentManagedClasses();
+  if (location.hash !== reqHash) return;
+
+  if (managedClasses.length > 0) {
+    const activeClassId = (selectedStudentClassId && managedClasses.some(c => c.id === selectedStudentClassId))
+      ? selectedStudentClassId
+      : managedClasses[0].id;
+    selectedStudentClassId = activeClassId;
+    activeClassCache.classId = activeClassId;
+
+    let payload;
+    try {
+      payload = await fetchApiJson(`/api/classes/${encodeURIComponent(activeClassId)}/my-tasks`);
+    } catch (err) {
+      if (location.hash !== reqHash) return;
+      render(`<div class="card"><h2>Không tải được danh sách bài tập</h2><p style="color:var(--bad)">${escH((err && err.message) || err)}</p><a class="btn ghost" href="#/">← Về trang chủ</a></div>`);
+      return;
+    }
+    if (location.hash !== reqHash) return;
+
+    // Đồng bộ trạng thái mở khóa vào cache chung để Trang chủ / Trang chương nhất quán
+    const byCode = new Map();
+    (payload.chapters || []).forEach(ch => byCode.set(ch.chapterCode, ch));
+    unlockStatusCache = { classId: activeClassId, byCode, loaded: true };
+
+    const validFilters = ['all', 'todo', 'done'];
+    if (!validFilters.includes(taskFilter)) taskFilter = 'all';
+
+    renderManagedTasksView(payload, managedClasses);
+    return;
+  }
+
+  let catalog;
+  try {
+    catalog = await fetchApiJson('/api/tasks/catalog');
+  } catch (err) {
+    if (location.hash !== reqHash) return;
+    render(`<div class="card"><h2>Không tải được danh sách bài tập</h2><p style="color:var(--bad)">${escH((err && err.message) || err)}</p><a class="btn ghost" href="#/">← Về trang chủ</a></div>`);
+    return;
+  }
+  if (location.hash !== reqHash) return;
+
+  const validFilters = ['all', 'chapter_test', 'quiz'];
+  if (!validFilters.includes(taskFilter)) taskFilter = 'all';
+
+  renderFreeTasksView(catalog);
+}
+
+function renderManagedTasksView(payload, managedClasses) {
+  const { classInfo, chapters } = payload;
+  const unlockedChapters = chapters.filter(c => c.unlocked).length;
+  const totalReq = chapters.reduce((s, c) => s + (c.requiredCount || 0), 0);
+  const passedReq = chapters.reduce((s, c) => s + (c.passedRequiredCount || 0), 0);
+  const todoCount = chapters.reduce((s, c) => s + c.tests.filter(t => !t.passed).length, 0);
+
+  const classSelectHtml = managedClasses.length > 1
+    ? `<label class="task-class-pick"><span style="font-size:13px;font-weight:700;color:var(--mute)">Lớp:</span><select class="fld" id="taskClassSel" style="padding:6px 10px;width:auto">${managedClasses.map(c => `<option value="${escH(c.id)}" ${c.id === classInfo.id ? 'selected' : ''}>${escH(c.name)} (${escH(c.school_year)})</option>`).join('')}</select></label>`
+    : `<span class="task-pill req">🏫 Lớp ${escH(classInfo.name)} (${escH(classInfo.schoolYear)})</span>`;
+
+  const chapterCardsHtml = chapters.map(ch => {
+    const filteredTests = ch.tests.filter(t => {
+      if (taskFilter === 'todo') return !t.passed;
+      if (taskFilter === 'done') return t.passed;
+      return true;
+    });
+
+    if (taskFilter !== 'all' && filteredTests.length === 0) return '';
+
+    const chStatusBadge = !ch.unlocked
+      ? `<span class="ch-lock-badge">🔒 Chưa mở khóa</span>`
+      : (ch.completed && ch.requiredCount > 0)
+        ? `<span class="ch-done-badge">✅ Đã đạt chỉ tiêu</span>`
+        : ch.overrideReason
+          ? `<span class="ch-override-badge">${ch.overrideReason === 'grandfathered' ? '🔓 Giữ mở cũ' : '🔓 GV đã mở khóa'}</span>`
+          : ch.requiredCount > 0
+            ? `<span class="task-pill muted">Đạt ${ch.passedRequiredCount}/${ch.requiredCount} bài bắt buộc</span>`
+            : `<span class="task-pill muted">Đang mở</span>`;
+
+    let lockNoteHtml = '';
+    if (!ch.unlocked) {
+      const blockingTitle = ch.blockingChapterTitle || 'chương trước';
+      const firstMissing = ch.blockingMissingTests && ch.blockingMissingTests[0];
+      const extraCount = ch.blockingMissingTests && ch.blockingMissingTests.length > 1
+        ? ` (+${ch.blockingMissingTests.length - 1} bài khác)`
+        : '';
+      const msg = firstMissing
+        ? `Cần hoàn thành <b>${escH(blockingTitle)}</b> (còn thiếu: ${escH(formatMissingLine(firstMissing))}${extraCount}).`
+        : `Cần hoàn thành <b>${escH(blockingTitle)}</b> để mở khóa bài tập chương này.`;
+      const jumpBtn = ch.blockingChapterCode
+        ? `<button type="button" class="btn sm ghost" data-jump-ch="${escH(ch.blockingChapterCode)}">↑ Xem ${escH(blockingTitle)}</button>`
+        : '';
+      lockNoteHtml = `<div class="task-lock-note"><span>🔒 ${msg}</span>${jumpBtn}</div>`;
+    }
+
+    const itemsHtml = filteredTests.length
+      ? filteredTests.map((t, idx) => {
+          const typeLabel = t.testType === 'chapter_test' ? 'Kiểm tra chương' : 'Kiểm tra nhanh';
+          const reqBadge = t.isRequired
+            ? `<span class="task-pill req">Bắt buộc</span>`
+            : `<span class="task-pill opt">Tự luyện</span>`;
+          const targetBadge = `<span class="task-pill target">Chỉ tiêu: ≥ ${String(t.passScore).replace('.', ',')} điểm</span>`;
+          const statusBadge = t.inProgress
+            ? `<span class="task-pill wip">⏳ Đang làm dở</span>`
+            : t.passed
+              ? `<span class="task-pill ok">✅ Đạt · ${String(t.bestScore).replace('.', ',')}/10</span>`
+              : t.bestScore !== null
+                ? `<span class="task-pill bad">❌ Chưa đạt · ${String(t.bestScore).replace('.', ',')}/10</span>`
+                : `<span class="task-pill muted">Chưa làm</span>`;
+          const actionHtml = !ch.unlocked
+            ? `<button type="button" class="btn sm task-lock-btn" disabled>🔒 Chưa mở khóa</button>`
+            : `<button type="button" class="btn sm${t.passed ? ' ghost' : ''}" data-open-task="${ch.chapterId}" data-task-type="${escH(t.testType)}" data-task-lesson="${escH(t.lessonCode || '')}">${t.inProgress ? 'Tiếp tục →' : t.passed ? 'Làm lại' : 'Làm bài →'}</button>`;
+
+          return `<div class="task-row${ch.unlocked ? '' : ' is-locked'}">
+            <div class="task-row-main">
+              <div class="task-row-title">
+                <span>${idx + 1}. ${escH(t.title)}</span>
+              </div>
+              <div class="task-row-meta">
+                <span>${typeLabel} · ${t.questionCount} câu${fmtTaskTime(t.timeLimitSec)}</span>
+                ${reqBadge}
+                ${targetBadge}
+              </div>
+            </div>
+            <div class="task-row-right">
+              ${statusBadge}
+              ${actionHtml}
+            </div>
+          </div>`;
+        }).join('')
+      : `<p class="task-empty">${ch.tests.length === 0 ? 'Giáo viên chưa giao bài tập cho chương này.' : 'Không có bài tập khớp bộ lọc.'}</p>`;
+
+    return `<section class="task-ch${ch.unlocked ? '' : ' locked'}" id="task-ch-${escH(ch.chapterCode)}" style="--cc:${escH(ch.color)}">
+      <div class="task-ch-head">
+        <h2>${!ch.unlocked ? '🔒 ' : ''}${ch.icon} ${escH(ch.chapterTitle)}</h2>
+        <div class="ch-status-row">${chStatusBadge}</div>
+      </div>
+      ${lockNoteHtml}
+      <div class="task-items">${itemsHtml}</div>
+    </section>`;
+  }).filter(Boolean).join('');
+
+  render(`<div class="crumb"><a href="#/">Trang chủ</a> › Danh sách bài tập</div>
+  <section class="task-hero">
+    <div class="task-hero-top">
+      <div>
+        <h1>📋 Danh sách bài tập</h1>
+        <p>Hoàn thành các bài <b>Bắt buộc</b> đạt chỉ tiêu điểm số ở chương trước để tự động mở khóa bài tập chương tiếp theo.</p>
+      </div>
+      <div>${classSelectHtml}</div>
+    </div>
+    <div class="task-stats">
+      <span class="task-pill muted">Chương đã mở: ${unlockedChapters}/${chapters.length}</span>
+      <span class="task-pill ok">Bài bắt buộc đạt: ${passedReq}/${totalReq}</span>
+      <span class="task-pill wip">Còn cần đạt: ${todoCount} bài</span>
+    </div>
+    <div class="task-filters">
+      <button type="button" class="task-filter-btn${taskFilter === 'all' ? ' active' : ''}" data-tfilter="all">Tất cả</button>
+      <button type="button" class="task-filter-btn${taskFilter === 'todo' ? ' active' : ''}" data-tfilter="todo">Cần làm (${todoCount})</button>
+      <button type="button" class="task-filter-btn${taskFilter === 'done' ? ' active' : ''}" data-tfilter="done">Đã đạt</button>
+    </div>
+  </section>
+  <div class="task-ch-list">${chapterCardsHtml || '<div class="card"><p style="margin:0;color:var(--mute)">Không có bài tập nào khớp bộ lọc hiện tại.</p></div>'}</div>`);
+
+  const clsSel = document.getElementById('taskClassSel');
+  if (clsSel) {
+    clsSel.onchange = () => {
+      selectedStudentClassId = clsSel.value;
+      activeClassCache.classId = clsSel.value;
+      unlockStatusCache = { classId: null, byCode: new Map(), loaded: false };
+      pageTasks();
+    };
+  }
+  app.querySelectorAll('[data-tfilter]').forEach(btn => {
+    btn.onclick = () => {
+      taskFilter = btn.dataset.tfilter;
+      renderManagedTasksView(payload, managedClasses);
+    };
+  });
+  app.querySelectorAll('[data-jump-ch]').forEach(btn => {
+    btn.onclick = () => {
+      const target = document.getElementById(`task-ch-${btn.dataset.jumpCh}`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+  app.querySelectorAll('[data-open-task]').forEach(btn => {
+    btn.onclick = () => openTaskTest(+btn.dataset.openTask, btn.dataset.taskType, btn.dataset.taskLesson);
+  });
+}
+
+function renderFreeTasksView(catalog) {
+  const chapters = (catalog && catalog.chapters) || [];
+  const totalTests = chapters.reduce((s, c) => s + c.tests.length, 0);
+
+  const chapterCardsHtml = chapters.map(ch => {
+    const filteredTests = ch.tests.filter(t => {
+      if (taskFilter === 'chapter_test') return t.testType === 'chapter_test';
+      if (taskFilter === 'quiz') return t.testType === 'quiz';
+      return true;
+    });
+    if (filteredTests.length === 0) return '';
+
+    const chBest = Store.d.tests
+      .filter(t => t.ch === ch.chapterId)
+      .reduce((max, t) => Math.max(max, Number(t.score || 0)), -1);
+
+    const itemsHtml = filteredTests.map((t, idx) => {
+      const typeLabel = t.testType === 'chapter_test' ? 'Kiểm tra chương' : 'Kiểm tra nhanh';
+      let localScoreBadge = '';
+      if (t.testType === 'chapter_test' && chBest >= 0) {
+        localScoreBadge = `<span class="task-pill muted">Tự luyện gần nhất: ${String(chBest).replace('.', ',')}/10</span>`;
+      } else if (t.testType === 'quiz' && t.lessonCode && Store.d.quiz[t.lessonCode] !== undefined) {
+        localScoreBadge = `<span class="task-pill muted">Đã làm: ${Store.d.quiz[t.lessonCode]}/5</span>`;
+      }
+      return `<div class="task-row">
+        <div class="task-row-main">
+          <div class="task-row-title"><span>${idx + 1}. ${escH(t.title)}</span></div>
+          <div class="task-row-meta">
+            <span>${typeLabel} · ${t.questionCount} câu${fmtTaskTime(t.timeLimitSec)}</span>
+          </div>
+        </div>
+        <div class="task-row-right">
+          ${localScoreBadge}
+          <button type="button" class="btn sm" data-open-task="${ch.chapterId}" data-task-type="${escH(t.testType)}" data-task-lesson="${escH(t.lessonCode || '')}">Làm bài →</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<section class="task-ch" style="--cc:${escH(ch.color)}">
+      <div class="task-ch-head">
+        <h2>${ch.icon} ${escH(ch.chapterTitle)}</h2>
+        <span class="task-pill muted">${filteredTests.length} bài tập</span>
+      </div>
+      <div class="task-items">${itemsHtml}</div>
+    </section>`;
+  }).filter(Boolean).join('');
+
+  render(`<div class="crumb"><a href="#/">Trang chủ</a> › Danh sách bài tập</div>
+  <section class="task-hero">
+    <div class="task-hero-top">
+      <div>
+        <h1>📋 Danh sách bài tập</h1>
+        <p>Em đang học ở chế độ <b>Học sinh tự do</b> — có thể tự do mở và làm bài tập ở tất cả các chương mà không bị giới hạn thứ tự hay chỉ tiêu điểm số.</p>
+      </div>
+      <span class="task-pill opt">Học sinh tự do</span>
+    </div>
+    <div class="task-stats">
+      <span class="task-pill muted">${chapters.length} chương / chuyên đề</span>
+      <span class="task-pill muted">${totalTests} bài tập mở tự do</span>
+    </div>
+    <div class="task-filters">
+      <button type="button" class="task-filter-btn${taskFilter === 'all' ? ' active' : ''}" data-tfilter="all">Tất cả</button>
+      <button type="button" class="task-filter-btn${taskFilter === 'chapter_test' ? ' active' : ''}" data-tfilter="chapter_test">Kiểm tra chương</button>
+      <button type="button" class="task-filter-btn${taskFilter === 'quiz' ? ' active' : ''}" data-tfilter="quiz">Kiểm tra nhanh</button>
+    </div>
+  </section>
+  <div class="task-ch-list">${chapterCardsHtml}</div>`);
+
+  app.querySelectorAll('[data-tfilter]').forEach(btn => {
+    btn.onclick = () => {
+      taskFilter = btn.dataset.tfilter;
+      renderFreeTasksView(catalog);
+    };
+  });
+  app.querySelectorAll('[data-open-task]').forEach(btn => {
+    btn.onclick = () => openTaskTest(+btn.dataset.openTask, btn.dataset.taskType, btn.dataset.taskLesson);
+  });
+}
+
 /* ---------- Kết quả ---------- */
 function pageProgress() {
   const rows = allLessons();
@@ -1054,8 +1382,8 @@ function pageProgress() {
   renderLoading('Đang tải danh mục bài học…');
   const startApp = () => {
     const authReady = (window.VL11Auth && typeof window.VL11Auth.refresh === 'function')
-      ? window.VL11Auth.refresh().then(() => loadUnlockStatus(true)).catch(() => {})
-      : Promise.resolve();
+      ? window.VL11Auth.refresh().then(() => { syncStudentNavVisibility(); return loadUnlockStatus(true); }).catch(() => { syncStudentNavVisibility(); })
+      : Promise.resolve().then(syncStudentNavVisibility);
     Promise.all([loadChapters(), authReady])
       .then(() => route())
       .catch(err => {

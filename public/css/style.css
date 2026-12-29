@@ -282,3 +282,51 @@ body:has(.modal.gate){overflow:hidden}
 .locked-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
 .unlock-banner{background:var(--okbg);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok);border-radius:12px;padding:14px 16px;margin:14px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .unlock-banner b{color:var(--ink)}
+
+/* Danh sách bài tập (#/tasks) */
+.task-hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0 18px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.task-hero-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.task-hero h1{margin:0;font-size:24px}
+.task-hero p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
+.task-class-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.task-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.task-filter-btn{border:1px solid var(--line);background:var(--bg);color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:6px 13px;border-radius:99px;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.task-filter-btn:hover{border-color:var(--brand);color:var(--brand)}
+.task-filter-btn.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+.task-ch-list{display:flex;flex-direction:column;gap:14px}
+.task-ch{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--cc,var(--brand));border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.task-ch.locked{border-top-color:var(--line);opacity:.88}
+.task-ch-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.task-ch-head h2{margin:0;font-size:16px}
+.task-lock-note{padding:10px 16px;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+[data-theme=dark] .task-lock-note{background:rgba(245,158,11,.14);border-bottom-color:rgba(245,158,11,.3);color:#fcd34d}
+
+.task-items{display:flex;flex-direction:column}
+.task-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.task-row:last-child{border-bottom:0}
+.task-row.is-locked{background:color-mix(in srgb,var(--bg) 65%,transparent);color:var(--mute)}
+.task-row-main{min-width:0;flex:1}
+.task-row-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.task-row.is-locked .task-row-title{color:var(--mute)}
+.task-row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:5px;font-size:12.5px;color:var(--mute)}
+.task-row-right{display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
+
+.task-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.task-pill.muted{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.task-pill.req{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.task-pill.opt{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.task-pill.target{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+[data-theme=dark] .task-pill.target{background:rgba(59,130,246,.16);color:#93c5fd;border-color:rgba(59,130,246,.32)}
+.task-pill.ok{background:var(--okbg);color:var(--ok)}
+.task-pill.bad{background:var(--badbg);color:var(--bad)}
+.task-pill.wip{background:#fef3c7;color:#92400e}
+[data-theme=dark] .task-pill.wip{background:rgba(245,158,11,.18);color:#fcd34d}
+.task-empty{padding:14px 16px;font-size:13.5px;color:var(--mute);margin:0}
+.btn.task-lock-btn,.btn.task-lock-btn:hover{background:var(--bg);color:var(--mute);border:1px solid var(--line);cursor:not-allowed;opacity:.85;transform:none}
+
+@media (max-width: 700px){
+  .task-row{flex-direction:column;align-items:flex-start}
+  .task-row-right{width:100%;justify-content:space-between}
+}
