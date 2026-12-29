@@ -638,32 +638,39 @@ function openAddTeacherModal() {
 }
 
 /* ---------- 2. (Giáo viên) Danh sách lớp & Duyệt học sinh ---------- */
-function fitTextarea(el) {
-  if (!el) return;
-  el.style.height = 'auto';
-  el.style.height = `${el.scrollHeight + 2}px`;
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (_) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
-
-window.addEventListener('resize', () => {
-  const ta = document.getElementById('mInviteTemplate');
-  if (ta) fitTextarea(ta);
-});
 
 function renderClassesTab() {
   const selectedClass = state.classes.find(c => c.id === state.selectedClassId) || null;
 
-  const classListHtml = state.classes.length
+  const classBarHtml = state.classes.length
     ? state.classes.map(cl => `
-      <button type="button" class="m-class-item ${cl.id === state.selectedClassId ? 'active' : ''}" data-select-class="${cl.id}">
-        <div class="m-class-item-top">
-          <span>${esc(cl.name)}</span>
-          ${cl.pendingCount > 0 ? `<span class="m-badge warn">${cl.pendingCount} chờ</span>` : `<span class="m-badge ok">${cl.approvedCount} HS</span>`}
-        </div>
-        <div class="m-class-item-meta">${esc(cl.schoolYear)}${cl.schoolName ? ' · ' + esc(cl.schoolName) : ''}${cl.teacherId !== state.user.id && (cl.teacherName || cl.teacherEmail) ? ' · GV: ' + esc(cl.teacherName || cl.teacherEmail) : ''}</div>
+      <button type="button" class="m-class-pill ${cl.id === state.selectedClassId ? 'active' : ''}" data-select-class="${cl.id}">
+        <span>${esc(cl.name)}</span>
+        ${cl.pendingCount > 0 ? `<span class="m-badge warn">${cl.pendingCount} chờ</span>` : `<span class="m-badge ok">${cl.approvedCount} HS</span>`}
       </button>`).join('')
-    : `<div class="m-card m-empty">Chưa có lớp nào. Bấm <b>+ Tạo lớp mới</b> để bắt đầu.</div>`;
+    : `<div class="m-card m-empty" style="width:100%">Chưa có lớp nào. Bấm <b>+ Tạo lớp mới</b> để bắt đầu.</div>`;
 
-  let detailHtml = `<div class="m-card m-empty">Chọn một lớp bên trái (hoặc tạo lớp mới) để lấy link đăng ký và duyệt học sinh.</div>`;
+  let detailHtml = `<div class="m-card m-empty">Chọn một lớp ở phía trên (hoặc tạo lớp mới) để lấy link đăng ký và duyệt học sinh.</div>`;
 
   if (selectedClass) {
     const counts = {
@@ -728,13 +735,7 @@ function renderClassesTab() {
         <div class="m-invite-box">
           <input class="m-invite-url" id="mInviteUrl" readonly value="${esc(fullInviteUrl)}">
           <button type="button" class="m-btn sm" id="mCopyInvite">Sao chép link</button>
-        </div>
-        <div class="m-template-box">
-          <div class="m-template-head">
-            <label for="mInviteTemplate"><b>Tin nhắn mẫu gửi học sinh</b></label>
-            <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Sao chép tin nhắn</button>
-          </div>
-          <textarea class="m-template-text" id="mInviteTemplate" readonly rows="4">${esc(inviteTemplate)}</textarea>
+          <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Sao chép tin nhắn mẫu</button>
         </div>
         <p style="margin:8px 0 0;color:var(--m-muted);font-size:12.5px">Học sinh mở link, đăng nhập Google, tự nhập <b>Họ tên</b> và <b>SĐT</b> rồi chờ bạn duyệt ở danh sách bên dưới.</p>
       </div>
@@ -768,10 +769,8 @@ function renderClassesTab() {
         <button type="button" class="m-btn" id="mCreateClass">+ Tạo lớp mới</button>
       </div>
     </div>
-    <div class="m-class-split">
-      <div class="m-class-list">${classListHtml}</div>
-      <div>${detailHtml}</div>
-    </div>
+    <div class="m-class-bar">${classBarHtml}</div>
+    <div id="mClassDetail">${detailHtml}</div>
   `);
 
   document.getElementById('mCreateClass').onclick = openCreateClassModal;
@@ -781,7 +780,7 @@ function renderClassesTab() {
       if (btn.dataset.selectClass === state.selectedClassId) return;
       state.selectedClassId = btn.dataset.selectClass;
       root.querySelectorAll('[data-select-class]').forEach(b => b.classList.toggle('active', b === btn));
-      root.querySelector('.m-class-split > div:last-child')?.classList.add('m-panel-busy');
+      document.getElementById('mClassDetail')?.classList.add('m-panel-busy');
       await loadMembers(state.selectedClassId);
       renderClassesTab();
     };
@@ -789,20 +788,18 @@ function renderClassesTab() {
 
   if (!selectedClass) return;
 
-  fitTextarea(document.getElementById('mInviteTemplate'));
-
   document.getElementById('mCopyInvite').onclick = async () => {
     const input = document.getElementById('mInviteUrl');
-    input.select();
-    try { await navigator.clipboard.writeText(input.value); } catch (_) { document.execCommand('copy'); }
+    await copyText(input.value);
     toast('Đã sao chép link đăng ký lớp.');
   };
 
   document.getElementById('mCopyTemplate').onclick = async () => {
-    const ta = document.getElementById('mInviteTemplate');
-    ta.select();
-    try { await navigator.clipboard.writeText(ta.value); } catch (_) { document.execCommand('copy'); }
-    toast('Đã sao chép tin nhắn mẫu.');
+    const fullInviteUrl = `${location.origin}/join/${selectedClass.inviteToken}`;
+    const schoolSuffix = selectedClass.schoolName ? ` - ${selectedClass.schoolName}` : '';
+    const inviteTemplate = `Chào các em, đây là link đăng ký vào lớp ${selectedClass.name} (năm học ${selectedClass.schoolYear}${schoolSuffix}):\n${fullInviteUrl}\n\nCác em bấm vào link, đăng nhập bằng tài khoản Google của mình, sau đó điền đầy đủ Họ và tên có dấu và Số điện thoại để thầy/cô duyệt vào lớp nhé!`;
+    await copyText(inviteTemplate);
+    toast('Đã sao chép tin nhắn mẫu gửi học sinh.');
   };
 
   document.getElementById('mToggleInvite').onclick = e => {

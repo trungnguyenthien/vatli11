@@ -506,6 +506,40 @@ a:hover { text-decoration: underline; }
   margin-top: 4px;
 }
 
+.m-class-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.m-class-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--m-line-strong);
+  border-radius: 8px;
+  background: var(--m-surface);
+  color: var(--m-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--m-shadow);
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.m-class-pill:hover { border-color: var(--m-accent); }
+.m-class-pill.active {
+  border-color: var(--m-accent);
+  background: var(--m-accent);
+  color: #fff;
+}
+.m-class-pill.active .m-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
 .m-invite-box {
   display: flex;
   flex-wrap: wrap;
