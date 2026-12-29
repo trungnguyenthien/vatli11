@@ -42,6 +42,7 @@ const state = {
   assignmentSourceClassId: null,
   assignmentDirty: false,
   assignmentTests: [],
+  progressOverview: null,
   progressData: null,
   progressSearch: '',
   progressFilter: 'all',
@@ -76,18 +77,71 @@ function toast(msg, kind = 'ok') {
   setTimeout(() => el.remove(), 3200);
 }
 
+let pendingRequests = 0;
+let tabSwitchSeq = 0;
+
+function ensureGlobalLoader() {
+  let bar = document.getElementById('mTopLoader');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'mTopLoader';
+    bar.className = 'm-top-loader';
+    bar.innerHTML = '<div class="m-top-loader-bar"></div>';
+    document.body.appendChild(bar);
+  }
+  let pill = document.getElementById('mGlobalLoading');
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.id = 'mGlobalLoading';
+    pill.className = 'm-global-pill';
+    pill.setAttribute('role', 'status');
+    pill.setAttribute('aria-live', 'polite');
+    pill.innerHTML = '<span class="m-spinner"></span><span>Đang tải…</span>';
+    document.body.appendChild(pill);
+  }
+  return { bar, pill };
+}
+
+function setGlobalLoading(delta) {
+  pendingRequests = Math.max(0, pendingRequests + delta);
+  const { bar, pill } = ensureGlobalLoader();
+  const active = pendingRequests > 0;
+  bar.classList.toggle('active', active);
+  pill.classList.toggle('active', active);
+}
+
+async function withButtonLoading(btn, loadingText, asyncFn) {
+  if (!btn || btn.disabled) return;
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="m-spinner"></span> ${esc(loadingText)}`;
+  try {
+    return await asyncFn();
+  } finally {
+    if (btn.isConnected) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
 async function apiJson(url, opts = {}) {
-  const res = await fetch(url, {
-    credentials: 'include',
-    headers: {
-      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(opts.headers || {})
-    },
-    ...opts
-  });
-  let data = null;
-  try { data = await res.json(); } catch (_) {}
-  return { ok: res.ok, status: res.status, data };
+  setGlobalLoading(1);
+  try {
+    const res = await fetch(url, {
+      credentials: 'include',
+      headers: {
+        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(opts.headers || {})
+      },
+      ...opts
+    });
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, data };
+  } finally {
+    setGlobalLoading(-1);
+  }
 }
 
 let gsiPromise = null;
@@ -282,9 +336,11 @@ function renderShell(mainHtml) {
     else document.documentElement.dataset.theme = 'dark';
     localStorage.setItem('vl_theme', isDark ? 'light' : 'dark');
   };
-  document.getElementById('mLogoutBtn').onclick = async () => {
-    await apiJson('/api/auth/logout', { method: 'POST' });
-    init();
+  document.getElementById('mLogoutBtn').onclick = e => {
+    withButtonLoading(e.currentTarget, 'Đang thoát…', async () => {
+      await apiJson('/api/auth/logout', { method: 'POST' });
+      init();
+    });
   };
   root.querySelectorAll('[data-tab]').forEach(btn => {
     btn.onclick = () => switchTab(btn.dataset.tab);
@@ -292,8 +348,10 @@ function renderShell(mainHtml) {
 }
 
 async function switchTab(tab) {
+  const seq = ++tabSwitchSeq;
   state.tab = tab;
   state.drawerOpen = false;
+  renderShell(`<div class="m-loading-panel"><span class="m-spinner lg"></span><div>Đang tải dữ liệu…</div></div>`);
   if (tab === 'teachers') await loadTeachers();
   if (tab === 'classes') {
     await loadClasses();
@@ -304,10 +362,10 @@ async function switchTab(tab) {
     if (state.selectedClassId) await loadAssignments();
   }
   if (tab === 'progress') {
-    await loadClasses();
+    await Promise.all([loadClasses(), loadProgressOverview()]);
     if (state.selectedClassId) await loadProgress();
   }
-  renderActiveTab();
+  if (seq === tabSwitchSeq) renderActiveTab();
 }
 
 function renderActiveTab() {
@@ -377,6 +435,15 @@ async function loadAssignments(sourceClassId) {
     state.assignmentDirty = false;
   } else {
     toast(res.data?.error || 'Không tải được cấu hình giao bài.', 'bad');
+  }
+}
+
+async function loadProgressOverview() {
+  const res = await apiJson('/api/classes/progress-overview');
+  if (res.ok && res.data) {
+    state.progressOverview = res.data;
+  } else {
+    toast(res.data?.error || 'Không tải được bảng tổng quan tiến độ.', 'bad');
   }
 }
 
@@ -477,31 +544,35 @@ function renderTeachersTab() {
           <button type="button" class="m-btn warn" id="mConfirm">Tạm gỡ quyền</button>
         </div>`);
       m.querySelector('#mCancel').onclick = closeModal;
-      m.querySelector('#mConfirm').onclick = async () => {
-        const res = await apiJson(`/api/admin/teachers/${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ action: 'revoke' })
+      m.querySelector('#mConfirm').onclick = e => {
+        withButtonLoading(e.currentTarget, 'Đang gỡ…', async () => {
+          const res = await apiJson(`/api/admin/teachers/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ action: 'revoke' })
+          });
+          if (!res.ok) return toast(res.data?.error || 'Không thực hiện được.', 'bad');
+          closeModal();
+          toast('Đã tạm gỡ quyền giáo viên (dữ liệu được giữ nguyên).');
+          await loadTeachers();
+          renderTeachersTab();
         });
-        if (!res.ok) return toast(res.data?.error || 'Không thực hiện được.', 'bad');
-        closeModal();
-        toast('Đã tạm gỡ quyền giáo viên (dữ liệu được giữ nguyên).');
-        await loadTeachers();
-        renderTeachersTab();
       };
     };
   });
 
   root.querySelectorAll('[data-teacher-restore]').forEach(btn => {
-    btn.onclick = async () => {
+    btn.onclick = () => {
       const id = btn.dataset.teacherRestore;
-      const res = await apiJson(`/api/admin/teachers/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'restore' })
+      withButtonLoading(btn, 'Đang khôi phục…', async () => {
+        const res = await apiJson(`/api/admin/teachers/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'restore' })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không khôi phục được.', 'bad');
+        toast('Đã khôi phục quyền giáo viên.');
+        await loadTeachers();
+        renderTeachersTab();
       });
-      if (!res.ok) return toast(res.data?.error || 'Không khôi phục được.', 'bad');
-      toast('Đã khôi phục quyền giáo viên.');
-      await loadTeachers();
-      renderTeachersTab();
     };
   });
 }
@@ -533,9 +604,9 @@ function openAddTeacherModal() {
     submittingTeacher = true;
     const form = e.target;
     const submitBtn = form.querySelector('button[type="submit"]');
-    const origText = submitBtn.textContent;
+    const origHtml = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Đang lưu…';
+    submitBtn.innerHTML = `<span class="m-spinner"></span> Đang lưu…`;
     const errEl = m.querySelector('#tErr');
     errEl.textContent = '';
     try {
@@ -559,7 +630,7 @@ function openAddTeacherModal() {
       submittingTeacher = false;
       if (submitBtn.isConnected) {
         submitBtn.disabled = false;
-        submitBtn.textContent = origText;
+        submitBtn.innerHTML = origHtml;
       }
     }
   };
@@ -706,7 +777,10 @@ function renderClassesTab() {
 
   root.querySelectorAll('[data-select-class]').forEach(btn => {
     btn.onclick = async () => {
+      if (btn.dataset.selectClass === state.selectedClassId) return;
       state.selectedClassId = btn.dataset.selectClass;
+      root.querySelectorAll('[data-select-class]').forEach(b => b.classList.toggle('active', b === btn));
+      root.querySelector('.m-class-split > div:last-child')?.classList.add('m-panel-busy');
       await loadMembers(state.selectedClassId);
       renderClassesTab();
     };
@@ -730,15 +804,17 @@ function renderClassesTab() {
     toast('Đã sao chép tin nhắn mẫu.');
   };
 
-  document.getElementById('mToggleInvite').onclick = async () => {
-    const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ inviteOpen: !selectedClass.inviteOpen })
+  document.getElementById('mToggleInvite').onclick = e => {
+    withButtonLoading(e.currentTarget, 'Đang cập nhật…', async () => {
+      const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ inviteOpen: !selectedClass.inviteOpen })
+      });
+      if (!res.ok) return toast(res.data?.error || 'Không cập nhật được.', 'bad');
+      toast(selectedClass.inviteOpen ? 'Đã tạm khóa link đăng ký.' : 'Đã mở lại link đăng ký.');
+      await loadClasses();
+      renderClassesTab();
     });
-    if (!res.ok) return toast(res.data?.error || 'Không cập nhật được.', 'bad');
-    toast(selectedClass.inviteOpen ? 'Đã tạm khóa link đăng ký.' : 'Đã mở lại link đăng ký.');
-    await loadClasses();
-    renderClassesTab();
   };
 
   document.getElementById('mRegenInvite').onclick = () => {
@@ -749,13 +825,15 @@ function renderClassesTab() {
         <button type="button" class="m-btn" id="rOk">Tạo link mới</button>
       </div>`);
     m.querySelector('#rCancel').onclick = closeModal;
-    m.querySelector('#rOk').onclick = async () => {
-      const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/regenerate-invite`, { method: 'POST' });
-      if (!res.ok) return toast(res.data?.error || 'Không tạo được link mới.', 'bad');
-      closeModal();
-      toast('Đã tạo link đăng ký mới.');
-      await loadClasses();
-      renderClassesTab();
+    m.querySelector('#rOk').onclick = e => {
+      withButtonLoading(e.currentTarget, 'Đang tạo…', async () => {
+        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/regenerate-invite`, { method: 'POST' });
+        if (!res.ok) return toast(res.data?.error || 'Không tạo được link mới.', 'bad');
+        closeModal();
+        toast('Đã tạo link đăng ký mới.');
+        await loadClasses();
+        renderClassesTab();
+      });
     };
   };
 
@@ -769,23 +847,18 @@ function renderClassesTab() {
           <button type="button" class="m-btn danger" id="dOk">Xóa lớp</button>
         </div>`);
       m.querySelector('#dCancel').onclick = closeModal;
-      m.querySelector('#dOk').onclick = async () => {
-        const okBtn = m.querySelector('#dOk');
-        okBtn.disabled = true;
-        okBtn.textContent = 'Đang xóa…';
-        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, { method: 'DELETE' });
-        if (!res.ok) {
-          okBtn.disabled = false;
-          okBtn.textContent = 'Xóa lớp';
-          return toast(res.data?.error || 'Không xóa được lớp.', 'bad');
-        }
-        closeModal();
-        toast(`Đã xóa lớp ${selectedClass.name}.`);
-        state.selectedClassId = null;
-        await loadClasses();
-        if (state.selectedClassId) await loadMembers(state.selectedClassId);
-        else state.members = [];
-        renderClassesTab();
+      m.querySelector('#dOk').onclick = e => {
+        withButtonLoading(e.currentTarget, 'Đang xóa…', async () => {
+          const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, { method: 'DELETE' });
+          if (!res.ok) return toast(res.data?.error || 'Không xóa được lớp.', 'bad');
+          closeModal();
+          toast(`Đã xóa lớp ${selectedClass.name}.`);
+          state.selectedClassId = null;
+          await loadClasses();
+          if (state.selectedClassId) await loadMembers(state.selectedClassId);
+          else state.members = [];
+          renderClassesTab();
+        });
       };
     };
   }
@@ -798,16 +871,18 @@ function renderClassesTab() {
   });
 
   root.querySelectorAll('[data-approve]').forEach(btn => {
-    btn.onclick = async () => {
+    btn.onclick = () => {
       const id = btn.dataset.approve;
-      const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'approve' })
+      withButtonLoading(btn, 'Đang duyệt…', async () => {
+        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'approve' })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không duyệt được.', 'bad');
+        toast('Đã cho học sinh vào lớp.');
+        await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
+        renderClassesTab();
       });
-      if (!res.ok) return toast(res.data?.error || 'Không duyệt được.', 'bad');
-      toast('Đã cho học sinh vào lớp.');
-      await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
-      renderClassesTab();
     };
   });
 
@@ -829,21 +904,25 @@ function renderClassesTab() {
           </div>
         </form>`);
       m.querySelector('#revCancel').onclick = closeModal;
-      m.querySelector('#mRevForm').onsubmit = async e => {
+      m.querySelector('#mRevForm').onsubmit = e => {
         e.preventDefault();
-        const note = e.target.elements.note.value.trim();
-        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ action: 'request_revision', revisionNote: note })
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const note = form.elements.note.value.trim();
+        withButtonLoading(submitBtn, 'Đang gửi…', async () => {
+          const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ action: 'request_revision', revisionNote: note })
+          });
+          if (!res.ok) {
+            m.querySelector('#revErr').textContent = res.data?.error || 'Không gửi được.';
+            return;
+          }
+          closeModal();
+          toast('Đã gửi yêu cầu bổ sung cho học sinh.');
+          await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
+          renderClassesTab();
         });
-        if (!res.ok) {
-          m.querySelector('#revErr').textContent = res.data?.error || 'Không gửi được.';
-          return;
-        }
-        closeModal();
-        toast('Đã gửi yêu cầu bổ sung cho học sinh.');
-        await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
-        renderClassesTab();
       };
     };
   });
@@ -859,16 +938,18 @@ function renderClassesTab() {
           <button type="button" class="m-btn danger" id="rmOk">Gỡ khỏi lớp</button>
         </div>`);
       m.querySelector('#rmCancel').onclick = closeModal;
-      m.querySelector('#rmOk').onclick = async () => {
-        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ action: 'remove' })
+      m.querySelector('#rmOk').onclick = e => {
+        withButtonLoading(e.currentTarget, 'Đang gỡ…', async () => {
+          const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/members/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ action: 'remove' })
+          });
+          if (!res.ok) return toast(res.data?.error || 'Không gỡ được.', 'bad');
+          closeModal();
+          toast('Đã gỡ học sinh khỏi lớp.');
+          await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
+          renderClassesTab();
         });
-        if (!res.ok) return toast(res.data?.error || 'Không gỡ được.', 'bad');
-        closeModal();
-        toast('Đã gỡ học sinh khỏi lớp.');
-        await Promise.all([loadClasses(), loadMembers(selectedClass.id)]);
-        renderClassesTab();
       };
     };
   });
@@ -916,9 +997,9 @@ function openCreateClassModal() {
     creatingClass = true;
     const form = e.target;
     const submitBtn = form.querySelector('button[type="submit"]');
-    const origText = submitBtn.textContent;
+    const origHtml = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Đang tạo…';
+    submitBtn.innerHTML = `<span class="m-spinner"></span> Đang tạo…`;
     const errEl = m.querySelector('#cErr');
     errEl.textContent = '';
     try {
@@ -946,7 +1027,7 @@ function openCreateClassModal() {
       creatingClass = false;
       if (submitBtn.isConnected) {
         submitBtn.disabled = false;
-        submitBtn.textContent = origText;
+        submitBtn.innerHTML = origHtml;
       }
     }
   };
@@ -1138,6 +1219,7 @@ function renderAssignmentsTab() {
         const onlyId = state.assignmentClassIds[0];
         state.selectedClassId = onlyId;
         if (prevCount === 0 || (!state.assignmentDirty && onlyId !== state.assignmentSourceClassId)) {
+          root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
           await loadAssignments(onlyId);
         }
       }
@@ -1151,6 +1233,7 @@ function renderAssignmentsTab() {
       syncAssignmentsFromDom();
       state.assignmentClassIds = state.classes.map(c => c.id);
       if (!state.assignmentSourceClassId && state.classes[0]) {
+        root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
         await loadAssignments(state.classes[0].id);
       }
       renderAssignmentsTab();
@@ -1171,6 +1254,7 @@ function renderAssignmentsTab() {
   const templateSel = document.getElementById('mAssignTemplateSel');
   if (templateSel) {
     templateSel.onchange = async e => {
+      root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
       await loadAssignments(e.target.value);
       renderAssignmentsTab();
     };
@@ -1182,6 +1266,8 @@ function renderAssignmentsTab() {
       const code = btn.dataset.assignChapter;
       if (code === state.selectedChapterCode) return;
       state.selectedChapterCode = code;
+      root.querySelectorAll('[data-assign-chapter]').forEach(b => b.classList.toggle('active', b === btn));
+      root.querySelector('.m-assign-right')?.classList.add('m-panel-busy');
       await loadAssignments();
       renderAssignmentsTab();
     };
@@ -1300,9 +1386,9 @@ function renderAssignmentsTab() {
     }));
 
     isSaving = true;
-    const origText = saveBtn.textContent;
+    const origHtml = saveBtn.innerHTML;
     saveBtn.disabled = true;
-    saveBtn.textContent = 'Đang lưu…';
+    saveBtn.innerHTML = `<span class="m-spinner"></span> Đang lưu…`;
     try {
       const res = await apiJson(`/api/classes/bulk/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`, {
         method: 'PUT',
@@ -1321,7 +1407,7 @@ function renderAssignmentsTab() {
       isSaving = false;
       if (saveBtn.isConnected) {
         saveBtn.disabled = state.assignmentClassIds.length === 0;
-        saveBtn.textContent = origText;
+        saveBtn.innerHTML = origHtml;
       }
     }
   };
@@ -1378,21 +1464,42 @@ function renderProgressTab() {
     return r.fullName.toLowerCase().includes(q) || r.email.toLowerCase().includes(q);
   });
 
-  const classListHtml = state.classes.map(cl => {
-    const active = cl.id === state.selectedClassId;
-    return `<button type="button" class="m-prog-class-btn ${active ? 'active' : ''}" data-prog-class="${cl.id}">
-      <div class="m-class-check-body">
-        <div class="m-class-check-name">${esc(cl.name)}</div>
-        <div class="m-class-check-meta">${esc(cl.schoolYear)}${cl.schoolName ? ` · ${esc(cl.schoolName)}` : ''}</div>
-      </div>
-      <span class="m-badge ok">${cl.approvedCount} HS</span>
-    </button>`;
-  }).join('');
+  const ov = state.progressOverview;
+  const ovClasses = ov?.classes?.length ? ov.classes : state.classes;
+  const ovChapters = ov?.chapters?.length
+    ? ov.chapters
+    : state.chapters.map(ch => ({ code: ch.code, title: chapterLabel(ch) }));
+  const ovCells = ov?.cells || {};
 
-  const chapterListHtml = state.chapters.map(ch => `
-    <button type="button" class="m-chapter-btn ${ch.code === state.selectedChapterCode ? 'active' : ''}" data-prog-chapter="${esc(ch.code)}">
-      ${esc(chapterLabel(ch))}
-    </button>`).join('');
+  const ovHeadCols = ovClasses.map(cl => `<th>
+    <div>${esc(cl.name)}</div>
+    <div class="m-ov-sub">${esc(cl.schoolYear)} · ${cl.approvedCount ?? 0} HS</div>
+  </th>`).join('');
+
+  const ovBodyRows = ovChapters.map(ch => {
+    const tds = ovClasses.map(cl => {
+      const cell = ovCells[`${ch.code}:${cl.id}`];
+      const isSelected = cl.id === state.selectedClassId && ch.code === state.selectedChapterCode;
+      if (!cell || cell.percent === null) {
+        const sub = cell && cell.totalStudents === 0 ? '0 HS' : 'Chưa giao';
+        return `<td><button type="button" class="m-ov-cell none${isSelected ? ' active' : ''}" data-ov-class="${cl.id}" data-ov-chapter="${esc(ch.code)}" title="Xem chi tiết ${esc(ch.title)} – lớp ${esc(cl.name)}">
+          <span class="m-ov-pct">–</span>
+          <span class="m-ov-meta">${sub}</span>
+        </button></td>`;
+      }
+      const pct = Math.max(0, Math.min(100, Number(cell.percent)));
+      const tone = pct >= 80 ? 'high' : pct >= 40 ? 'mid' : 'low';
+      return `<td><button type="button" class="m-ov-cell ${tone}${isSelected ? ' active' : ''}" data-ov-class="${cl.id}" data-ov-chapter="${esc(ch.code)}" title="Xem chi tiết ${esc(ch.title)} – lớp ${esc(cl.name)}">
+        <span class="m-ov-pct">${pct}%</span>
+        <span class="m-ov-bar"><i style="width:${pct}%"></i></span>
+        <span class="m-ov-meta">${cell.completedStudents}/${cell.totalStudents} HS</span>
+      </button></td>`;
+    }).join('');
+    return `<tr>
+      <td class="sticky-col"><b>${esc(ch.title)}</b></td>
+      ${tds}
+    </tr>`;
+  }).join('');
 
   const headCols = cols.map(c => `<th>${esc(c.title)}<div style="font-weight:500;font-size:11px">Đạt ≥ ${fmtScore(c.passScore)}${c.isRequired ? ' · Bắt buộc' : ''}</div></th>`).join('');
   const bodyRows = rows.length
@@ -1429,29 +1536,29 @@ function renderProgressTab() {
     <div class="m-cmdbar">
       <div class="m-cmdbar-title">
         <h1>Tiến độ</h1>
-        <p>Chọn lớp và chương ở cột trái để theo dõi điểm số và trạng thái hoàn thành của học sinh.</p>
+        <p>Tổng quan tỷ lệ hoàn thành từng chương của các lớp ở bảng trên. Bấm vào một ô để xem chi tiết bên dưới.</p>
       </div>
       <div class="m-cmdbar-actions">
         ${classOverrideBtns}
         <button type="button" class="m-btn secondary" id="mExportCsv">⬇ Xuất Excel (.csv)</button>
       </div>
     </div>
-    <div class="m-assign-split">
-      <aside class="m-assign-left">
-        <section class="m-assign-box">
-          <div class="m-assign-box-head">
-            <h3>1. Chọn lớp</h3>
-          </div>
-          <div class="m-prog-class-list">${classListHtml}</div>
-        </section>
-        <section class="m-assign-box">
-          <div class="m-assign-box-head">
-            <h3>2. Chương / Chuyên đề</h3>
-          </div>
-          <div class="m-chapter-list">${chapterListHtml}</div>
-        </section>
-      </aside>
-      <section class="m-assign-right">
+    <div class="m-prog-stack">
+      <section class="m-table-wrap">
+        <div class="m-ov-head">
+          <h2>Tổng quan tiến độ theo Chương × Lớp</h2>
+          <span>Tỷ lệ học sinh đã đạt đủ bài bắt buộc của chương</span>
+        </div>
+        <table class="m-table m-ov-table">
+          <thead><tr>
+            <th class="sticky-col">Chương / Chuyên đề</th>
+            ${ovHeadCols}
+          </tr></thead>
+          <tbody>${ovBodyRows}</tbody>
+        </table>
+      </section>
+
+      <section id="mProgDetail" class="m-assign-right">
         <div class="m-assign-head">
           <div class="m-assign-head-top">
             <h2>${esc(activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode)}</h2>
@@ -1486,20 +1593,15 @@ function renderProgressTab() {
     </div>
   `);
 
-  root.querySelectorAll('[data-prog-class]').forEach(btn => {
+  root.querySelectorAll('[data-ov-class]').forEach(btn => {
     btn.onclick = async () => {
-      const cid = btn.dataset.progClass;
-      if (cid === state.selectedClassId) return;
+      const cid = btn.dataset.ovClass;
+      const code = btn.dataset.ovChapter;
+      if (cid === state.selectedClassId && code === state.selectedChapterCode) return;
       state.selectedClassId = cid;
-      await loadProgress();
-      renderProgressTab();
-    };
-  });
-  root.querySelectorAll('[data-prog-chapter]').forEach(btn => {
-    btn.onclick = async () => {
-      const code = btn.dataset.progChapter;
-      if (code === state.selectedChapterCode) return;
       state.selectedChapterCode = code;
+      root.querySelectorAll('[data-ov-class]').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('mProgDetail')?.classList.add('m-panel-busy');
       await loadProgress();
       renderProgressTab();
     };
@@ -1519,45 +1621,51 @@ function renderProgressTab() {
 
   const openAllBtn = document.getElementById('mOverrideClassOn');
   if (openAllBtn) {
-    openAllBtn.onclick = async () => {
+    openAllBtn.onclick = () => {
       if (!confirm(`Mở khóa ${activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode} cho toàn bộ học sinh đã duyệt trong lớp ${activeClass ? activeClass.name : ''}?`)) return;
-      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override-class`, {
-        method: 'POST',
-        body: JSON.stringify({ enabled: true })
+      withButtonLoading(openAllBtn, 'Đang mở khóa…', async () => {
+        const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override-class`, {
+          method: 'POST',
+          body: JSON.stringify({ enabled: true })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không mở khóa được cả lớp.', 'bad');
+        toast(`Đã mở khóa chương cho ${res.data?.count ?? allRows.length} học sinh.`);
+        await loadProgress();
+        renderProgressTab();
       });
-      if (!res.ok) return toast(res.data?.error || 'Không mở khóa được cả lớp.', 'bad');
-      toast(`Đã mở khóa chương cho ${res.data?.count ?? allRows.length} học sinh.`);
-      await loadProgress();
-      renderProgressTab();
     };
   }
   const closeAllBtn = document.getElementById('mOverrideClassOff');
   if (closeAllBtn) {
-    closeAllBtn.onclick = async () => {
+    closeAllBtn.onclick = () => {
       if (!confirm(`Gỡ mở khóa thủ công (teacher_override) của chương này cho cả lớp? Các trường hợp giữ mở cũ (grandfathered) sẽ được giữ nguyên.`)) return;
-      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override-class`, {
-        method: 'POST',
-        body: JSON.stringify({ enabled: false })
+      withButtonLoading(closeAllBtn, 'Đang gỡ…', async () => {
+        const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override-class`, {
+          method: 'POST',
+          body: JSON.stringify({ enabled: false })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không gỡ mở khóa được cả lớp.', 'bad');
+        toast(`Đã gỡ mở khóa thủ công cho ${res.data?.count ?? 0} học sinh.`);
+        await loadProgress();
+        renderProgressTab();
       });
-      if (!res.ok) return toast(res.data?.error || 'Không gỡ mở khóa được cả lớp.', 'bad');
-      toast(`Đã gỡ mở khóa thủ công cho ${res.data?.count ?? 0} học sinh.`);
-      await loadProgress();
-      renderProgressTab();
     };
   }
 
   root.querySelectorAll('[data-override]').forEach(btn => {
-    btn.onclick = async () => {
+    btn.onclick = () => {
       const studentId = btn.dataset.override;
       const enabled = btn.dataset.enabled === '1';
-      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override`, {
-        method: 'POST',
-        body: JSON.stringify({ studentId, enabled })
+      withButtonLoading(btn, 'Đang cập nhật…', async () => {
+        const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override`, {
+          method: 'POST',
+          body: JSON.stringify({ studentId, enabled })
+        });
+        if (!res.ok) return toast(res.data?.error || 'Không cập nhật được ngoại lệ.', 'bad');
+        toast(enabled ? 'Đã mở khóa ngoại lệ chương.' : 'Đã gỡ mở khóa ngoại lệ.');
+        await loadProgress();
+        renderProgressTab();
       });
-      if (!res.ok) return toast(res.data?.error || 'Không cập nhật được ngoại lệ.', 'bad');
-      toast(enabled ? 'Đã mở khóa ngoại lệ chương.' : 'Đã gỡ mở khóa ngoại lệ.');
-      await loadProgress();
-      renderProgressTab();
     };
   });
 
@@ -1566,7 +1674,7 @@ function renderProgressTab() {
       const studentId = btn.dataset.historyStu;
       const name = btn.dataset.historyName;
       const testCode = btn.dataset.historyTest;
-      const m = openModal(`<h2>Lịch sử làm bài: ${esc(name)}</h2><p style="color:var(--m-muted)">Đang tải…</p>`, true);
+      const m = openModal(`<h2>Lịch sử làm bài: ${esc(name)}</h2><p style="color:var(--m-muted);display:flex;align-items:center;gap:8px"><span class="m-spinner"></span> Đang tải lịch sử làm bài…</p>`, true);
       const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/students/${encodeURIComponent(studentId)}/attempts?testCode=${encodeURIComponent(testCode)}`);
       if (!res.ok) {
         m.querySelector('p').textContent = res.data?.error || 'Không tải được lịch sử.';
@@ -1585,7 +1693,7 @@ function renderProgressTab() {
 
 /* ---------- Boot ---------- */
 async function init() {
-  root.innerHTML = `<div class="m-gate"><div class="m-gate-card"><p style="margin:0;color:var(--m-muted)">⏳ Đang mở trang quản lý…</p></div></div>`;
+  root.innerHTML = `<div class="m-gate"><div class="m-gate-card"><p style="margin:0;color:var(--m-muted);display:flex;align-items:center;justify-content:center;gap:8px"><span class="m-spinner"></span> Đang mở trang quản lý…</p></div></div>`;
   const me = await apiJson('/api/auth/me');
   if (!me.ok || !me.data?.user) {
     renderGate('login');

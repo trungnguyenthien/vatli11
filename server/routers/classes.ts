@@ -21,7 +21,7 @@ import {
 } from '../data-loader.js';
 import { sql } from '../db.js';
 import { sendEmail } from '../mailer.js';
-import { grandfatherEligibleStudentsForNextChapter } from '../unlock.js';
+import { formatChapterLabel, grandfatherEligibleStudentsForNextChapter } from '../unlock.js';
 
 const uuidSchema = z.string().uuid();
 
@@ -444,6 +444,157 @@ classesRouter.get('/classes', requireAuth, requireRole('teacher', 'admin'), asyn
       createdAt: new Date(r.created_at).toISOString(),
       updatedAt: new Date(r.updated_at).toISOString(),
     })),
+  });
+});
+
+// 3b. Tổng quan tiến độ (ma trận Chương × Lớp với % hoàn thành chương)
+classesRouter.get('/classes/progress-overview', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const isSuper = isSuperAdminEmail(user.email);
+
+  const classRows = isSuper
+    ? ((await sql`
+        SELECT c.id, c.teacher_id, t.email AS teacher_email, t.full_name AS teacher_name,
+               c.name, c.school_name, c.school_year
+        FROM classes c
+        LEFT JOIN users t ON t.id = c.teacher_id
+        ORDER BY CASE WHEN c.teacher_id = ${user.id} THEN 0 ELSE 1 END, c.created_at DESC
+      `) as {
+        id: string;
+        teacher_id: string;
+        teacher_email: string | null;
+        teacher_name: string | null;
+        name: string;
+        school_name: string | null;
+        school_year: string;
+      }[])
+    : ((await sql`
+        SELECT c.id, c.teacher_id, NULL::text AS teacher_email, NULL::text AS teacher_name,
+               c.name, c.school_name, c.school_year
+        FROM classes c
+        WHERE c.teacher_id = ${user.id}
+        ORDER BY c.created_at DESC
+      `) as {
+        id: string;
+        teacher_id: string;
+        teacher_email: string | null;
+        teacher_name: string | null;
+        name: string;
+        school_name: string | null;
+        school_year: string;
+      }[]);
+
+  const summaries = listChapterSummaries();
+  const chapters = summaries.map((ch) => ({
+    code: ch.code,
+    title: formatChapterLabel(ch),
+  }));
+
+  if (classRows.length === 0) {
+    return c.json({ classes: [], chapters, cells: {} });
+  }
+
+  const classIds = classRows.map((r) => r.id);
+
+  const [memberRows, reqRows, scoreRows] = (await Promise.all([
+    sql`
+      SELECT class_id, student_id
+      FROM class_members
+      WHERE class_id = ANY(${classIds}::uuid[])
+        AND status = 'approved'
+    `,
+    sql`
+      SELECT class_id, chapter_code, test_code, pass_score
+      FROM class_chapter_tests
+      WHERE class_id = ANY(${classIds}::uuid[])
+        AND is_active = TRUE
+        AND is_required = TRUE
+    `,
+    sql`
+      SELECT class_id, chapter_code, student_id, test_code, MAX(score) AS best_score
+      FROM attempts
+      WHERE class_id = ANY(${classIds}::uuid[])
+        AND status = 'submitted'
+      GROUP BY class_id, chapter_code, student_id, test_code
+    `,
+  ])) as [
+    { class_id: string; student_id: string }[],
+    { class_id: string; chapter_code: string; test_code: string; pass_score: string | number }[],
+    { class_id: string; chapter_code: string; student_id: string; test_code: string; best_score: string | number | null }[],
+  ];
+
+  const studentsByClass = new Map<string, string[]>();
+  for (const m of memberRows) {
+    const arr = studentsByClass.get(m.class_id);
+    if (arr) arr.push(m.student_id);
+    else studentsByClass.set(m.class_id, [m.student_id]);
+  }
+
+  const reqsByClassChapter = new Map<string, { testCode: string; passScore: number }[]>();
+  for (const r of reqRows) {
+    const key = `${r.chapter_code}:${r.class_id}`;
+    const item = { testCode: r.test_code, passScore: Number(r.pass_score) };
+    const arr = reqsByClassChapter.get(key);
+    if (arr) arr.push(item);
+    else reqsByClassChapter.set(key, [item]);
+  }
+
+  const bestScoreMap = new Map<string, number>();
+  for (const s of scoreRows) {
+    if (s.best_score !== null && Number.isFinite(Number(s.best_score))) {
+      bestScoreMap.set(`${s.class_id}:${s.chapter_code}:${s.student_id}:${s.test_code}`, Number(s.best_score));
+    }
+  }
+
+  const cells: Record<
+    string,
+    { percent: number | null; completedStudents: number; totalStudents: number; requiredCount: number }
+  > = {};
+
+  for (const ch of chapters) {
+    for (const cls of classRows) {
+      const key = `${ch.code}:${cls.id}`;
+      const students = studentsByClass.get(cls.id) ?? [];
+      const reqs = reqsByClassChapter.get(key) ?? [];
+      const totalStudents = students.length;
+      const requiredCount = reqs.length;
+
+      if (totalStudents === 0 || requiredCount === 0) {
+        cells[key] = { percent: null, completedStudents: 0, totalStudents, requiredCount };
+        continue;
+      }
+
+      let completedStudents = 0;
+      for (const studentId of students) {
+        const passedAll = reqs.every((req) => {
+          const best = bestScoreMap.get(`${cls.id}:${ch.code}:${studentId}:${req.testCode}`);
+          return best !== undefined && best >= req.passScore;
+        });
+        if (passedAll) completedStudents++;
+      }
+
+      cells[key] = {
+        percent: Math.round((completedStudents / totalStudents) * 100),
+        completedStudents,
+        totalStudents,
+        requiredCount,
+      };
+    }
+  }
+
+  return c.json({
+    classes: classRows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      schoolName: r.school_name,
+      schoolYear: r.school_year,
+      teacherId: r.teacher_id,
+      teacherName: r.teacher_name,
+      teacherEmail: r.teacher_email,
+      approvedCount: studentsByClass.get(r.id)?.length ?? 0,
+    })),
+    chapters,
+    cells,
   });
 });
 
