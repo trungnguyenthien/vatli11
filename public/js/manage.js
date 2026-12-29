@@ -693,34 +693,35 @@ function renderClassesTab() {
     const memberRowsHtml = visibleMembers.length
       ? visibleMembers.map(m => {
           const st = MEMBER_STATUS[m.status] || { label: m.status, cls: 'muted' };
-          const btns = [];
+          const leftBtns = [];
+          const rightBtns = [`<span class="m-badge ${st.cls}">${esc(st.label)}</span>`];
           if (m.status === 'pending' || m.status === 'needs_revision') {
-            btns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lớp</button>`);
-            btns.push(`<button type="button" class="m-btn warn sm" data-revise="${m.id}" data-name="${esc(m.fullName)}">Yêu cầu bổ sung</button>`);
+            rightBtns.push(`<button type="button" class="m-btn warn sm" data-revise="${m.id}" data-name="${esc(m.fullName)}">Yêu cầu bổ sung</button>`);
+            rightBtns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lớp</button>`);
           }
           if (m.status === 'approved') {
-            btns.push(`<button type="button" class="m-btn danger sm" data-remove="${m.id}" data-name="${esc(m.fullName)}">Gỡ khỏi lớp</button>`);
+            leftBtns.push(`<button type="button" class="m-btn danger sm" data-remove="${m.id}" data-name="${esc(m.fullName)}">Gỡ khỏi lớp</button>`);
           }
           if (m.status === 'removed') {
-            btns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lại</button>`);
+            rightBtns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lại</button>`);
           }
-          return `<tr>
-            <td>
-              <div class="m-stu-info">
-                <div class="m-stu-name">${esc(m.fullName)}</div>
-                <div class="m-stu-meta">
-                  <span>✉ ${esc(m.email)}</span>
-                  <span>☎ ${esc(m.phone)}</span>
-                  <span>◷ ${fmtDate(m.createdAt)}</span>
-                </div>
-                ${m.revisionNote ? `<div class="m-stu-note">Lời nhắn: ${esc(m.revisionNote)}</div>` : ''}
+          return `<div class="m-member-row">
+            <div class="m-stu-info">
+              <div class="m-stu-name">${esc(m.fullName)}</div>
+              <div class="m-stu-meta">
+                <span>✉ ${esc(m.email)}</span>
+                <span>☎ ${esc(m.phone)}</span>
+                <span>◷ ${fmtDate(m.createdAt)}</span>
               </div>
-            </td>
-            <td><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
-            <td><div class="m-actions">${btns.join('')}</div></td>
-          </tr>`;
+              ${m.revisionNote ? `<div class="m-stu-note">Lời nhắn: ${esc(m.revisionNote)}</div>` : ''}
+            </div>
+            <div class="m-member-foot">
+              <div class="m-member-foot-left">${leftBtns.join('')}</div>
+              <div class="m-member-foot-right">${rightBtns.join('')}</div>
+            </div>
+          </div>`;
         }).join('')
-      : `<tr><td colspan="3" class="m-empty">Không có học sinh nào ở trạng thái này.</td></tr>`;
+      : `<div class="m-empty">Không có học sinh nào ở trạng thái này.</div>`;
 
     detailHtml = `
       <div class="m-card">
@@ -751,14 +752,7 @@ function renderClassesTab() {
         <button type="button" class="m-tab ${state.memberTab === 'removed' ? 'active' : ''}" data-mtab="removed">Đã gỡ (${counts.removed})</button>
       </div>
 
-      <div class="m-table-wrap">
-        <table class="m-table">
-          <thead><tr>
-            <th>Thông tin học sinh</th><th>Trạng thái</th><th>Thao tác</th>
-          </tr></thead>
-          <tbody>${memberRowsHtml}</tbody>
-        </table>
-      </div>
+      <div class="m-member-list">${memberRowsHtml}</div>
     `;
   }
 
@@ -1173,9 +1167,6 @@ function renderAssignmentsTab() {
         <h1>Giao bài</h1>
         <p>Chọn chương trước, sau đó chọn 1 hoặc nhiều lớp để cùng cấu hình và kéo thả sắp xếp thứ tự bài tập.</p>
       </div>
-      <div class="m-cmdbar-actions">
-        <button type="button" class="m-btn" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
-      </div>
     </div>
     <div class="m-assign-split">
       <aside class="m-assign-left">
@@ -1200,7 +1191,10 @@ function renderAssignmentsTab() {
         <div class="m-assign-head">
           <div class="m-assign-head-top">
             <h2>${esc(activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode)}</h2>
-            ${state.assignmentDirty ? `<span class="m-badge warn">Chưa lưu thay đổi</span>` : ''}
+            <div class="m-actions">
+              ${state.assignmentDirty ? `<span class="m-badge warn">Chưa lưu thay đổi</span>` : ''}
+              <button type="button" class="m-btn sm" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
+            </div>
           </div>
           ${targetBarHtml}
           <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b> / <b>↓</b>) để sắp xếp thứ tự bài trong chương. Tắt bài vẫn giữ lịch sử làm bài cũ.</p>

@@ -628,6 +628,47 @@ a:hover { text-decoration: underline; }
   line-height: 1.4;
 }
 
+/* ---- Danh sách học sinh 1 cột (dạng row) ---- */
+.m-member-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+  overflow: hidden;
+}
+.m-member-row {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--m-line);
+}
+.m-member-row:last-child {
+  border-bottom: 0;
+}
+.m-member-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--m-line);
+}
+.m-member-foot-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.m-member-foot-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* ---- Matrix Cell Button ---- */
 .m-cell-btn {
   border: 1px solid transparent;
