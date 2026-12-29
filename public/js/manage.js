@@ -725,12 +725,16 @@ function renderClassesTab() {
           if (m.status === 'removed') {
             rightBtns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lại</button>`);
           }
+          const telHref = String(m.phone || '').replace(/[^\d+]/g, '');
+          const phoneHtml = telHref
+            ? `<a class="m-btn secondary sm m-phone-btn" href="tel:${esc(telHref)}" title="Gọi ${esc(m.fullName)}">☎ ${esc(m.phone)}</a>`
+            : `<span>☎ ${esc(m.phone || '–')}</span>`;
           return `<div class="m-member-row">
             <div class="m-stu-info">
               <div class="m-stu-name">${esc(m.fullName)}</div>
               <div class="m-stu-meta">
                 <span>✉ ${esc(m.email)}</span>
-                <span>☎ ${esc(m.phone)}</span>
+                ${phoneHtml}
                 <span>◷ ${fmtDate(m.createdAt)}</span>
               </div>
               ${m.revisionNote ? `<div class="m-stu-note">Lời nhắn: ${esc(m.revisionNote)}</div>` : ''}
