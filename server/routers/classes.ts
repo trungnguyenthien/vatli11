@@ -1016,7 +1016,7 @@ classesRouter.get(
         title: t.title.vi,
         questionCount: t.questions.length,
         timeLimitSec: t.timeLimitSec,
-        isActive: saved ? saved.is_active : false,
+        isActive: saved ? saved.is_active : true,
         isRequired: saved ? saved.is_required : true,
         passScore: saved ? Number(saved.pass_score) : 5.0,
         sortOrder: saved ? Number(saved.sort_order) : idx + 1,

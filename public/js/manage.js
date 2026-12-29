@@ -1029,6 +1029,11 @@ function openCreateClassModal() {
 }
 
 /* ---------- 3. (Giáo viên) Giao bài ---------- */
+function getAssignMode(t) {
+  if (!t.isActive) return 'off';
+  return t.isRequired ? 'required' : 'optional';
+}
+
 function syncAssignmentsFromDom() {
   const list = document.getElementById('mAssignList');
   if (!list) return;
@@ -1036,11 +1041,10 @@ function syncAssignmentsFromDom() {
     const idx = Number(row.dataset.testIdx);
     const item = state.assignmentTests[idx];
     if (!item) return;
-    const activeEl = row.querySelector('[data-field="isActive"]');
-    const reqEl = row.querySelector('[data-field="isRequired"]');
+    const mode = row.querySelector('.m-seg-btn.active')?.dataset.segVal || 'required';
+    item.isActive = mode !== 'off';
+    item.isRequired = mode === 'required';
     const scoreEl = row.querySelector('[data-field="passScore"]');
-    if (activeEl) item.isActive = activeEl.checked;
-    if (reqEl) item.isRequired = reqEl.checked;
     if (scoreEl) item.passScore = Math.max(0, Math.min(10, Number(scoreEl.value) || 0));
   });
 }
@@ -1081,7 +1085,7 @@ function renderAssignmentsTab() {
   const classListHtml = state.classes.map(cl => {
     const checked = selectedIdSet.has(cl.id);
     const isSource = isMulti && cl.id === state.assignmentSourceClassId;
-    const meta = `${cl.schoolYear}${cl.schoolName ? ` · ${cl.schoolName}` : ''}`;
+    const meta = cl.schoolYear || '';
     return `<label class="m-class-check-item ${checked ? 'checked' : ''}">
       <input type="checkbox" data-assign-class="${cl.id}" ${checked ? 'checked' : ''}>
       <div class="m-class-check-body">
@@ -1132,15 +1136,14 @@ function renderAssignmentsTab() {
         <button type="button" class="m-btn secondary sm" id="mAssignSelectAllEmpty">Chọn tất cả (${state.classes.length} lớp)</button>
       </div>`
     : state.assignmentTests.length
-      ? state.assignmentTests.map((t, idx) => `
-      <div class="m-drag-row ${t.isActive ? '' : 'is-off'}" draggable="true" data-test-idx="${idx}">
+      ? state.assignmentTests.map((t, idx) => {
+        const mode = getAssignMode(t);
+        return `
+      <div class="m-drag-row ${mode === 'off' ? 'is-off' : ''}" draggable="true" data-test-idx="${idx}">
         <div class="m-drag-handle" title="Kéo để đổi thứ tự">
           <span class="m-grip" aria-hidden="true">⋮⋮</span>
           <span class="m-order-num">#${idx + 1}</span>
         </div>
-        <label class="m-drag-active" title="Bật/tắt giao bài này">
-          <input type="checkbox" data-field="isActive" ${t.isActive ? 'checked' : ''} aria-label="Giao bài ${esc(t.title)}">
-        </label>
         <div class="m-drag-info">
           <div class="m-drag-title-row">
             <b>${esc(t.title)}</b>
@@ -1149,17 +1152,19 @@ function renderAssignmentsTab() {
           <div class="m-drag-meta">${esc(t.testCode)} · ${t.questionCount} câu${t.timeLimitSec ? ` · ${Math.round(t.timeLimitSec / 60)} phút` : ''}</div>
         </div>
         <div class="m-drag-controls">
-          <label class="m-ctrl-label" title="Bắt buộc đạt bài này để hoàn thành chương">
-            <input type="checkbox" class="m-ios-toggle" role="switch" data-field="isRequired" ${t.isRequired ? 'checked' : ''} aria-label="Bắt buộc ${esc(t.title)}">
-            <span>Bắt buộc</span>
-          </label>
-          <label class="m-ctrl-label">
+          <div class="m-seg" role="radiogroup" aria-label="Chế độ giao bài ${esc(t.title)}">
+            <button type="button" class="m-seg-btn ${mode === 'required' ? 'active is-req' : ''}" data-seg-val="required" aria-pressed="${mode === 'required'}">Bắt buộc</button>
+            <button type="button" class="m-seg-btn ${mode === 'optional' ? 'active is-opt' : ''}" data-seg-val="optional" aria-pressed="${mode === 'optional'}">Không bắt buộc</button>
+            <button type="button" class="m-seg-btn ${mode === 'off' ? 'active is-off' : ''}" data-seg-val="off" aria-pressed="${mode === 'off'}">Không làm</button>
+          </div>
+          <label class="m-ctrl-label m-score-wrap">
             <span>Đạt ≥</span>
-            <input type="number" class="m-field m-score-input" data-field="passScore" min="0" max="10" step="0.5" value="${esc(t.passScore)}">
+            <input type="number" class="m-field m-score-input" data-field="passScore" min="0" max="10" step="0.5" value="${esc(t.passScore)}" ${mode === 'off' ? 'disabled' : ''}>
           </label>
         </div>
         <button type="button" class="m-btn secondary sm m-move-up-btn" data-move-up="${idx}" title="Chuyển lên" aria-label="Chuyển lên" ${idx === 0 ? 'disabled' : ''}>↑</button>
-      </div>`).join('')
+      </div>`;
+      }).join('')
     : `<div class="m-card m-empty">Không có bài test nào trong chương này.</div>`;
 
   renderShell(`
@@ -1192,13 +1197,13 @@ function renderAssignmentsTab() {
         <div class="m-assign-head">
           <div class="m-assign-head-top">
             <h2>${esc(activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode)}</h2>
-            <div class="m-actions">
-              ${state.assignmentDirty ? `<span class="m-badge warn">Chưa lưu thay đổi</span>` : ''}
-              <button type="button" class="m-btn sm" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
-            </div>
           </div>
           ${targetBarHtml}
-          <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b>) để sắp xếp thứ tự bài trong chương. Tắt bài vẫn giữ lịch sử làm bài cũ.</p>
+          <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b>) để sắp xếp thứ tự bài trong chương. Chọn <b>Không làm</b> vẫn giữ lịch sử làm bài cũ.</p>
+          <div class="m-assign-head-actions">
+            <button type="button" class="m-btn sm" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
+            ${state.assignmentDirty ? `<span class="m-badge warn">Chưa lưu thay đổi</span>` : ''}
+          </div>
         </div>
         <div class="m-drag-list" id="mAssignList">${testsHtml}</div>
       </section>
@@ -1284,16 +1289,39 @@ function renderAssignmentsTab() {
     };
   });
 
-  // Cập nhật cờ chưa lưu & trạng thái mờ khi bật/tắt bài
+  // Cập nhật cờ chưa lưu & chế độ segment 3 lựa chọn
   const listEl = document.getElementById('mAssignList');
   if (listEl) {
     listEl.querySelectorAll('[data-field]').forEach(el => {
       el.addEventListener('change', () => {
         state.assignmentDirty = true;
-        if (el.dataset.field === 'isActive') {
-          el.closest('.m-drag-row')?.classList.toggle('is-off', !el.checked);
-        }
       });
+    });
+
+    listEl.querySelectorAll('.m-seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        const row = btn.closest('.m-drag-row');
+        if (!row) return;
+        const idx = Number(row.dataset.testIdx);
+        const item = state.assignmentTests[idx];
+        const val = btn.dataset.segVal;
+        if (!item || !val) return;
+        item.isActive = val !== 'off';
+        item.isRequired = val === 'required';
+        state.assignmentDirty = true;
+
+        row.querySelectorAll('.m-seg-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.remove('active', 'is-req', 'is-opt', 'is-off');
+          if (active) {
+            b.classList.add('active', val === 'required' ? 'is-req' : val === 'optional' ? 'is-opt' : 'is-off');
+          }
+          b.setAttribute('aria-pressed', String(active));
+        });
+        row.classList.toggle('is-off', val === 'off');
+        const scoreEl = row.querySelector('[data-field="passScore"]');
+        if (scoreEl) scoreEl.disabled = val === 'off';
+      };
     });
 
     listEl.querySelectorAll('input, button').forEach(el => {
