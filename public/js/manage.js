@@ -1081,6 +1081,7 @@ function renderAssignmentsTab() {
   const classListHtml = state.classes.map(cl => {
     const checked = selectedIdSet.has(cl.id);
     const isSource = isMulti && cl.id === state.assignmentSourceClassId;
+    const meta = `${cl.schoolYear}${cl.schoolName ? ` · ${cl.schoolName}` : ''}`;
     return `<label class="m-class-check-item ${checked ? 'checked' : ''}">
       <input type="checkbox" data-assign-class="${cl.id}" ${checked ? 'checked' : ''}>
       <div class="m-class-check-body">
@@ -1088,7 +1089,7 @@ function renderAssignmentsTab() {
           <span>${esc(cl.name)}</span>
           ${isSource ? `<span class="m-pill-mini" title="Đang dùng làm mẫu cấu hình">Mẫu</span>` : ''}
         </div>
-        <div class="m-class-check-meta">${esc(cl.schoolYear)}${cl.schoolName ? ` · ${esc(cl.schoolName)}` : ''}</div>
+        <div class="m-class-check-meta" title="${esc(meta)}">${esc(meta)}</div>
       </div>
     </label>`;
   }).join('');
@@ -1156,11 +1157,8 @@ function renderAssignmentsTab() {
             <span>Đạt ≥</span>
             <input type="number" class="m-field m-score-input" data-field="passScore" min="0" max="10" step="0.5" value="${esc(t.passScore)}">
           </label>
-          <div class="m-order-btns">
-            <button type="button" class="m-btn secondary sm" data-move-up="${idx}" title="Chuyển lên" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button type="button" class="m-btn secondary sm" data-move-down="${idx}" title="Chuyển xuống" ${idx === state.assignmentTests.length - 1 ? 'disabled' : ''}>↓</button>
-          </div>
         </div>
+        <button type="button" class="m-btn secondary sm m-move-up-btn" data-move-up="${idx}" title="Chuyển lên" aria-label="Chuyển lên" ${idx === 0 ? 'disabled' : ''}>↑</button>
       </div>`).join('')
     : `<div class="m-card m-empty">Không có bài test nào trong chương này.</div>`;
 
@@ -1200,7 +1198,7 @@ function renderAssignmentsTab() {
             </div>
           </div>
           ${targetBarHtml}
-          <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b> / <b>↓</b>) để sắp xếp thứ tự bài trong chương. Tắt bài vẫn giữ lịch sử làm bài cũ.</p>
+          <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b>) để sắp xếp thứ tự bài trong chương. Tắt bài vẫn giữ lịch sử làm bài cũ.</p>
         </div>
         <div class="m-drag-list" id="mAssignList">${testsHtml}</div>
       </section>
@@ -1369,13 +1367,6 @@ function renderAssignmentsTab() {
       btn.onclick = () => {
         const idx = Number(btn.dataset.moveUp);
         moveAssignmentTest(idx, idx - 1);
-      };
-    });
-
-    listEl.querySelectorAll('[data-move-down]').forEach(btn => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.moveDown);
-        moveAssignmentTest(idx, idx + 1);
       };
     });
   }

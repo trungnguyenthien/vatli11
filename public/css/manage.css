@@ -1013,18 +1013,20 @@ a:hover { text-decoration: underline; }
 .m-link-btn:hover { background: var(--m-accent-soft); }
 
 .m-class-check-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  max-height: 250px;
+  max-height: 260px;
   overflow-y: auto;
   margin-top: 10px;
 }
 .m-class-check-item {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 8px 10px;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 8px 9px;
   border: 1px solid var(--m-line);
   border-radius: 7px;
   cursor: pointer;
@@ -1036,7 +1038,8 @@ a:hover { text-decoration: underline; }
   background: var(--m-accent-soft);
 }
 .m-class-check-item input[type="checkbox"] {
-  margin-top: 3px;
+  flex-shrink: 0;
+  margin-top: 2px;
   accent-color: var(--m-accent);
   cursor: pointer;
 }
@@ -1047,15 +1050,24 @@ a:hover { text-decoration: underline; }
 .m-class-check-name {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
+  word-break: break-word;
 }
 .m-class-check-meta {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--m-muted);
+  line-height: 1.3;
   margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
 }
 .m-pill-mini {
   display: inline-block;
@@ -1175,10 +1187,11 @@ a:hover { text-decoration: underline; }
   gap: 8px;
 }
 .m-drag-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 12px 48px 12px 14px;
   background: var(--m-surface);
   border: 1px solid var(--m-line);
   border-radius: var(--m-radius);
@@ -1322,9 +1335,16 @@ a:hover { text-decoration: underline; }
   text-align: center;
   padding: 5px 6px;
 }
-.m-order-btns {
+.m-move-up-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ---- Tiến độ (Trên: Tổng quan Chương × Lớp · Dưới: Chi tiết chương trong lớp) ---- */
@@ -1572,7 +1592,8 @@ a:hover { text-decoration: underline; }
   .m-top-link { padding: 6px 8px; font-size: 12px; }
   .m-top-btn { padding: 0 7px; font-size: 12px; }
   .m-user-pill { padding: 3px; gap: 0; }
-  .m-drag-row { flex-wrap: wrap; }
+  .m-drag-row { flex-wrap: wrap; padding: 12px 14px; }
+  .m-drag-info { padding-right: 36px; }
   .m-drag-controls { width: 100%; justify-content: space-between; padding-top: 8px; border-top: 1px dashed var(--m-line); }
   .m-burger { display: grid; place-items: center; }
   .m-user-name, .m-user-role { display: none; }
