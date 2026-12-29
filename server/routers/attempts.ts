@@ -350,7 +350,7 @@ async function recordChangeEventAndNotify(params: {
     }
   }
 
-  if (skipEmail) return;
+  if (skipEmail) return chapterCompleted;
 
   // Bắt buộc await sendEmail hoàn tất trước khi trả response trên Vercel Serverless
   const displayName = classInfo?.member_full_name || user.full_name || user.email;
@@ -382,8 +382,14 @@ async function recordChangeEventAndNotify(params: {
     : '';
 
   const tasksUrl = `${config.APP_BASE_URL.replace(/\/+$/, '')}/#/tasks`;
-  const reviewHtml = buildAnswerReviewEmailHtml(test, gradingDetail);
-  const reviewText = buildAnswerReviewEmailText(test, gradingDetail);
+  const reviewHtml = chapterCompleted
+    ? buildAnswerReviewEmailHtml(test, gradingDetail)
+    : `<div style="margin:14px 0;padding:12px 14px;border-radius:8px;background:#fef3c7;border:1px solid #fde68a;color:#92400e">
+        🔒 <b>Chi tiết từng câu đúng/sai đang được khóa.</b> Khi em đạt đủ điều kiện tối thiểu để qua <b>${escapeHtml(chapterTitle)}</b>, kết quả chi tiết từng câu sẽ tự động mở trong mục <b>Danh sách bài tập</b>.
+      </div>`;
+  const reviewText = chapterCompleted
+    ? buildAnswerReviewEmailText(test, gradingDetail)
+    : ['', `Chi tiết từng câu đúng/sai đang được khóa cho đến khi em đạt đủ điều kiện tối thiểu để qua ${chapterTitle}.`];
 
   const textLines = [
     `Kết quả bài làm: ${test.title.vi}`,
@@ -397,7 +403,12 @@ async function recordChangeEventAndNotify(params: {
     textLines.push(`Chúc mừng! Em đã hoàn thành ${chapterTitle} và mở khóa ${unlockedNextTitle}!`);
   }
   textLines.push(...reviewText);
-  textLines.push('', `Xem lại kết quả đúng/sai của từng câu trong Danh sách bài tập: ${tasksUrl}`);
+  textLines.push(
+    '',
+    chapterCompleted
+      ? `Xem lại kết quả đúng/sai của từng câu trong Danh sách bài tập: ${tasksUrl}`
+      : `Mở Danh sách bài tập để tiếp tục hoàn thành chương: ${tasksUrl}`,
+  );
 
   await sendEmail({
     to: user.email,
@@ -416,10 +427,15 @@ async function recordChangeEventAndNotify(params: {
         <li><b>Trạng thái:</b> ${statusLabel}</li>
       </ul>
       ${reviewHtml}
-      <p style="margin-top:16px">Em cũng có thể mở lại <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để xem lại kết quả đúng/sai của từng câu.</p>
+      <p style="margin-top:16px">${
+        chapterCompleted
+          ? `Em cũng có thể mở lại <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để xem lại kết quả đúng/sai của từng câu.`
+          : `Mở <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để tiếp tục hoàn thành các bài bắt buộc của chương.`
+      }</p>
     </div>`,
     text: textLines.join('\n'),
   });
+  return chapterCompleted;
 }
 
 async function finalizeAttempt(params: {
@@ -474,6 +490,7 @@ async function finalizeAttempt(params: {
     didUpdate = false;
   }
 
+  let chapterCompleted = false;
   if (didUpdate) {
     let classInfo: ClassAccessInfo | null = null;
     try {
@@ -490,7 +507,7 @@ async function finalizeAttempt(params: {
       classInfo = null;
     }
 
-    await recordChangeEventAndNotify({
+    chapterCompleted = await recordChangeEventAndNotify({
       attempt: finalRow,
       test,
       user,
@@ -505,6 +522,17 @@ async function finalizeAttempt(params: {
         ? finalRow.grading_detail
         : graded.gradingDetail,
     });
+  } else {
+    try {
+      const chStatus = await getStudentChapterUnlock(
+        attempt.class_id,
+        attempt.student_id,
+        attempt.chapter_code,
+      );
+      chapterCompleted = Boolean(chStatus?.completed);
+    } catch {
+      chapterCompleted = false;
+    }
   }
 
   const finalScore = Number(finalRow.score ?? graded.score);
@@ -521,6 +549,7 @@ async function finalizeAttempt(params: {
     totalCount: finalRow.total_count ?? graded.totalCount,
     passScore: finalPass,
     passed: finalScore >= finalPass,
+    chapterCompleted,
     durationSec: finalRow.duration_sec ?? durationSec,
     submittedAt: toIso(finalRow.submitted_at),
   };

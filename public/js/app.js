@@ -524,7 +524,7 @@ function quizWidget(box, testCode, qs, onDone, opts) {
 
     try {
       const classId = chapterCode ? await getActiveClassId() : null;
-      let score, rightCount, totalCount, passScore, passed, mailSent = false;
+      let score, rightCount, totalCount, passScore, passed, chapterCompleted = false, mailSent = false;
 
       if (classId && chapterCode) {
         const res = await fetchApiJson('/api/attempts/quick-submit', {
@@ -536,6 +536,7 @@ function quizWidget(box, testCode, qs, onDone, opts) {
         totalCount = res.totalCount;
         passScore = res.passScore;
         passed = res.passed;
+        chapterCompleted = Boolean(res.chapterCompleted);
         mailSent = true;
         await loadUnlockStatus(true);
       } else {
@@ -572,14 +573,19 @@ function quizWidget(box, testCode, qs, onDone, opts) {
         ? ` · Chỉ tiêu: ≥ ${String(passScore).replace('.', ',')} (${passed ? 'Đạt ✅' : 'Chưa đạt'})`
         : '';
       const mailNote = mailSent
-        ? 'Kết quả chi tiết (câu đúng/sai) đã được <b>gửi về email của em</b> và lưu trong trang <b>Danh sách bài tập</b>.'
+        ? (chapterCompleted
+            ? '🎉 Em đã đạt điều kiện qua chương! Kết quả chi tiết (câu đúng/sai) đã được <b>gửi về email của em</b> và mở trong trang <b>Danh sách bài tập</b>.'
+            : 'Điểm số đã được gửi về email của em. 🔒 <b>Chi tiết từng câu đúng/sai đang được khóa</b> và sẽ tự động mở sau khi em đạt đủ điều kiện tối thiểu để qua chương này.')
         : 'Kết quả chi tiết (câu đúng/sai) đã được mở trong trang <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).';
+      const ctaLabel = (mailSent && !chapterCompleted)
+        ? '📋 Về Danh sách bài tập'
+        : '📋 Xem kết quả ở Danh sách bài tập';
 
       $('#qres', box).innerHTML = `<div class="submit-summary">
         <div class="score"><span class="big">${rightCount}/${totalCount}</span><div><b>Điểm: ${scoreStr}/10${passLine}</b><br><span style="font-size:13px;color:var(--mute)">Đã nộp bài kiểm tra nhanh thành công.</span></div></div>
         <div class="submit-notice">📩 ${mailNote}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn sm" href="#/tasks">📋 Xem kết quả ở Danh sách bài tập</a>
+          <a class="btn sm" href="#/tasks">${ctaLabel}</a>
           <button type="button" class="btn ghost sm" id="retry">Làm lại</button>
         </div>
       </div>`;
@@ -727,7 +733,7 @@ async function getStudentManagedClasses() {
 }
 
 function renderTestResultView(c, opts) {
-  const { auto, score, right, n, used, passScore, passed, newlyUnlockedChapter, isServerMode } = opts;
+  const { auto, score, right, n, used, passScore, passed, chapterCompleted, newlyUnlockedChapter, isServerMode } = opts;
   const scoreText = String(score).replace('.', ',');
   const passBadge = typeof passScore === 'number'
     ? ` · Ngưỡng đạt: ${String(passScore).replace('.', ',')} (${passed ? 'Đạt ✅' : 'Chưa đạt'})`
@@ -736,8 +742,13 @@ function renderTestResultView(c, opts) {
     ? `<div class="unlock-banner"><span>🎉 <b>Chúc mừng!</b> Em đã mở khóa <b>${escH(cname(newlyUnlockedChapter))}: ${escH(newlyUnlockedChapter.title)}</b>.</span><a class="btn sm" href="#/ch/${newlyUnlockedChapter.id}">Học ngay →</a></div>`
     : '';
   const noticeMsg = isServerMode
-    ? 'Kết quả chi tiết (câu đúng/sai) đã được <b>gửi về email của em</b> và mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).'
+    ? (chapterCompleted
+        ? '🎉 Em đã đạt điều kiện qua chương! Kết quả chi tiết (câu đúng/sai) đã được <b>gửi về email của em</b> và mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).'
+        : 'Điểm số đã được gửi về email của em. 🔒 <b>Chi tiết từng câu đúng/sai đang được khóa</b> và sẽ tự động mở sau khi em đạt đủ điều kiện tối thiểu để qua chương này.')
     : 'Kết quả chi tiết (câu đúng/sai) đã được mở trong mục <b>Danh sách bài tập</b> (bấm <i>Xem kết quả</i>).';
+  const ctaLabel = (isServerMode && !chapterCompleted)
+    ? '📋 Về Danh sách bài tập'
+    : '📋 Xem kết quả ở Danh sách bài tập';
   const legacyCodeSection = isServerMode ? '' : `<div class="card" style="margin:16px 0"><h3>📤 Gửi kết quả cho thầy</h3>${codeBox()}</div>`;
   render(`<div class="lhead" style="--cc:${c.color}"><h1>${auto ? '⏰ Hết giờ (tự nộp)! ' : ''}Kết quả: ${scoreText}/10</h1><p>Đúng ${right}/${n} câu · Thời gian làm bài ${Math.floor(used / 60)} phút ${used % 60} giây${passBadge}${Store.d.name ? ' · ' + escH(Store.d.name) : ''}</p></div>
   ${unlockBanner}
@@ -745,7 +756,7 @@ function renderTestResultView(c, opts) {
     <h3 style="margin-top:0">Đã ghi nhận kết quả bài làm</h3>
     <div class="submit-notice">📩 ${noticeMsg}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn" href="#/tasks">📋 Xem kết quả ở Danh sách bài tập</a>
+      <a class="btn" href="#/tasks">${ctaLabel}</a>
       <a class="btn ghost" href="#/ch/${c.id}">← Về chương</a>
       <button class="btn ghost" onclick="go('/test/${c.id}')">Làm lại</button>
     </div>
@@ -846,6 +857,7 @@ async function runTest(c) {
           used: started.durationSec || 0,
           passScore: started.passScore,
           passed: started.passed,
+          chapterCompleted: Boolean(started.chapterCompleted),
           newlyUnlockedChapter,
           isServerMode: true
         });
@@ -1050,6 +1062,7 @@ async function runTest(c) {
           used: res.durationSec || Math.max(0, total - getLeftSec()),
           passScore: res.passScore,
           passed: res.passed,
+          chapterCompleted: Boolean(res.chapterCompleted),
           newlyUnlockedChapter,
           isServerMode: true
         });
@@ -1368,7 +1381,9 @@ function renderManagedTasksView(payload, managedClasses) {
                 ? `<span class="task-pill bad">❌ Chưa đạt · ${String(t.bestScore).replace('.', ',')}/10</span>`
                 : `<span class="task-pill muted">Chưa làm</span>`;
           const reviewBtn = (ch.unlocked && t.attemptCount > 0)
-            ? `<button type="button" class="btn sm ghost" data-review-managed="${escH(t.testCode)}" data-review-class="${escH(classInfo.id)}" data-review-title="${escH(t.title)}">👁 Xem kết quả</button>`
+            ? (ch.completed
+                ? `<button type="button" class="btn sm ghost" data-review-managed="${escH(t.testCode)}" data-review-class="${escH(classInfo.id)}" data-review-title="${escH(t.title)}">👁 Xem kết quả</button>`
+                : `<button type="button" class="btn sm task-lock-btn" disabled title="Đạt điều kiện tối thiểu qua chương để xem chi tiết từng câu">🔒 Xem chi tiết</button>`)
             : '';
           const actionHtml = !ch.unlocked
             ? `<button type="button" class="btn sm task-lock-btn" disabled>🔒 Chưa mở khóa</button>`

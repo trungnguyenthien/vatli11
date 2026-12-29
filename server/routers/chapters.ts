@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { SESSION_COOKIE_NAME, requireAuth, type AppEnv } from '../auth.js';
 import { config } from '../config.js';
 import {
+  getChapterCodeForTest,
   getChapterContent,
   getPublicTest,
   getTestWithAnswers,
@@ -550,6 +551,23 @@ chaptersRouter.get('/classes/:classId/my-tasks/:testCode/review', requireAuth, a
     `) as Record<string, unknown>[];
     if (memberRows.length === 0) {
       return c.json({ error: 'Bạn chưa được duyệt vào lớp học này.' }, 403);
+    }
+
+    // Khóa xem kết quả chi tiết từng câu cho đến khi học sinh đạt đủ điều kiện tối thiểu qua chương
+    const chapterCode = getChapterCodeForTest(testCode);
+    const chStatus = chapterCode
+      ? await getStudentChapterUnlock(classId, user.id, chapterCode)
+      : null;
+    if (!chStatus?.completed) {
+      return c.json(
+        {
+          error: 'Em cần đạt đủ điều kiện tối thiểu để qua chương này trước khi xem kết quả chi tiết từng câu.',
+          code: 'CHAPTER_NOT_COMPLETED',
+          chapterCode,
+          missingTests: chStatus?.missingTests ?? [],
+        },
+        403,
+      );
     }
   }
 
