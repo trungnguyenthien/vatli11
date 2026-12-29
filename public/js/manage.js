@@ -1034,6 +1034,78 @@ function getAssignMode(t) {
   return t.isRequired ? 'required' : 'optional';
 }
 
+function formatScoreNum(v) {
+  const n = Math.max(0, Math.min(10, Number(v) || 0));
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1)));
+}
+
+function markAssignmentDirty() {
+  state.assignmentDirty = true;
+  const actions = document.querySelector('.m-assign-head-actions');
+  if (actions && !actions.querySelector('.m-dirty-badge')) {
+    actions.insertAdjacentHTML('beforeend', `<span class="m-badge warn m-dirty-badge">Chưa lưu thay đổi</span>`);
+  }
+}
+
+function closeScoreSheet() {
+  document.getElementById('mScoreSheet')?.remove();
+}
+
+function openScoreSheet(testIdx, triggerBtn) {
+  closeScoreSheet();
+  const item = state.assignmentTests[testIdx];
+  if (!item) return;
+  const current = Math.max(0, Math.min(10, Number(item.passScore) || 0));
+  const scores = [];
+  for (let s = 0; s <= 10; s += 0.5) scores.push(s);
+
+  const bg = document.createElement('div');
+  bg.id = 'mScoreSheet';
+  bg.className = 'm-sheet-bg';
+  bg.innerHTML = `
+    <div class="m-sheet" role="dialog" aria-modal="true" aria-label="Chọn điểm đạt tối thiểu">
+      <div class="m-sheet-handle" aria-hidden="true"></div>
+      <div class="m-sheet-head">
+        <div class="m-sheet-title-wrap">
+          <h3>Điểm đạt tối thiểu</h3>
+          <p>${esc(item.title)}</p>
+        </div>
+        <button type="button" class="m-modal-close" id="mSheetClose" aria-label="Đóng">×</button>
+      </div>
+      <div class="m-sheet-grid">
+        ${scores.map(val => {
+          const active = Math.abs(val - current) < 0.01;
+          return `<button type="button" class="m-sheet-opt ${active ? 'active' : ''}" data-pick-score="${val}">${formatScoreNum(val)}đ</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  const onKey = e => {
+    if (e.key === 'Escape') cleanup();
+  };
+  const cleanup = () => {
+    document.removeEventListener('keydown', onKey);
+    bg.remove();
+  };
+
+  bg.onclick = e => { if (e.target === bg) cleanup(); };
+  bg.querySelector('#mSheetClose').onclick = cleanup;
+  bg.querySelectorAll('[data-pick-score]').forEach(opt => {
+    opt.onclick = () => {
+      const val = Number(opt.dataset.pickScore);
+      item.passScore = val;
+      if (triggerBtn) {
+        triggerBtn.dataset.passScore = String(val);
+        triggerBtn.textContent = `Min ${formatScoreNum(val)}đ`;
+      }
+      markAssignmentDirty();
+      cleanup();
+    };
+  });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(bg);
+}
+
 function syncAssignmentsFromDom() {
   const list = document.getElementById('mAssignList');
   if (!list) return;
@@ -1044,8 +1116,10 @@ function syncAssignmentsFromDom() {
     const mode = row.querySelector('.m-seg-btn.active')?.dataset.segVal || 'required';
     item.isActive = mode !== 'off';
     item.isRequired = mode === 'required';
-    const scoreEl = row.querySelector('[data-field="passScore"]');
-    if (scoreEl) item.passScore = Math.max(0, Math.min(10, Number(scoreEl.value) || 0));
+    const scoreBtn = row.querySelector('[data-score-btn]');
+    if (scoreBtn && scoreBtn.dataset.passScore !== undefined) {
+      item.passScore = Math.max(0, Math.min(10, Number(scoreBtn.dataset.passScore) || 0));
+    }
   });
 }
 
@@ -1157,10 +1231,7 @@ function renderAssignmentsTab() {
             <button type="button" class="m-seg-btn ${mode === 'optional' ? 'active is-opt' : ''}" data-seg-val="optional" aria-pressed="${mode === 'optional'}">Không bắt buộc</button>
             <button type="button" class="m-seg-btn ${mode === 'off' ? 'active is-off' : ''}" data-seg-val="off" aria-pressed="${mode === 'off'}">Không làm</button>
           </div>
-          <label class="m-ctrl-label m-score-wrap">
-            <span>Đạt ≥</span>
-            <input type="number" class="m-field m-score-input" data-field="passScore" min="0" max="10" step="0.5" value="${esc(t.passScore)}" ${mode === 'off' ? 'disabled' : ''}>
-          </label>
+          <button type="button" class="m-min-score-btn" data-score-btn="${idx}" data-pass-score="${esc(t.passScore)}" title="Chọn điểm đạt tối thiểu" ${mode === 'off' ? 'disabled' : ''}>Min ${formatScoreNum(t.passScore)}đ</button>
         </div>
         <button type="button" class="m-btn secondary sm m-move-up-btn" data-move-up="${idx}" title="Chuyển lên" aria-label="Chuyển lên" ${idx === 0 ? 'disabled' : ''}>↑</button>
       </div>`;
@@ -1202,7 +1273,7 @@ function renderAssignmentsTab() {
           <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b>) để sắp xếp thứ tự bài trong chương. Chọn <b>Không làm</b> vẫn giữ lịch sử làm bài cũ.</p>
           <div class="m-assign-head-actions">
             <button type="button" class="m-btn sm" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
-            ${state.assignmentDirty ? `<span class="m-badge warn">Chưa lưu thay đổi</span>` : ''}
+            ${state.assignmentDirty ? `<span class="m-badge warn m-dirty-badge">Chưa lưu thay đổi</span>` : ''}
           </div>
         </div>
         <div class="m-drag-list" id="mAssignList">${testsHtml}</div>
@@ -1292,12 +1363,6 @@ function renderAssignmentsTab() {
   // Cập nhật cờ chưa lưu & chế độ segment 3 lựa chọn
   const listEl = document.getElementById('mAssignList');
   if (listEl) {
-    listEl.querySelectorAll('[data-field]').forEach(el => {
-      el.addEventListener('change', () => {
-        state.assignmentDirty = true;
-      });
-    });
-
     listEl.querySelectorAll('.m-seg-btn').forEach(btn => {
       btn.onclick = () => {
         const row = btn.closest('.m-drag-row');
@@ -1308,7 +1373,7 @@ function renderAssignmentsTab() {
         if (!item || !val) return;
         item.isActive = val !== 'off';
         item.isRequired = val === 'required';
-        state.assignmentDirty = true;
+        markAssignmentDirty();
 
         row.querySelectorAll('.m-seg-btn').forEach(b => {
           const active = b === btn;
@@ -1319,8 +1384,15 @@ function renderAssignmentsTab() {
           b.setAttribute('aria-pressed', String(active));
         });
         row.classList.toggle('is-off', val === 'off');
-        const scoreEl = row.querySelector('[data-field="passScore"]');
-        if (scoreEl) scoreEl.disabled = val === 'off';
+        const scoreBtn = row.querySelector('[data-score-btn]');
+        if (scoreBtn) scoreBtn.disabled = val === 'off';
+      };
+    });
+
+    listEl.querySelectorAll('[data-score-btn]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.scoreBtn);
+        openScoreSheet(idx, btn);
       };
     });
 
