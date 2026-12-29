@@ -101,7 +101,8 @@ function updateButton() {
   const btn = document.getElementById('acctBtn');
   if (!btn) return;
   if (currentUser) {
-    btn.title = `${currentUser.full_name || currentUser.email} (${ROLE_LABEL[currentUser.role] || currentUser.role})`;
+    const roleLabel = currentUser.is_super_admin ? 'Super Admin' : (ROLE_LABEL[currentUser.role] || currentUser.role);
+    btn.title = `${currentUser.full_name || currentUser.email} (${roleLabel})`;
     btn.setAttribute('aria-label', 'Tài khoản đã đăng nhập');
     btn.style.outline = '2px solid var(--ok, #16a34a)';
     btn.style.outlineOffset = '-2px';
@@ -190,7 +191,7 @@ async function openModal() {
   const closeBtnHtml = `<button type="button" class="auth-close" id="vl11AuthClose" aria-label="Đóng" title="Đóng">×</button>`;
 
   if (currentUser) {
-    const roleText = ROLE_LABEL[currentUser.role] || currentUser.role;
+    const roleText = currentUser.is_super_admin ? 'Super Admin' : (ROLE_LABEL[currentUser.role] || currentUser.role);
     const manageBtn = (currentUser.role === 'admin' || currentUser.role === 'teacher')
       ? `<a class="btn" href="/manage" style="width:100%;justify-content:center;margin-top:18px;box-sizing:border-box">⚙ Trang quản lý</a>`
       : '';

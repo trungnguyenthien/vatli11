@@ -11,7 +11,7 @@ import {
   type AppEnv,
   type AuthUser,
 } from '../auth.js';
-import { config } from '../config.js';
+import { config, isSuperAdminEmail } from '../config.js';
 import {
   getChapterCodeForTest,
   isValidChapterCode,
@@ -356,43 +356,81 @@ classesRouter.post('/classes/join/:token', requireAuth, async (c) => {
 
 // ---------- Teacher / Admin Class Management Endpoints ----------
 
-// 3. Danh sách lớp do giáo viên phụ trách (kèm đếm học sinh theo trạng thái)
+// 3. Danh sách lớp do giáo viên phụ trách (Super Admin xem được toàn bộ lớp trên hệ thống)
 classesRouter.get('/classes', requireAuth, requireRole('teacher', 'admin'), async (c) => {
   const user = c.get('user');
+  const isSuper = isSuperAdminEmail(user.email);
 
-  const rows = (await sql`
-    SELECT
-      c.id,
-      c.teacher_id,
-      c.name,
-      c.school_name,
-      c.school_year,
-      c.invite_token,
-      c.invite_open,
-      c.created_at,
-      c.updated_at,
-      COUNT(m.id) FILTER (WHERE m.status = 'pending') AS pending_count,
-      COUNT(m.id) FILTER (WHERE m.status = 'needs_revision') AS needs_revision_count,
-      COUNT(m.id) FILTER (WHERE m.status = 'approved') AS approved_count,
-      COUNT(m.id) FILTER (WHERE m.status = 'removed') AS removed_count
-    FROM classes c
-    LEFT JOIN class_members m ON m.class_id = c.id
-    WHERE c.teacher_id = ${user.id}
-    GROUP BY c.id
-    ORDER BY c.created_at DESC
-  `) as (OwnedClassRow & {
-    created_at: string | Date;
-    updated_at: string | Date;
-    pending_count: string | number;
-    needs_revision_count: string | number;
-    approved_count: string | number;
-    removed_count: string | number;
-  })[];
+  const rows = isSuper
+    ? ((await sql`
+        SELECT
+          c.id,
+          c.teacher_id,
+          t.email AS teacher_email,
+          t.full_name AS teacher_name,
+          c.name,
+          c.school_name,
+          c.school_year,
+          c.invite_token,
+          c.invite_open,
+          c.created_at,
+          c.updated_at,
+          COUNT(m.id) FILTER (WHERE m.status = 'pending') AS pending_count,
+          COUNT(m.id) FILTER (WHERE m.status = 'needs_revision') AS needs_revision_count,
+          COUNT(m.id) FILTER (WHERE m.status = 'approved') AS approved_count,
+          COUNT(m.id) FILTER (WHERE m.status = 'removed') AS removed_count
+        FROM classes c
+        LEFT JOIN users t ON t.id = c.teacher_id
+        LEFT JOIN class_members m ON m.class_id = c.id
+        GROUP BY c.id, t.email, t.full_name
+        ORDER BY CASE WHEN c.teacher_id = ${user.id} THEN 0 ELSE 1 END, c.created_at DESC
+      `) as (OwnedClassRow & {
+        teacher_email?: string | null;
+        teacher_name?: string | null;
+        created_at: string | Date;
+        updated_at: string | Date;
+        pending_count: string | number;
+        needs_revision_count: string | number;
+        approved_count: string | number;
+        removed_count: string | number;
+      })[])
+    : ((await sql`
+        SELECT
+          c.id,
+          c.teacher_id,
+          c.name,
+          c.school_name,
+          c.school_year,
+          c.invite_token,
+          c.invite_open,
+          c.created_at,
+          c.updated_at,
+          COUNT(m.id) FILTER (WHERE m.status = 'pending') AS pending_count,
+          COUNT(m.id) FILTER (WHERE m.status = 'needs_revision') AS needs_revision_count,
+          COUNT(m.id) FILTER (WHERE m.status = 'approved') AS approved_count,
+          COUNT(m.id) FILTER (WHERE m.status = 'removed') AS removed_count
+        FROM classes c
+        LEFT JOIN class_members m ON m.class_id = c.id
+        WHERE c.teacher_id = ${user.id}
+        GROUP BY c.id
+        ORDER BY c.created_at DESC
+      `) as (OwnedClassRow & {
+        teacher_email?: string | null;
+        teacher_name?: string | null;
+        created_at: string | Date;
+        updated_at: string | Date;
+        pending_count: string | number;
+        needs_revision_count: string | number;
+        approved_count: string | number;
+        removed_count: string | number;
+      })[]);
 
   return c.json({
     classes: rows.map((r) => ({
       id: r.id,
       teacherId: r.teacher_id,
+      teacherEmail: r.teacher_email ?? null,
+      teacherName: r.teacher_name ?? null,
       name: r.name,
       schoolName: r.school_name,
       schoolYear: r.school_year,

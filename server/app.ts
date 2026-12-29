@@ -11,7 +11,7 @@ import {
   type AppEnv,
   type AuthUser,
 } from './auth.js';
-import { config } from './config.js';
+import { config, isSuperAdminEmail } from './config.js';
 import { sql } from './db.js';
 import { runTeacherDigestJob } from './digest.js';
 import { adminRouter } from './routers/admin.js';
@@ -30,6 +30,7 @@ function toPublicUser(user: AuthUser) {
     full_name: user.full_name,
     avatar_url: user.avatar_url,
     role: user.role,
+    is_super_admin: Boolean(user.is_super_admin || isSuperAdminEmail(user.email)),
   };
 }
 

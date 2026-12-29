@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { requireAuth, requireRole, type AppEnv } from '../auth.js';
+import { requireAuth, requireRole, setSessionCookie, type AppEnv } from '../auth.js';
+import { isSuperAdminEmail } from '../config.js';
 import { sql } from '../db.js';
 
 const uuidSchema = z.string().uuid();
@@ -49,6 +50,9 @@ interface TeacherRow {
 }
 
 function deriveStatus(row: TeacherRow): 'active' | 'pending_login' | 'revoked' {
+  if (row.role === 'admin' || isSuperAdminEmail(row.email)) {
+    return row.google_sub ? 'active' : 'pending_login';
+  }
   if (row.role !== 'teacher') return 'revoked';
   if (!row.google_sub) return 'pending_login';
   return 'active';
@@ -101,6 +105,7 @@ adminRouter.get('/admin/teachers', async (c) => {
     fullName: r.full_name,
     avatarUrl: r.avatar_url,
     role: r.role,
+    isSuperAdmin: isSuperAdminEmail(r.email),
     status: deriveStatus(r),
     classCount: Number(r.class_count || 0),
     studentCount: Number(r.student_count || 0),
@@ -192,23 +197,48 @@ adminRouter.patch('/admin/teachers/:id', async (c) => {
   }
 
   const currentAdmin = c.get('user');
-  if (targetId === currentAdmin.id) {
-    return c.json({ error: 'Không thể tự gỡ quyền của chính bạn.' }, 400);
-  }
+  const callerIsSuperAdmin = isSuperAdminEmail(currentAdmin.email);
 
   const existingRows = (await sql`
-    SELECT id, role FROM users WHERE id = ${targetId} LIMIT 1
-  `) as { id: string; role: string }[];
+    SELECT id, email, role FROM users WHERE id = ${targetId} LIMIT 1
+  `) as { id: string; email: string; role: string }[];
 
   const existing = existingRows[0];
   if (!existing) {
     return c.json({ error: 'Không tìm thấy tài khoản giáo viên.' }, 404);
   }
-  if (existing.role === 'admin') {
-    return c.json({ error: 'Không thể thay đổi quyền của tài khoản Quản trị viên (admin).' }, 400);
+
+  const targetIsSuperAdmin = isSuperAdminEmail(existing.email);
+  const { action } = parsed.data;
+
+  if (action === 'revoke') {
+    if (targetIsSuperAdmin && !callerIsSuperAdmin) {
+      return c.json({ error: 'Không thể gỡ quyền của Super Admin.' }, 403);
+    }
+    if (targetId === currentAdmin.id) {
+      return c.json(
+        {
+          error: callerIsSuperAdmin
+            ? 'Super Admin luôn giữ toàn quyền; dùng Khôi phục quyền để đồng bộ lại trạng thái.'
+            : 'Không thể tự gỡ quyền của chính bạn.',
+        },
+        400,
+      );
+    }
+    if (existing.role === 'admin' && !callerIsSuperAdmin) {
+      return c.json({ error: 'Không thể thay đổi quyền của tài khoản Quản trị viên (admin).' }, 400);
+    }
+  } else {
+    if (targetId === currentAdmin.id && !callerIsSuperAdmin) {
+      return c.json({ error: 'Không thể tự thay đổi quyền của chính bạn.' }, 400);
+    }
+    if (existing.role === 'admin' && !callerIsSuperAdmin) {
+      return c.json({ error: 'Không thể thay đổi quyền của tài khoản Quản trị viên (admin).' }, 400);
+    }
   }
 
-  const { action } = parsed.data;
+  const restoreRole = targetIsSuperAdmin || existing.role === 'admin' ? 'admin' : 'teacher';
+
   const rows =
     action === 'revoke'
       ? ((await sql`
@@ -229,7 +259,7 @@ adminRouter.patch('/admin/teachers/:id', async (c) => {
         }[])
       : ((await sql`
           UPDATE users
-          SET role = 'teacher',
+          SET role = ${restoreRole},
               teacher_revoked_at = NULL,
               is_active = TRUE,
               updated_at = NOW()
@@ -252,9 +282,50 @@ adminRouter.patch('/admin/teachers/:id', async (c) => {
       email: u.email,
       fullName: u.full_name,
       role: u.role,
-      status: u.role !== 'teacher' ? 'revoked' : u.google_sub ? 'active' : 'pending_login',
+      isSuperAdmin: isSuperAdminEmail(u.email),
+      status:
+        u.role === 'admin' || isSuperAdminEmail(u.email)
+          ? u.google_sub ? 'active' : 'pending_login'
+          : u.role !== 'teacher'
+            ? 'revoked'
+            : u.google_sub
+              ? 'active'
+              : 'pending_login',
       teacherRevokedAt: u.teacher_revoked_at ? new Date(u.teacher_revoked_at).toISOString() : null,
       updatedAt: new Date(u.updated_at).toISOString(),
     },
   });
+});
+
+// 4. Super Admin tự khôi phục full quyền cho chính mình bất cứ lúc nào
+adminRouter.post('/admin/super-admin/restore-self', requireAuth, async (c) => {
+  await ensureTeacherRevokedColumn();
+  const user = c.get('user');
+  if (!isSuperAdminEmail(user.email)) {
+    return c.json({ error: 'Chỉ Super Admin mới sử dụng được chức năng này.' }, 403);
+  }
+
+  const rows = (await sql`
+    UPDATE users
+    SET role = 'admin',
+        is_active = TRUE,
+        teacher_revoked_at = NULL,
+        updated_at = NOW()
+    WHERE id = ${user.id}
+    RETURNING id, email, full_name, avatar_url, role, is_active
+  `) as {
+    id: string;
+    email: string;
+    full_name: string | null;
+    avatar_url: string | null;
+    role: 'admin';
+    is_active: boolean;
+  }[];
+
+  const restored = rows[0];
+  if (restored) {
+    await setSessionCookie(c, { ...restored, is_super_admin: true });
+  }
+
+  return c.json({ ok: true, role: 'admin', isSuperAdmin: true });
 });

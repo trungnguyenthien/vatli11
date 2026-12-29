@@ -544,8 +544,10 @@ a:hover { text-decoration: underline; }
   font-size: 13px;
 }
 .m-template-text {
+  display: block;
   width: 100%;
-  resize: vertical;
+  resize: none;
+  overflow: hidden;
   font: inherit;
   font-size: 13px;
   line-height: 1.5;

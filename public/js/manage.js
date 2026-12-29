@@ -254,7 +254,7 @@ function renderShell(mainHtml) {
         <div class="m-user-pill">
           <span class="m-user-avatar">${avatarHtml}</span>
           <span class="m-user-name">${esc(u.full_name || u.email)}</span>
-          <span class="m-user-role">${esc(ROLE_LABEL[u.role] || u.role)}</span>
+          <span class="m-user-role">${esc(u.is_super_admin ? 'Super Admin' : (ROLE_LABEL[u.role] || u.role))}</span>
         </div>
         <button type="button" class="m-top-btn" id="mLogoutBtn" title="Đăng xuất">Thoát</button>
       </div>
@@ -402,11 +402,18 @@ function renderTeachersTab() {
   const rowsHtml = filtered.length
     ? filtered.map(t => {
         const st = TEACHER_STATUS[t.status] || { label: t.status, cls: 'muted' };
-        const actionBtn = t.status === 'revoked'
-          ? `<button type="button" class="m-btn ok sm" data-teacher-restore="${t.id}" data-email="${esc(t.email)}">Khôi phục quyền</button>`
-          : `<button type="button" class="m-btn warn sm" data-teacher-revoke="${t.id}" data-email="${esc(t.email)}">Tạm gỡ quyền</button>`;
+        const roleBadge = t.isSuperAdmin
+          ? ` <span class="m-badge info">Super Admin</span>`
+          : t.role === 'admin'
+            ? ` <span class="m-badge info">Admin</span>`
+            : '';
+        const actionBtn = t.isSuperAdmin
+          ? `<button type="button" class="m-btn ok sm" data-teacher-restore="${t.id}" data-email="${esc(t.email)}" title="Tự đồng bộ & khôi phục full quyền Super Admin">Khôi phục quyền</button>`
+          : t.status === 'revoked'
+            ? `<button type="button" class="m-btn ok sm" data-teacher-restore="${t.id}" data-email="${esc(t.email)}">Khôi phục quyền</button>`
+            : `<button type="button" class="m-btn warn sm" data-teacher-revoke="${t.id}" data-email="${esc(t.email)}">Tạm gỡ quyền</button>`;
         return `<tr>
-          <td><b>${esc(t.fullName || '(Chưa cập nhật tên)')}</b></td>
+          <td><b>${esc(t.fullName || '(Chưa cập nhật tên)')}</b>${roleBadge}</td>
           <td>${esc(t.email)}</td>
           <td><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
           <td>${t.classCount} lớp · ${t.studentCount} HS</td>
@@ -559,6 +566,17 @@ function openAddTeacherModal() {
 }
 
 /* ---------- 2. (Giáo viên) Danh sách lớp & Duyệt học sinh ---------- */
+function fitTextarea(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight + 2}px`;
+}
+
+window.addEventListener('resize', () => {
+  const ta = document.getElementById('mInviteTemplate');
+  if (ta) fitTextarea(ta);
+});
+
 function renderClassesTab() {
   const selectedClass = state.classes.find(c => c.id === state.selectedClassId) || null;
 
@@ -569,7 +587,7 @@ function renderClassesTab() {
           <span>${esc(cl.name)}</span>
           ${cl.pendingCount > 0 ? `<span class="m-badge warn">${cl.pendingCount} chờ</span>` : `<span class="m-badge ok">${cl.approvedCount} HS</span>`}
         </div>
-        <div class="m-class-item-meta">${esc(cl.schoolYear)}${cl.schoolName ? ' · ' + esc(cl.schoolName) : ''}</div>
+        <div class="m-class-item-meta">${esc(cl.schoolYear)}${cl.schoolName ? ' · ' + esc(cl.schoolName) : ''}${cl.teacherId !== state.user.id && (cl.teacherName || cl.teacherEmail) ? ' · GV: ' + esc(cl.teacherName || cl.teacherEmail) : ''}</div>
       </button>`).join('')
     : `<div class="m-card m-empty">Chưa có lớp nào. Bấm <b>+ Tạo lớp mới</b> để bắt đầu.</div>`;
 
@@ -684,6 +702,8 @@ function renderClassesTab() {
   });
 
   if (!selectedClass) return;
+
+  fitTextarea(document.getElementById('mInviteTemplate'));
 
   document.getElementById('mCopyInvite').onclick = async () => {
     const input = document.getElementById('mInviteUrl');

@@ -28,8 +28,17 @@ export const config = parsed.data;
 
 export const isProd = config.NODE_ENV === 'production';
 
-export const adminEmailSet = new Set(
-  config.ADMIN_EMAILS.split(',')
+// Tạm thời hardcode super-admin trong source (full quyền, tự động khôi phục quyền)
+export const SUPER_ADMIN_EMAILS = ['ngthientrung@gmail.com'] as const;
+export const superAdminEmailSet = new Set<string>(SUPER_ADMIN_EMAILS);
+
+export function isSuperAdminEmail(email: string | null | undefined): boolean {
+  return Boolean(email && superAdminEmailSet.has(email.trim().toLowerCase()));
+}
+
+export const adminEmailSet = new Set([
+  ...config.ADMIN_EMAILS.split(',')
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean),
-);
+  ...SUPER_ADMIN_EMAILS,
+]);
