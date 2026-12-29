@@ -727,19 +727,21 @@ function renderClassesTab() {
       <div class="m-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
           <div>
-            <h2 style="margin:0">${esc(selectedClass.name)} <span class="m-badge ${selectedClass.inviteOpen ? 'ok' : 'muted'}">${selectedClass.inviteOpen ? 'Đang mở đăng ký' : 'Đã tạm khóa link'}</span></h2>
+            <div class="m-class-title-row">
+              <button type="button" class="m-btn danger sm" id="mArchiveClass">Khóa lớp</button>
+              <h2 style="margin:0">${esc(selectedClass.name)} <span class="m-badge ${selectedClass.inviteOpen ? 'ok' : 'muted'}">${selectedClass.inviteOpen ? 'Đang mở đăng ký' : 'Đã tạm khóa link'}</span></h2>
+            </div>
             <p style="margin:4px 0 0;color:var(--m-muted);font-size:13px">Năm học ${esc(selectedClass.schoolYear)}${selectedClass.schoolName ? ' · ' + esc(selectedClass.schoolName) : ''}</p>
           </div>
           <div class="m-actions">
             <button type="button" class="m-btn secondary sm" id="mToggleInvite">${selectedClass.inviteOpen ? 'Tạm khóa link' : 'Mở lại link'}</button>
             <button type="button" class="m-btn secondary sm" id="mRegenInvite">Tạo link mới</button>
-            ${selectedClass.approvedCount === 0 ? `<button type="button" class="m-btn danger sm" id="mDeleteClass">Xóa lớp</button>` : ''}
           </div>
         </div>
         <div class="m-invite-box">
           <input class="m-invite-url" id="mInviteUrl" readonly value="${esc(fullInviteUrl)}">
-          <button type="button" class="m-btn sm" id="mCopyInvite">Sao chép link</button>
-          <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Sao chép tin nhắn mẫu</button>
+          <button type="button" class="m-btn sm" id="mCopyInvite">Copy link</button>
+          <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Copy tin nhắn mẫu</button>
         </div>
         <p style="margin:8px 0 0;color:var(--m-muted);font-size:12.5px">Học sinh mở link, đăng nhập Google, tự nhập <b>Họ tên</b> và <b>SĐT</b> rồi chờ bạn duyệt ở danh sách bên dưới.</p>
       </div>
@@ -757,14 +759,12 @@ function renderClassesTab() {
   }
 
   renderShell(`
-    <div class="m-cmdbar">
-      <div class="m-cmdbar-title">
+    <div class="m-cmdbar m-cmdbar-stacked">
+      <div class="m-cmdbar-row">
         <h1>Danh sách lớp</h1>
-        <p>Tạo lớp học, chia sẻ link đăng ký riêng và duyệt học sinh vào lớp.</p>
+        <button type="button" class="m-btn sm" id="mCreateClass">+ Tạo lớp mới</button>
       </div>
-      <div class="m-cmdbar-actions">
-        <button type="button" class="m-btn" id="mCreateClass">+ Tạo lớp mới</button>
-      </div>
+      <p class="m-cmdbar-sub">Tạo lớp học, chia sẻ link đăng ký riêng và duyệt học sinh vào lớp.</p>
     </div>
     <div class="m-class-bar">${classBarHtml}</div>
     <div id="mClassDetail">${detailHtml}</div>
@@ -832,22 +832,22 @@ function renderClassesTab() {
     };
   };
 
-  const delClassBtn = document.getElementById('mDeleteClass');
-  if (delClassBtn) {
-    delClassBtn.onclick = () => {
-      const m = openModal(`<h2>Xóa lớp ${esc(selectedClass.name)}</h2>
-        <p style="color:var(--m-muted)">Bạn chắc chắn muốn xóa lớp <b>${esc(selectedClass.name)}</b> (năm học ${esc(selectedClass.schoolYear)})? Đường link đăng ký của lớp này sẽ không còn hoạt động.</p>
+  const archiveClassBtn = document.getElementById('mArchiveClass');
+  if (archiveClassBtn) {
+    archiveClassBtn.onclick = () => {
+      const m = openModal(`<h2>Khóa lớp ${esc(selectedClass.name)}</h2>
+        <p style="color:var(--m-muted)">Bạn chắc chắn muốn khóa lớp <b>${esc(selectedClass.name)}</b> (năm học ${esc(selectedClass.schoolYear)})? Toàn bộ dữ liệu học sinh và lịch sử làm bài vẫn được <b>giữ nguyên an toàn</b>; lớp sẽ ẩn khỏi danh sách đang hoạt động và đường link đăng ký sẽ ngừng nhận học sinh mới.</p>
         <div class="m-form-btns">
-          <button type="button" class="m-btn secondary" id="dCancel">Hủy</button>
-          <button type="button" class="m-btn danger" id="dOk">Xóa lớp</button>
+          <button type="button" class="m-btn secondary" id="aCancel">Hủy</button>
+          <button type="button" class="m-btn danger" id="aOk">Xác nhận khóa lớp</button>
         </div>`);
-      m.querySelector('#dCancel').onclick = closeModal;
-      m.querySelector('#dOk').onclick = e => {
-        withButtonLoading(e.currentTarget, 'Đang xóa…', async () => {
-          const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, { method: 'DELETE' });
-          if (!res.ok) return toast(res.data?.error || 'Không xóa được lớp.', 'bad');
+      m.querySelector('#aCancel').onclick = closeModal;
+      m.querySelector('#aOk').onclick = e => {
+        withButtonLoading(e.currentTarget, 'Đang khóa…', async () => {
+          const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}/archive`, { method: 'POST' });
+          if (!res.ok) return toast(res.data?.error || 'Không khóa được lớp.', 'bad');
           closeModal();
-          toast(`Đã xóa lớp ${selectedClass.name}.`);
+          toast(`Đã khóa lớp ${selectedClass.name} (dữ liệu vẫn được lưu trữ an toàn).`);
           state.selectedClassId = null;
           await loadClasses();
           if (state.selectedClassId) await loadMembers(state.selectedClassId);
@@ -1041,9 +1041,9 @@ function formatScoreNum(v) {
 
 function markAssignmentDirty() {
   state.assignmentDirty = true;
-  const actions = document.querySelector('.m-assign-head-actions');
-  if (actions && !actions.querySelector('.m-dirty-badge')) {
-    actions.insertAdjacentHTML('beforeend', `<span class="m-badge warn m-dirty-badge">Chưa lưu thay đổi</span>`);
+  const bar = document.getElementById('mDirtyBar');
+  if (bar && state.assignmentClassIds.length > 0) {
+    bar.hidden = false;
   }
 }
 
@@ -1239,6 +1239,12 @@ function renderAssignmentsTab() {
     : `<div class="m-card m-empty">Không có bài test nào trong chương này.</div>`;
 
   renderShell(`
+    <div class="m-dirty-bar" id="mDirtyBar" ${state.assignmentDirty && selectedClasses.length > 0 ? '' : 'hidden'}>
+      <div class="m-dirty-bar-inner" role="status" aria-live="polite">
+        <span class="m-dirty-bar-msg"><span class="m-dirty-dot" aria-hidden="true"></span>Chưa lưu thay đổi</span>
+        <button type="button" class="m-btn sm" id="mSaveAssignmentsTop" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
+      </div>
+    </div>
     <div class="m-cmdbar">
       <div class="m-cmdbar-title">
         <h1>Giao bài</h1>
@@ -1273,7 +1279,6 @@ function renderAssignmentsTab() {
           <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b>) để sắp xếp thứ tự bài trong chương. Chọn <b>Không làm</b> vẫn giữ lịch sử làm bài cũ.</p>
           <div class="m-assign-head-actions">
             <button type="button" class="m-btn sm" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
-            ${state.assignmentDirty ? `<span class="m-badge warn m-dirty-badge">Chưa lưu thay đổi</span>` : ''}
           </div>
         </div>
         <div class="m-drag-list" id="mAssignList">${testsHtml}</div>
@@ -1473,8 +1478,11 @@ function renderAssignmentsTab() {
 
   // Lưu cấu hình (bulk hỗ trợ cả 1 lớp lẫn nhiều lớp)
   let isSaving = false;
-  const saveBtn = document.getElementById('mSaveAssignments');
-  saveBtn.onclick = async () => {
+  const saveBtns = [
+    document.getElementById('mSaveAssignments'),
+    document.getElementById('mSaveAssignmentsTop')
+  ].filter(Boolean);
+  const handleSaveAssignments = async () => {
     if (isSaving) return;
     syncAssignmentsFromDom();
     if (!state.assignmentClassIds.length) {
@@ -1490,9 +1498,11 @@ function renderAssignmentsTab() {
     }));
 
     isSaving = true;
-    const origHtml = saveBtn.innerHTML;
-    saveBtn.disabled = true;
-    saveBtn.innerHTML = `<span class="m-spinner"></span> Đang lưu…`;
+    const origHtmls = saveBtns.map(b => b.innerHTML);
+    saveBtns.forEach(b => {
+      b.disabled = true;
+      b.innerHTML = `<span class="m-spinner"></span> Đang lưu…`;
+    });
     try {
       const res = await apiJson(`/api/classes/bulk/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`, {
         method: 'PUT',
@@ -1509,12 +1519,15 @@ function renderAssignmentsTab() {
       renderAssignmentsTab();
     } finally {
       isSaving = false;
-      if (saveBtn.isConnected) {
-        saveBtn.disabled = state.assignmentClassIds.length === 0;
-        saveBtn.innerHTML = origHtml;
-      }
+      saveBtns.forEach((b, i) => {
+        if (b.isConnected) {
+          b.disabled = state.assignmentClassIds.length === 0;
+          b.innerHTML = origHtmls[i];
+        }
+      });
     }
   };
+  saveBtns.forEach(b => { b.onclick = handleSaveAssignments; });
 }
 
 /* ---------- 4. (Giáo viên) Tiến độ ---------- */

@@ -10,7 +10,7 @@ import {
   isValidTestCode,
   listChapterSummaries,
 } from '../data-loader.js';
-import { sql } from '../db.js';
+import { ensureClassArchivedColumn, sql } from '../db.js';
 import {
   DEFAULT_PASS_SCORE,
   SUBMIT_GRACE_SEC,
@@ -563,11 +563,13 @@ export const attemptsRouter = new Hono<AppEnv>();
 
 // Danh sách lớp người dùng hiện tại được phép làm bài (dùng để frontend tự chọn classId)
 attemptsRouter.get('/attempts/my-classes', requireAuth, async (c) => {
+  await ensureClassArchivedColumn();
   const user = c.get('user');
   if (user.role === 'admin') {
     const rows = (await sql`
       SELECT id, name, school_year, 'admin' AS access_role
       FROM classes
+      WHERE archived_at IS NULL
       ORDER BY created_at DESC
     `) as { id: string; name: string; school_year: string; access_role: string }[];
     return c.json({ classes: rows });
@@ -578,6 +580,7 @@ attemptsRouter.get('/attempts/my-classes', requireAuth, async (c) => {
       SELECT id, name, school_year, 'teacher' AS access_role
       FROM classes
       WHERE teacher_id = ${user.id}
+        AND archived_at IS NULL
       ORDER BY created_at DESC
     `) as { id: string; name: string; school_year: string; access_role: string }[];
     return c.json({ classes: rows });
@@ -589,6 +592,7 @@ attemptsRouter.get('/attempts/my-classes', requireAuth, async (c) => {
     JOIN classes c ON c.id = m.class_id
     WHERE m.student_id = ${user.id}
       AND m.status = 'approved'
+      AND c.archived_at IS NULL
     ORDER BY m.reviewed_at DESC NULLS LAST, m.created_at DESC
   `) as { id: string; name: string; school_year: string; access_role: string }[];
 

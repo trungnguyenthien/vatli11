@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { config } from './config.js';
 import { listChapterSummaries, listPublicTestsForChapter } from './data-loader.js';
-import { sql } from './db.js';
+import { ensureClassArchivedColumn, sql } from './db.js';
 import { sendEmail } from './mailer.js';
 import { formatChapterLabel } from './unlock.js';
 
@@ -330,6 +330,7 @@ export function buildTeacherDigests(
 }
 
 export async function runTeacherDigestJob(): Promise<DigestJobResult> {
+  await ensureClassArchivedColumn();
   const rows = (await sql`
     SELECT
       e.id::text AS id,
@@ -359,6 +360,7 @@ export async function runTeacherDigestJob(): Promise<DigestJobResult> {
     WHERE e.digest_batch_id IS NULL
       AND t.is_active = TRUE
       AND t.teacher_revoked_at IS NULL
+      AND c.archived_at IS NULL
     ORDER BY e.created_at ASC, e.id ASC
   `) as {
     id: string;

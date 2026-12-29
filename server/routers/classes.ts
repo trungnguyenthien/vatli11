@@ -20,7 +20,7 @@ import {
   listChapterSummaries,
   listPublicTestsForChapter,
 } from '../data-loader.js';
-import { sql } from '../db.js';
+import { ensureClassArchivedColumn, sql } from '../db.js';
 import {
   materializePublicQuestions,
   type GradedQuestionResult,
@@ -193,8 +193,9 @@ classesRouter.get('/classes/invite/:token', async (c) => {
     return c.json({ error: 'Đường link đăng ký không hợp lệ.' }, 404);
   }
 
+  await ensureClassArchivedColumn();
   const rows = (await sql`
-    SELECT c.id, c.name, c.school_name, c.school_year, c.invite_open,
+    SELECT c.id, c.name, c.school_name, c.school_year, c.invite_open, c.archived_at,
            u.full_name AS teacher_name, u.email AS teacher_email
     FROM classes c
     JOIN users u ON u.id = c.teacher_id
@@ -206,6 +207,7 @@ classesRouter.get('/classes/invite/:token', async (c) => {
     school_name: string | null;
     school_year: string;
     invite_open: boolean;
+    archived_at: string | Date | null;
     teacher_name: string | null;
     teacher_email: string;
   }[];
@@ -213,6 +215,9 @@ classesRouter.get('/classes/invite/:token', async (c) => {
   const cls = rows[0];
   if (!cls) {
     return c.json({ error: 'Đường link đăng ký không tồn tại hoặc đã bị vô hiệu hóa.' }, 404);
+  }
+  if (cls.archived_at) {
+    return c.json({ error: 'Lớp học này đã được khóa và không còn nhận đăng ký.' }, 404);
   }
 
   const userId = await tryGetOptionalUserId(getCookie(c, SESSION_COOKIE_NAME));
@@ -291,13 +296,17 @@ classesRouter.post('/classes/join/:token', requireAuth, async (c) => {
     return c.json({ error: 'Số điện thoại không hợp lệ (các chữ số cuối lặp giống nhau).' }, 400);
   }
 
+  await ensureClassArchivedColumn();
   const clsRows = (await sql`
-    SELECT id, name, invite_open FROM classes WHERE invite_token = ${token} LIMIT 1
-  `) as { id: string; name: string; invite_open: boolean }[];
+    SELECT id, name, invite_open, archived_at FROM classes WHERE invite_token = ${token} LIMIT 1
+  `) as { id: string; name: string; invite_open: boolean; archived_at: string | Date | null }[];
 
   const cls = clsRows[0];
   if (!cls) {
     return c.json({ error: 'Đường link đăng ký không tồn tại hoặc đã bị thay đổi.' }, 404);
+  }
+  if (cls.archived_at) {
+    return c.json({ error: 'Lớp học này đã được khóa và không còn nhận đăng ký.' }, 403);
   }
 
   const user = c.get('user');
@@ -367,6 +376,7 @@ classesRouter.get('/classes', requireAuth, requireRole('teacher', 'admin'), asyn
   const user = c.get('user');
   const isSuper = isSuperAdminEmail(user.email);
 
+  await ensureClassArchivedColumn();
   const rows = isSuper
     ? ((await sql`
         SELECT
@@ -388,6 +398,7 @@ classesRouter.get('/classes', requireAuth, requireRole('teacher', 'admin'), asyn
         FROM classes c
         LEFT JOIN users t ON t.id = c.teacher_id
         LEFT JOIN class_members m ON m.class_id = c.id
+        WHERE c.archived_at IS NULL
         GROUP BY c.id, t.email, t.full_name
         ORDER BY CASE WHEN c.teacher_id = ${user.id} THEN 0 ELSE 1 END, c.created_at DESC
       `) as (OwnedClassRow & {
@@ -418,6 +429,7 @@ classesRouter.get('/classes', requireAuth, requireRole('teacher', 'admin'), asyn
         FROM classes c
         LEFT JOIN class_members m ON m.class_id = c.id
         WHERE c.teacher_id = ${user.id}
+          AND c.archived_at IS NULL
         GROUP BY c.id
         ORDER BY c.created_at DESC
       `) as (OwnedClassRow & {
@@ -458,12 +470,14 @@ classesRouter.get('/classes/progress-overview', requireAuth, requireRole('teache
   const user = c.get('user');
   const isSuper = isSuperAdminEmail(user.email);
 
+  await ensureClassArchivedColumn();
   const classRows = isSuper
     ? ((await sql`
         SELECT c.id, c.teacher_id, t.email AS teacher_email, t.full_name AS teacher_name,
                c.name, c.school_name, c.school_year
         FROM classes c
         LEFT JOIN users t ON t.id = c.teacher_id
+        WHERE c.archived_at IS NULL
         ORDER BY CASE WHEN c.teacher_id = ${user.id} THEN 0 ELSE 1 END, c.created_at DESC
       `) as {
         id: string;
@@ -479,6 +493,7 @@ classesRouter.get('/classes/progress-overview', requireAuth, requireRole('teache
                c.name, c.school_name, c.school_year
         FROM classes c
         WHERE c.teacher_id = ${user.id}
+          AND c.archived_at IS NULL
         ORDER BY c.created_at DESC
       `) as {
         id: string;
@@ -622,12 +637,14 @@ classesRouter.post('/classes', requireAuth, requireRole('teacher', 'admin'), asy
   const className = parsed.data.name.replace(/\s+/g, ' ');
   const schoolName = parsed.data.schoolName ? parsed.data.schoolName : null;
 
+  await ensureClassArchivedColumn();
   // Chặn tạo trùng lớp (cùng giáo viên, cùng tên không phân biệt hoa/thường, cùng năm học)
   const dupRows = (await sql`
     SELECT id FROM classes
     WHERE teacher_id = ${user.id}
       AND LOWER(BTRIM(name)) = LOWER(${className})
       AND school_year = ${parsed.data.schoolYear}
+      AND archived_at IS NULL
     LIMIT 1
   `) as { id: string }[];
 
@@ -709,6 +726,7 @@ classesRouter.patch('/classes/:classId', requireAuth, requireRole('teacher', 'ad
   const nextYear = parsed.data.schoolYear ?? cls.school_year;
   const nextOpen = parsed.data.inviteOpen ?? cls.invite_open;
 
+  await ensureClassArchivedColumn();
   if (nextName.toLowerCase() !== cls.name.toLowerCase() || nextYear !== cls.school_year) {
     const dupRows = (await sql`
       SELECT id FROM classes
@@ -716,6 +734,7 @@ classesRouter.patch('/classes/:classId', requireAuth, requireRole('teacher', 'ad
         AND LOWER(BTRIM(name)) = LOWER(${nextName})
         AND school_year = ${nextYear}
         AND id <> ${cls.id}
+        AND archived_at IS NULL
       LIMIT 1
     `) as { id: string }[];
     if (dupRows.length > 0) {
@@ -771,39 +790,31 @@ classesRouter.post('/classes/:classId/regenerate-invite', requireAuth, requireRo
   });
 });
 
-// 6b. Xóa lớp (chỉ cho xóa khi lớp chưa có học sinh approved và chưa có lượt làm bài)
+// 6b. Khóa lớp / lưu trữ mềm (không xóa dữ liệu lớp, học sinh hay lịch sử làm bài)
+async function archiveClassById(classId: string) {
+  await ensureClassArchivedColumn();
+  await sql`
+    UPDATE classes
+    SET archived_at = NOW(),
+        invite_open = FALSE,
+        updated_at = NOW()
+    WHERE id = ${classId}
+  `;
+}
+
+classesRouter.post('/classes/:classId/archive', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const cls = await assertOwnedClass(user, c.req.param('classId'));
+  await archiveClassById(cls.id);
+  return c.json({ ok: true, archivedId: cls.id });
+});
+
+// Giữ DELETE tương thích ngược nhưng cũng chỉ khóa mềm, tuyệt đối không xóa dữ liệu
 classesRouter.delete('/classes/:classId', requireAuth, requireRole('teacher', 'admin'), async (c) => {
   const user = c.get('user');
   const cls = await assertOwnedClass(user, c.req.param('classId'));
-
-  const approvedRows = (await sql`
-    SELECT 1 FROM class_members
-    WHERE class_id = ${cls.id} AND status = 'approved'
-    LIMIT 1
-  `) as Record<string, unknown>[];
-
-  if (approvedRows.length > 0) {
-    return c.json(
-      { error: 'Không thể xóa lớp đã có học sinh được duyệt vào lớp.' },
-      409,
-    );
-  }
-
-  const attemptRows = (await sql`
-    SELECT 1 FROM attempts
-    WHERE class_id = ${cls.id}
-    LIMIT 1
-  `) as Record<string, unknown>[];
-
-  if (attemptRows.length > 0) {
-    return c.json(
-      { error: 'Không thể xóa lớp đã có dữ liệu bài làm.' },
-      409,
-    );
-  }
-
-  await sql`DELETE FROM classes WHERE id = ${cls.id}`;
-  return c.json({ ok: true, deletedId: cls.id });
+  await archiveClassById(cls.id);
+  return c.json({ ok: true, archivedId: cls.id });
 });
 
 // 7. Danh sách học sinh đăng ký của lớp

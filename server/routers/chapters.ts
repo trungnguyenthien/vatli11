@@ -13,7 +13,7 @@ import {
   listChapterSummaries,
   listPublicTestsForChapter,
 } from '../data-loader.js';
-import { sql } from '../db.js';
+import { ensureClassArchivedColumn, sql } from '../db.js';
 import {
   materializePublicQuestions,
   type GradedQuestionResult,
@@ -57,9 +57,14 @@ chaptersRouter.get('/chapters/:chapterCode/content', async (c) => {
         `) as { id: string; role: string }[];
         const u = userRows[0];
         if (u && u.role === 'student') {
+          await ensureClassArchivedColumn();
           const memberRows = (await sql`
-            SELECT class_id FROM class_members
-            WHERE student_id = ${u.id} AND status = 'approved'
+            SELECT m.class_id
+            FROM class_members m
+            JOIN classes c ON c.id = m.class_id
+            WHERE m.student_id = ${u.id}
+              AND m.status = 'approved'
+              AND c.archived_at IS NULL
           `) as { class_id: string }[];
           if (memberRows.length > 0) {
             let anyUnlocked = false;
