@@ -1,6 +1,6 @@
 /* Service worker: cho app mở nhanh và học được khi mất mạng.
    Khi sửa nội dung app, tăng số phiên bản VER để máy học sinh tải bản mới. */
-const VER = 'vl11-v17';
+const VER = 'vl11-v23';
 const CORE = ['./', 'index.html', 'manage.html', 'join.html', 'manifest.webmanifest', 'css/style.css', 'css/manage.css', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/core.js', 'js/sims.js', 'js/sims2.js', 'js/sims3.js', 'js/sims_en.js', 'js/sims3_en.js',
   'js/videos.js', 'js/exams_data.js', 'js/exams.js', 'js/pisa_data.js', 'js/pisa_x.js', 'js/pisa_hs.js', 'js/pisa_cd.js', 'js/pisa.js',

@@ -38,6 +38,9 @@ const state = {
   memberTab: 'pending',
   members: [],
   selectedChapterCode: 'ch1',
+  assignmentClassIds: [],
+  assignmentSourceClassId: null,
+  assignmentDirty: false,
   assignmentTests: [],
   progressData: null,
   progressSearch: '',
@@ -338,8 +341,16 @@ async function loadClasses() {
   const res = await apiJson('/api/classes');
   if (res.ok && Array.isArray(res.data?.classes)) {
     state.classes = res.data.classes;
-    if (!state.classes.some(c => c.id === state.selectedClassId)) {
+    const validIds = new Set(state.classes.map(c => c.id));
+    if (!validIds.has(state.selectedClassId)) {
       state.selectedClassId = state.classes[0]?.id || null;
+    }
+    state.assignmentClassIds = state.assignmentClassIds.filter(id => validIds.has(id));
+    if (!state.assignmentClassIds.length && state.selectedClassId) {
+      state.assignmentClassIds = [state.selectedClassId];
+    }
+    if (!validIds.has(state.assignmentSourceClassId)) {
+      state.assignmentSourceClassId = state.assignmentClassIds[0] || state.selectedClassId || null;
     }
   }
 }
@@ -352,11 +363,18 @@ async function loadMembers(classId) {
   }
 }
 
-async function loadAssignments() {
-  if (!state.selectedClassId) { state.assignmentTests = []; return; }
-  const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`);
+async function loadAssignments(sourceClassId) {
+  const cid = sourceClassId || state.assignmentSourceClassId || state.assignmentClassIds[0] || state.selectedClassId;
+  if (!cid) {
+    state.assignmentTests = [];
+    state.assignmentDirty = false;
+    return;
+  }
+  const res = await apiJson(`/api/classes/${encodeURIComponent(cid)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`);
   if (res.ok && Array.isArray(res.data?.tests)) {
     state.assignmentTests = res.data.tests;
+    state.assignmentSourceClassId = cid;
+    state.assignmentDirty = false;
   } else {
     toast(res.data?.error || 'Không tải được cấu hình giao bài.', 'bad');
   }
@@ -500,28 +518,43 @@ function openAddTeacherModal() {
         <button type="submit" class="m-btn">Cấp quyền giáo viên</button>
       </div>
     </form>`);
+  let submittingTeacher = false;
   m.querySelector('#tCancel').onclick = closeModal;
   m.querySelector('#mAddTeacherForm').onsubmit = async e => {
     e.preventDefault();
+    if (submittingTeacher) return;
+    submittingTeacher = true;
     const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang lưu…';
     const errEl = m.querySelector('#tErr');
     errEl.textContent = '';
-    const res = await apiJson('/api/admin/teachers', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: form.elements.email.value.trim(),
-        fullName: form.elements.fullName.value.trim()
-      })
-    });
-    if (!res.ok) {
-      errEl.textContent = res.data?.error || 'Không thể thêm giáo viên.';
-      return;
+    try {
+      const res = await apiJson('/api/admin/teachers', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: form.elements.email.value.trim(),
+          fullName: form.elements.fullName.value.trim()
+        })
+      });
+      if (!res.ok) {
+        errEl.textContent = res.data?.error || 'Không thể thêm giáo viên.';
+        return;
+      }
+      closeModal();
+      const savedEmail = res.data?.teacher?.email || '';
+      toast(savedEmail ? `Đã cấp quyền giáo viên cho ${savedEmail}.` : 'Đã cấp quyền giáo viên thành công.');
+      await loadTeachers();
+      renderTeachersTab();
+    } finally {
+      submittingTeacher = false;
+      if (submitBtn.isConnected) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
     }
-    closeModal();
-    const savedEmail = res.data?.teacher?.email || '';
-    toast(savedEmail ? `Đã cấp quyền giáo viên cho ${savedEmail}.` : 'Đã cấp quyền giáo viên thành công.');
-    await loadTeachers();
-    renderTeachersTab();
   };
 }
 
@@ -551,6 +584,8 @@ function renderClassesTab() {
     };
     const visibleMembers = state.members.filter(m => m.status === state.memberTab);
     const fullInviteUrl = `${location.origin}/join/${selectedClass.inviteToken}`;
+    const schoolSuffix = selectedClass.schoolName ? ` - ${selectedClass.schoolName}` : '';
+    const inviteTemplate = `Chào các em, đây là link đăng ký vào lớp ${selectedClass.name} (năm học ${selectedClass.schoolYear}${schoolSuffix}):\n${fullInviteUrl}\n\nCác em bấm vào link, đăng nhập bằng tài khoản Google của mình, sau đó điền đầy đủ Họ và tên có dấu và Số điện thoại để thầy/cô duyệt vào lớp nhé!`;
 
     const memberRowsHtml = visibleMembers.length
       ? visibleMembers.map(m => {
@@ -587,13 +622,21 @@ function renderClassesTab() {
           <div class="m-actions">
             <button type="button" class="m-btn secondary sm" id="mToggleInvite">${selectedClass.inviteOpen ? 'Tạm khóa link' : 'Mở lại link'}</button>
             <button type="button" class="m-btn secondary sm" id="mRegenInvite">Tạo link mới</button>
+            ${selectedClass.approvedCount === 0 ? `<button type="button" class="m-btn danger sm" id="mDeleteClass">Xóa lớp</button>` : ''}
           </div>
         </div>
         <div class="m-invite-box">
           <input class="m-invite-url" id="mInviteUrl" readonly value="${esc(fullInviteUrl)}">
           <button type="button" class="m-btn sm" id="mCopyInvite">Sao chép link</button>
         </div>
-        <p style="margin:8px 0 0;color:var(--m-muted);font-size:12.5px">Gửi link này cho học sinh. Học sinh đăng nhập Google, chỉ cần nhập <b>Họ tên</b> và <b>SĐT</b> rồi chờ bạn duyệt ở danh sách bên dưới.</p>
+        <div class="m-template-box">
+          <div class="m-template-head">
+            <label for="mInviteTemplate"><b>Tin nhắn mẫu gửi học sinh</b></label>
+            <button type="button" class="m-btn secondary sm" id="mCopyTemplate">Sao chép tin nhắn</button>
+          </div>
+          <textarea class="m-template-text" id="mInviteTemplate" readonly rows="4">${esc(inviteTemplate)}</textarea>
+        </div>
+        <p style="margin:8px 0 0;color:var(--m-muted);font-size:12.5px">Học sinh mở link, đăng nhập Google, tự nhập <b>Họ tên</b> và <b>SĐT</b> rồi chờ bạn duyệt ở danh sách bên dưới.</p>
       </div>
 
       <div class="m-tabs">
@@ -649,6 +692,13 @@ function renderClassesTab() {
     toast('Đã sao chép link đăng ký lớp.');
   };
 
+  document.getElementById('mCopyTemplate').onclick = async () => {
+    const ta = document.getElementById('mInviteTemplate');
+    ta.select();
+    try { await navigator.clipboard.writeText(ta.value); } catch (_) { document.execCommand('copy'); }
+    toast('Đã sao chép tin nhắn mẫu.');
+  };
+
   document.getElementById('mToggleInvite').onclick = async () => {
     const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, {
       method: 'PATCH',
@@ -677,6 +727,37 @@ function renderClassesTab() {
       renderClassesTab();
     };
   };
+
+  const delClassBtn = document.getElementById('mDeleteClass');
+  if (delClassBtn) {
+    delClassBtn.onclick = () => {
+      const m = openModal(`<h2>Xóa lớp ${esc(selectedClass.name)}</h2>
+        <p style="color:var(--m-muted)">Bạn chắc chắn muốn xóa lớp <b>${esc(selectedClass.name)}</b> (năm học ${esc(selectedClass.schoolYear)})? Đường link đăng ký của lớp này sẽ không còn hoạt động.</p>
+        <div class="m-form-btns">
+          <button type="button" class="m-btn secondary" id="dCancel">Hủy</button>
+          <button type="button" class="m-btn danger" id="dOk">Xóa lớp</button>
+        </div>`);
+      m.querySelector('#dCancel').onclick = closeModal;
+      m.querySelector('#dOk').onclick = async () => {
+        const okBtn = m.querySelector('#dOk');
+        okBtn.disabled = true;
+        okBtn.textContent = 'Đang xóa…';
+        const res = await apiJson(`/api/classes/${encodeURIComponent(selectedClass.id)}`, { method: 'DELETE' });
+        if (!res.ok) {
+          okBtn.disabled = false;
+          okBtn.textContent = 'Xóa lớp';
+          return toast(res.data?.error || 'Không xóa được lớp.', 'bad');
+        }
+        closeModal();
+        toast(`Đã xóa lớp ${selectedClass.name}.`);
+        state.selectedClassId = null;
+        await loadClasses();
+        if (state.selectedClassId) await loadMembers(state.selectedClassId);
+        else state.members = [];
+        renderClassesTab();
+      };
+    };
+  }
 
   root.querySelectorAll('[data-mtab]').forEach(btn => {
     btn.onclick = () => {
@@ -763,20 +844,27 @@ function renderClassesTab() {
 }
 
 function openCreateClassModal() {
+  const nowYear = new Date().getFullYear();
+  const yearChoices = [nowYear - 1, nowYear, nowYear + 1];
   const m = openModal(`<h2>Tạo lớp học mới</h2>
     <p style="margin:0;color:var(--m-muted);font-size:13.5px">Hệ thống sẽ tự sinh đường link đăng ký riêng cho lớp này.</p>
     <form id="mCreateClassForm">
       <div class="m-form-row">
-        <label for="cName">Tên lớp *</label>
-        <input class="m-field" id="cName" name="name" required maxlength="60" placeholder="VD: 11A3">
+        <label for="cName">Tên lớp * <small style="font-weight:400;color:var(--m-muted)">(tối đa 10 ký tự)</small></label>
+        <input class="m-field" id="cName" name="name" required maxlength="10" placeholder="VD: 11A3">
       </div>
       <div class="m-form-row">
         <label for="cSchool">Trường học (tùy chọn)</label>
         <input class="m-field" id="cSchool" name="schoolName" maxlength="120" value="THPT Nguyễn Hữu Huân">
       </div>
       <div class="m-form-row">
-        <label for="cYear">Năm học *</label>
-        <input class="m-field" id="cYear" name="schoolYear" required maxlength="30" value="${esc(currentSchoolYear())}">
+        <label for="cStartYear">Năm học *</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <select class="m-field" id="cStartYear" name="startYear" style="flex:1">
+            ${yearChoices.map(y => `<option value="${y}" ${y === nowYear ? 'selected' : ''}>${y}</option>`).join('')}
+          </select>
+          <span id="cEndYearPreview" style="font-weight:700;font-size:15px;color:var(--m-muted);min-width:56px">-${nowYear + 1}</span>
+        </div>
       </div>
       <p class="m-err" id="cErr"></p>
       <div class="m-form-btns">
@@ -784,43 +872,86 @@ function openCreateClassModal() {
         <button type="submit" class="m-btn">Tạo lớp</button>
       </div>
     </form>`);
+  const startSel = m.querySelector('#cStartYear');
+  const endPreview = m.querySelector('#cEndYearPreview');
+  startSel.onchange = () => {
+    endPreview.textContent = `-${Number(startSel.value) + 1}`;
+  };
+  let creatingClass = false;
   m.querySelector('#cCancel').onclick = closeModal;
   m.querySelector('#mCreateClassForm').onsubmit = async e => {
     e.preventDefault();
+    if (creatingClass) return;
+    creatingClass = true;
     const form = e.target;
-    const res = await apiJson('/api/classes', {
-      method: 'POST',
-      body: JSON.stringify({
-        name: form.elements.name.value.trim(),
-        schoolName: form.elements.schoolName.value.trim(),
-        schoolYear: form.elements.schoolYear.value.trim()
-      })
-    });
-    if (!res.ok) {
-      m.querySelector('#cErr').textContent = res.data?.error || 'Không tạo được lớp.';
-      return;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang tạo…';
+    const errEl = m.querySelector('#cErr');
+    errEl.textContent = '';
+    try {
+      const startYear = Number(form.elements.startYear.value);
+      const res = await apiJson('/api/classes', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: form.elements.name.value.trim(),
+          schoolName: form.elements.schoolName.value.trim(),
+          schoolYear: `${startYear}-${startYear + 1}`
+        })
+      });
+      if (!res.ok) {
+        errEl.textContent = res.data?.error || 'Không tạo được lớp.';
+        return;
+      }
+      closeModal();
+      state.selectedClassId = res.data.classItem.id;
+      state.memberTab = 'pending';
+      toast('Đã tạo lớp học mới.');
+      await loadClasses();
+      await loadMembers(state.selectedClassId);
+      renderClassesTab();
+    } finally {
+      creatingClass = false;
+      if (submitBtn.isConnected) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
     }
-    closeModal();
-    state.selectedClassId = res.data.classItem.id;
-    state.memberTab = 'pending';
-    toast('Đã tạo lớp học mới.');
-    await loadClasses();
-    await loadMembers(state.selectedClassId);
-    renderClassesTab();
   };
 }
 
 /* ---------- 3. (Giáo viên) Giao bài ---------- */
-function renderClassChapterToolbar(extraHtml = '') {
-  const classOpts = state.classes.map(cl => `<option value="${cl.id}" ${cl.id === state.selectedClassId ? 'selected' : ''}>${esc(cl.name)} (${esc(cl.schoolYear)})</option>`).join('');
-  const chOpts = state.chapters.map(ch => `<option value="${ch.code}" ${ch.code === state.selectedChapterCode ? 'selected' : ''}>${esc(chapterLabel(ch))}</option>`).join('');
-  return `<div class="m-toolbar">
-    <label style="font-size:13px;font-weight:600">Lớp:</label>
-    <select class="m-field" id="mSelClass">${classOpts}</select>
-    <label style="font-size:13px;font-weight:600">Chương:</label>
-    <select class="m-field" id="mSelChapter">${chOpts}</select>
-    ${extraHtml}
-  </div>`;
+function syncAssignmentsFromDom() {
+  const list = document.getElementById('mAssignList');
+  if (!list) return;
+  list.querySelectorAll('[data-test-idx]').forEach(row => {
+    const idx = Number(row.dataset.testIdx);
+    const item = state.assignmentTests[idx];
+    if (!item) return;
+    const activeEl = row.querySelector('[data-field="isActive"]');
+    const reqEl = row.querySelector('[data-field="isRequired"]');
+    const scoreEl = row.querySelector('[data-field="passScore"]');
+    if (activeEl) item.isActive = activeEl.checked;
+    if (reqEl) item.isRequired = reqEl.checked;
+    if (scoreEl) item.passScore = Math.max(0, Math.min(10, Number(scoreEl.value) || 0));
+  });
+}
+
+function moveAssignmentTest(fromIdx, toIdx) {
+  syncAssignmentsFromDom();
+  if (
+    fromIdx < 0 ||
+    toIdx < 0 ||
+    fromIdx >= state.assignmentTests.length ||
+    toIdx >= state.assignmentTests.length ||
+    fromIdx === toIdx
+  ) return;
+  const [moved] = state.assignmentTests.splice(fromIdx, 1);
+  state.assignmentTests.splice(toIdx, 0, moved);
+  state.assignmentTests.forEach((t, i) => { t.sortOrder = i + 1; });
+  state.assignmentDirty = true;
+  renderAssignmentsTab();
 }
 
 function renderAssignmentsTab() {
@@ -830,71 +961,338 @@ function renderAssignmentsTab() {
     return;
   }
 
-  const rowsHtml = state.assignmentTests.length
+  const classMap = new Map(state.classes.map(c => [c.id, c]));
+  state.assignmentClassIds = state.assignmentClassIds.filter(id => classMap.has(id));
+  const selectedIdSet = new Set(state.assignmentClassIds);
+  const selectedClasses = state.assignmentClassIds.map(id => classMap.get(id)).filter(Boolean);
+  const activeChapter = state.chapters.find(ch => ch.code === state.selectedChapterCode);
+  const isMulti = selectedClasses.length > 1;
+  const saveLabel = selectedClasses.length > 1
+    ? `Lưu cho ${selectedClasses.length} lớp`
+    : 'Lưu cấu hình';
+
+  const classListHtml = state.classes.map(cl => {
+    const checked = selectedIdSet.has(cl.id);
+    const isSource = isMulti && cl.id === state.assignmentSourceClassId;
+    return `<label class="m-class-check-item ${checked ? 'checked' : ''}">
+      <input type="checkbox" data-assign-class="${cl.id}" ${checked ? 'checked' : ''}>
+      <div class="m-class-check-body">
+        <div class="m-class-check-name">
+          <span>${esc(cl.name)}</span>
+          ${isSource ? `<span class="m-pill-mini" title="Đang dùng làm mẫu cấu hình">Mẫu</span>` : ''}
+        </div>
+        <div class="m-class-check-meta">${esc(cl.schoolYear)}${cl.schoolName ? ` · ${esc(cl.schoolName)}` : ''}</div>
+      </div>
+    </label>`;
+  }).join('');
+
+  const chapterListHtml = state.chapters.map(ch => `
+    <button type="button" class="m-chapter-btn ${ch.code === state.selectedChapterCode ? 'active' : ''}" data-assign-chapter="${esc(ch.code)}">
+      ${esc(chapterLabel(ch))}
+    </button>`).join('');
+
+  let targetBarHtml = '';
+  if (selectedClasses.length === 0) {
+    targetBarHtml = `<div class="m-target-bar"><span class="m-target-warn">⚠ Vui lòng tick chọn ít nhất 1 lớp ở cột bên trái để lưu cấu hình.</span></div>`;
+  } else if (selectedClasses.length === 1) {
+    const cl = selectedClasses[0];
+    targetBarHtml = `<div class="m-target-bar">
+      <span style="color:var(--m-muted)">Đang cấu hình cho:</span>
+      <span class="m-target-chip">${esc(cl.name)} (${esc(cl.schoolYear)})</span>
+    </div>`;
+  } else {
+    const chips = selectedClasses.map(cl => `<span class="m-target-chip">${esc(cl.name)}</span>`).join('');
+    const templateOpts = selectedClasses.map(cl => `<option value="${cl.id}" ${cl.id === state.assignmentSourceClassId ? 'selected' : ''}>${esc(cl.name)} (${esc(cl.schoolYear)})</option>`).join('');
+    targetBarHtml = `<div class="m-target-bar">
+      <span style="color:var(--m-muted)">Áp dụng đồng loạt cho <b>${selectedClasses.length} lớp</b>:</span>
+      ${chips}
+    </div>
+    <div style="margin-top:8px">
+      <label class="m-template-row">
+        <span>Nạp mẫu cấu hình từ lớp:</span>
+        <select class="m-field" id="mAssignTemplateSel" style="padding:4px 8px;font-size:12.5px">${templateOpts}</select>
+      </label>
+    </div>`;
+  }
+
+  const testsHtml = state.assignmentTests.length
     ? state.assignmentTests.map((t, idx) => `
-      <tr data-test-row="${idx}">
-        <td><input type="checkbox" data-field="isActive" ${t.isActive ? 'checked' : ''}></td>
-        <td><b>${esc(t.title)}</b><div style="font-size:12px;color:var(--m-muted)">${esc(t.testCode)} · ${t.questionCount} câu${t.timeLimitSec ? ` · ${Math.round(t.timeLimitSec / 60)} phút` : ''}</div></td>
-        <td><span class="m-badge ${t.testType === 'chapter_test' ? 'info' : 'muted'}">${t.testType === 'chapter_test' ? 'Kiểm tra chương' : 'Kiểm tra nhanh'}</span></td>
-        <td><input type="checkbox" data-field="isRequired" ${t.isRequired ? 'checked' : ''}></td>
-        <td><input type="number" class="m-field" data-field="passScore" min="0" max="10" step="0.5" style="width:84px" value="${esc(t.passScore)}"></td>
-        <td><input type="number" class="m-field" data-field="sortOrder" min="0" max="999" style="width:72px" value="${esc(t.sortOrder)}"></td>
-      </tr>`).join('')
-    : `<tr><td colspan="6" class="m-empty">Không có bài test nào trong chương này.</td></tr>`;
+      <div class="m-drag-row ${t.isActive ? '' : 'is-off'}" draggable="true" data-test-idx="${idx}">
+        <div class="m-drag-handle" title="Kéo để đổi thứ tự">
+          <span class="m-grip" aria-hidden="true">⋮⋮</span>
+          <span class="m-order-num">#${idx + 1}</span>
+        </div>
+        <label class="m-drag-active" title="Bật/tắt giao bài này">
+          <input type="checkbox" data-field="isActive" ${t.isActive ? 'checked' : ''} aria-label="Giao bài ${esc(t.title)}">
+        </label>
+        <div class="m-drag-info">
+          <div class="m-drag-title-row">
+            <b>${esc(t.title)}</b>
+            <span class="m-badge ${t.testType === 'chapter_test' ? 'info' : 'muted'}">${t.testType === 'chapter_test' ? 'Kiểm tra chương' : 'Kiểm tra nhanh'}</span>
+          </div>
+          <div class="m-drag-meta">${esc(t.testCode)} · ${t.questionCount} câu${t.timeLimitSec ? ` · ${Math.round(t.timeLimitSec / 60)} phút` : ''}</div>
+        </div>
+        <div class="m-drag-controls">
+          <label class="m-ctrl-label" title="Bắt buộc đạt bài này để hoàn thành chương">
+            <input type="checkbox" data-field="isRequired" ${t.isRequired ? 'checked' : ''}>
+            <span>Bắt buộc</span>
+          </label>
+          <label class="m-ctrl-label">
+            <span>Đạt ≥</span>
+            <input type="number" class="m-field m-score-input" data-field="passScore" min="0" max="10" step="0.5" value="${esc(t.passScore)}">
+          </label>
+          <div class="m-order-btns">
+            <button type="button" class="m-btn secondary sm" data-move-up="${idx}" title="Chuyển lên" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="m-btn secondary sm" data-move-down="${idx}" title="Chuyển xuống" ${idx === state.assignmentTests.length - 1 ? 'disabled' : ''}>↓</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : `<div class="m-card m-empty">Không có bài test nào trong chương này.</div>`;
 
   renderShell(`
     <div class="m-cmdbar">
       <div class="m-cmdbar-title">
         <h1>Giao bài</h1>
-        <p>Chọn bài test từ kho JSON của chương và đặt điểm số tối thiểu để đạt (tắt bài vẫn giữ lịch sử làm bài cũ).</p>
+        <p>Chọn 1 hoặc nhiều lớp bên trái để áp dụng giống nhau, sau đó kéo thả sắp xếp thứ tự bài tập ở bên phải.</p>
       </div>
       <div class="m-cmdbar-actions">
-        <button type="button" class="m-btn" id="mSaveAssignments">Lưu cấu hình</button>
+        <button type="button" class="m-btn" id="mSaveAssignments" ${selectedClasses.length === 0 ? 'disabled' : ''}>${esc(saveLabel)}</button>
       </div>
     </div>
-    ${renderClassChapterToolbar()}
-    <div class="m-table-wrap">
-      <table class="m-table">
-        <thead><tr>
-          <th>Giao bài</th><th>Tên bài test</th><th>Loại bài</th><th>Bắt buộc qua chương</th><th>Điểm đạt (≥)</th><th>Thứ tự</th>
-        </tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
+    <div class="m-assign-split">
+      <aside class="m-assign-left">
+        <section class="m-assign-box">
+          <div class="m-assign-box-head">
+            <h3>1. Lớp áp dụng (${selectedClasses.length}/${state.classes.length})</h3>
+            <div class="m-link-actions">
+              ${selectedClasses.length < state.classes.length ? `<button type="button" class="m-link-btn" id="mAssignSelectAll">Chọn tất cả</button>` : ''}
+              ${selectedClasses.length > 1 ? `<button type="button" class="m-link-btn" id="mAssignSelectOne">Chỉ 1 lớp</button>` : ''}
+            </div>
+          </div>
+          <div class="m-class-check-list">${classListHtml}</div>
+        </section>
+        <section class="m-assign-box">
+          <div class="m-assign-box-head">
+            <h3>2. Chương / Chuyên đề</h3>
+          </div>
+          <div class="m-chapter-list">${chapterListHtml}</div>
+        </section>
+      </aside>
+      <section class="m-assign-right">
+        <div class="m-assign-head">
+          <div class="m-assign-head-top">
+            <h2>${esc(activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode)}</h2>
+            ${state.assignmentDirty ? `<span class="m-badge warn">Chưa lưu thay đổi</span>` : ''}
+          </div>
+          ${targetBarHtml}
+          <p class="m-assign-hint">Kéo thả biểu tượng <b>⋮⋮</b> (hoặc bấm <b>↑</b> / <b>↓</b>) để sắp xếp thứ tự bài trong chương. Tắt bài vẫn giữ lịch sử làm bài cũ.</p>
+        </div>
+        <div class="m-drag-list" id="mAssignList">${testsHtml}</div>
+      </section>
     </div>
   `);
 
-  document.getElementById('mSelClass').onchange = async e => {
-    state.selectedClassId = e.target.value;
-    await loadAssignments();
-    renderAssignmentsTab();
-  };
-  document.getElementById('mSelChapter').onchange = async e => {
-    state.selectedChapterCode = e.target.value;
-    await loadAssignments();
-    renderAssignmentsTab();
-  };
-  document.getElementById('mSaveAssignments').onclick = async () => {
-    const payload = [];
-    root.querySelectorAll('[data-test-row]').forEach(tr => {
-      const idx = Number(tr.dataset.testRow);
-      const orig = state.assignmentTests[idx];
-      if (!orig) return;
-      payload.push({
-        testCode: orig.testCode,
-        isActive: tr.querySelector('[data-field="isActive"]').checked,
-        isRequired: tr.querySelector('[data-field="isRequired"]').checked,
-        passScore: Math.max(0, Math.min(10, Number(tr.querySelector('[data-field="passScore"]').value) || 0)),
-        sortOrder: Math.max(0, Math.min(999, Math.floor(Number(tr.querySelector('[data-field="sortOrder"]').value) || 0)))
+  // Chọn / bỏ chọn lớp (hỗ trợ cấu hình 1 hoặc nhiều lớp)
+  root.querySelectorAll('[data-assign-class]').forEach(chk => {
+    chk.onchange = async () => {
+      syncAssignmentsFromDom();
+      const cid = chk.dataset.assignClass;
+      const prevCount = state.assignmentClassIds.length;
+      if (chk.checked) {
+        if (!state.assignmentClassIds.includes(cid)) state.assignmentClassIds.push(cid);
+      } else {
+        state.assignmentClassIds = state.assignmentClassIds.filter(id => id !== cid);
+      }
+      if (state.assignmentClassIds.length === 1) {
+        const onlyId = state.assignmentClassIds[0];
+        state.selectedClassId = onlyId;
+        if (prevCount === 0 || (!state.assignmentDirty && onlyId !== state.assignmentSourceClassId)) {
+          await loadAssignments(onlyId);
+        }
+      }
+      renderAssignmentsTab();
+    };
+  });
+
+  const selAllBtn = document.getElementById('mAssignSelectAll');
+  if (selAllBtn) {
+    selAllBtn.onclick = async () => {
+      syncAssignmentsFromDom();
+      state.assignmentClassIds = state.classes.map(c => c.id);
+      if (!state.assignmentSourceClassId && state.classes[0]) {
+        await loadAssignments(state.classes[0].id);
+      }
+      renderAssignmentsTab();
+    };
+  }
+
+  const selOneBtn = document.getElementById('mAssignSelectOne');
+  if (selOneBtn) {
+    selOneBtn.onclick = () => {
+      syncAssignmentsFromDom();
+      const keepId = state.assignmentSourceClassId || state.assignmentClassIds[0] || state.classes[0].id;
+      state.assignmentClassIds = [keepId];
+      state.selectedClassId = keepId;
+      renderAssignmentsTab();
+    };
+  }
+
+  const templateSel = document.getElementById('mAssignTemplateSel');
+  if (templateSel) {
+    templateSel.onchange = async e => {
+      await loadAssignments(e.target.value);
+      renderAssignmentsTab();
+    };
+  }
+
+  // Đổi chương học
+  root.querySelectorAll('[data-assign-chapter]').forEach(btn => {
+    btn.onclick = async () => {
+      const code = btn.dataset.assignChapter;
+      if (code === state.selectedChapterCode) return;
+      state.selectedChapterCode = code;
+      await loadAssignments();
+      renderAssignmentsTab();
+    };
+  });
+
+  // Cập nhật cờ chưa lưu & trạng thái mờ khi bật/tắt bài
+  const listEl = document.getElementById('mAssignList');
+  if (listEl) {
+    listEl.querySelectorAll('[data-field]').forEach(el => {
+      el.addEventListener('change', () => {
+        state.assignmentDirty = true;
+        if (el.dataset.field === 'isActive') {
+          el.closest('.m-drag-row')?.classList.toggle('is-off', !el.checked);
+        }
       });
     });
-    const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`, {
-      method: 'PUT',
-      body: JSON.stringify({ tests: payload })
+
+    listEl.querySelectorAll('input, button').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
     });
-    if (!res.ok) return toast(res.data?.error || 'Không lưu được cấu hình.', 'bad');
-    toast('Đã lưu cấu hình giao bài.');
-    await loadAssignments();
-    renderAssignmentsTab();
+
+    // Kéo thả HTML5 sắp xếp thứ tự bài
+    let dragFromIdx = null;
+    const clearDropMarks = () => {
+      listEl.querySelectorAll('.m-drag-row').forEach(r => {
+        r.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+    };
+
+    listEl.querySelectorAll('.m-drag-row').forEach(row => {
+      const rowIdx = Number(row.dataset.testIdx);
+
+      row.addEventListener('dragstart', e => {
+        if (e.target.closest('input, button')) {
+          e.preventDefault();
+          return;
+        }
+        dragFromIdx = rowIdx;
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(rowIdx));
+        }
+        row.classList.add('dragging');
+      });
+
+      row.addEventListener('dragover', e => {
+        if (dragFromIdx === null || dragFromIdx === rowIdx) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        const rect = row.getBoundingClientRect();
+        const insertBefore = (e.clientY - rect.top) < rect.height / 2;
+        clearDropMarks();
+        row.classList.add(insertBefore ? 'drag-over-top' : 'drag-over-bottom');
+      });
+
+      row.addEventListener('dragleave', e => {
+        if (!row.contains(e.relatedTarget)) {
+          row.classList.remove('drag-over-top', 'drag-over-bottom');
+        }
+      });
+
+      row.addEventListener('drop', e => {
+        e.preventDefault();
+        if (dragFromIdx === null) return;
+        const rect = row.getBoundingClientRect();
+        const insertBefore = (e.clientY - rect.top) < rect.height / 2;
+        let targetIdx = rowIdx + (insertBefore ? 0 : 1);
+        if (dragFromIdx < targetIdx) targetIdx -= 1;
+        const from = dragFromIdx;
+        dragFromIdx = null;
+        clearDropMarks();
+        moveAssignmentTest(from, targetIdx);
+      });
+
+      row.addEventListener('dragend', () => {
+        dragFromIdx = null;
+        row.classList.remove('dragging');
+        clearDropMarks();
+      });
+    });
+
+    listEl.querySelectorAll('[data-move-up]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.moveUp);
+        moveAssignmentTest(idx, idx - 1);
+      };
+    });
+
+    listEl.querySelectorAll('[data-move-down]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.moveDown);
+        moveAssignmentTest(idx, idx + 1);
+      };
+    });
+  }
+
+  // Lưu cấu hình (bulk hỗ trợ cả 1 lớp lẫn nhiều lớp)
+  let isSaving = false;
+  const saveBtn = document.getElementById('mSaveAssignments');
+  saveBtn.onclick = async () => {
+    if (isSaving) return;
+    syncAssignmentsFromDom();
+    if (!state.assignmentClassIds.length) {
+      toast('Vui lòng chọn ít nhất 1 lớp.', 'bad');
+      return;
+    }
+    const payload = state.assignmentTests.map((t, i) => ({
+      testCode: t.testCode,
+      isActive: Boolean(t.isActive),
+      isRequired: Boolean(t.isRequired),
+      passScore: Math.max(0, Math.min(10, Number(t.passScore) || 0)),
+      sortOrder: i + 1
+    }));
+
+    isSaving = true;
+    const origText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Đang lưu…';
+    try {
+      const res = await apiJson(`/api/classes/bulk/chapters/${encodeURIComponent(state.selectedChapterCode)}/tests`, {
+        method: 'PUT',
+        body: JSON.stringify({ classIds: state.assignmentClassIds, tests: payload })
+      });
+      if (!res.ok) {
+        toast(res.data?.error || 'Không lưu được cấu hình.', 'bad');
+        return;
+      }
+      const n = res.data?.classCount || state.assignmentClassIds.length;
+      state.assignmentDirty = false;
+      toast(`Đã lưu cấu hình giao bài cho ${n} lớp.`);
+      await loadAssignments();
+      renderAssignmentsTab();
+    } finally {
+      isSaving = false;
+      if (saveBtn.isConnected) {
+        saveBtn.disabled = state.assignmentClassIds.length === 0;
+        saveBtn.textContent = origText;
+      }
+    }
   };
 }
 
@@ -931,10 +1329,17 @@ function renderProgressTab() {
     return;
   }
 
+  const activeClass = state.classes.find(c => c.id === state.selectedClassId) || state.classes[0];
+  const activeChapter = state.chapters.find(ch => ch.code === state.selectedChapterCode);
   const data = state.progressData;
   const cols = data?.columns || [];
+  const allRows = data?.rows || [];
+  const totalCount = allRows.length;
+  const completedCount = allRows.filter(r => r.chapterCompleted).length;
+  const incompleteCount = totalCount - completedCount;
+
   const q = state.progressSearch.trim().toLowerCase();
-  const rows = (data?.rows || []).filter(r => {
+  const rows = allRows.filter(r => {
     if (state.progressFilter === 'completed' && !r.chapterCompleted) return false;
     if (state.progressFilter === 'incomplete' && r.chapterCompleted) return false;
     if (state.progressFilter === 'not_started' && r.anyStarted) return false;
@@ -942,15 +1347,33 @@ function renderProgressTab() {
     return r.fullName.toLowerCase().includes(q) || r.email.toLowerCase().includes(q);
   });
 
+  const classListHtml = state.classes.map(cl => {
+    const active = cl.id === state.selectedClassId;
+    return `<button type="button" class="m-prog-class-btn ${active ? 'active' : ''}" data-prog-class="${cl.id}">
+      <div class="m-class-check-body">
+        <div class="m-class-check-name">${esc(cl.name)}</div>
+        <div class="m-class-check-meta">${esc(cl.schoolYear)}${cl.schoolName ? ` · ${esc(cl.schoolName)}` : ''}</div>
+      </div>
+      <span class="m-badge ok">${cl.approvedCount} HS</span>
+    </button>`;
+  }).join('');
+
+  const chapterListHtml = state.chapters.map(ch => `
+    <button type="button" class="m-chapter-btn ${ch.code === state.selectedChapterCode ? 'active' : ''}" data-prog-chapter="${esc(ch.code)}">
+      ${esc(chapterLabel(ch))}
+    </button>`).join('');
+
   const headCols = cols.map(c => `<th>${esc(c.title)}<div style="font-weight:500;font-size:11px">Đạt ≥ ${fmtScore(c.passScore)}${c.isRequired ? ' · Bắt buộc' : ''}</div></th>`).join('');
   const bodyRows = rows.length
     ? rows.map(r => {
         const stBadge = r.chapterCompleted
           ? `<span class="m-badge ok">✅ Đạt</span>`
           : `<span class="m-badge warn">⏳ Chưa đạt</span>`;
-        const overrideBtn = r.overrideReason
-          ? `<button type="button" class="m-btn ok sm" data-override="${r.studentId}" data-enabled="0" title="Bấm để gỡ ngoại lệ">🔓 Đã mở tay</button>`
-          : `<button type="button" class="m-btn secondary sm" data-override="${r.studentId}" data-enabled="1" title="Mở khóa ngoại lệ chương này">Mở tay</button>`;
+        const overrideBtn = r.overrideReason === 'grandfathered'
+          ? `<button type="button" class="m-btn ok sm" data-override="${r.studentId}" data-enabled="0" title="Giữ mở cho học sinh cũ khi thay đổi cấu hình — bấm để gỡ">🔓 Giữ mở cũ</button>`
+          : r.overrideReason
+            ? `<button type="button" class="m-btn ok sm" data-override="${r.studentId}" data-enabled="0" title="Bấm để gỡ ngoại lệ">🔓 Đã mở tay</button>`
+            : `<button type="button" class="m-btn secondary sm" data-override="${r.studentId}" data-enabled="1" title="Mở khóa ngoại lệ chương này">Mở tay</button>`;
         const cellHtml = r.cells.map(cell => {
           if (cell.bestScore === null) {
             return `<td><button type="button" class="m-cell-btn none" disabled>Chưa làm</button></td>`;
@@ -966,47 +1389,90 @@ function renderProgressTab() {
       }).join('')
     : `<tr><td colspan="${cols.length + 2}" class="m-empty">${cols.length === 0 ? 'Chưa bật bài test nào cho chương này (vào mục Giao bài để cấu hình).' : 'Chưa có học sinh đã duyệt hoặc không khớp bộ lọc.'}</td></tr>`;
 
+  const hasManualClassOverride = allRows.some(r => r.overrideReason === 'teacher_override');
+  const classOverrideBtns = (state.selectedChapterCode !== 'ch1' && allRows.length > 0)
+    ? `<button type="button" class="m-btn ok sm" id="mOverrideClassOn">🔓 Mở khóa cả lớp</button>${hasManualClassOverride ? `<button type="button" class="m-btn warn sm" id="mOverrideClassOff">🔒 Gỡ mở cả lớp</button>` : ''}`
+    : '';
+
   renderShell(`
     <div class="m-cmdbar">
       <div class="m-cmdbar-title">
         <h1>Tiến độ</h1>
-        <p>Ma trận điểm cao nhất theo học sinh và từng bài đã giao trong chương.</p>
+        <p>Chọn lớp và chương ở cột trái để theo dõi điểm số và trạng thái hoàn thành của học sinh.</p>
       </div>
       <div class="m-cmdbar-actions">
+        ${classOverrideBtns}
         <button type="button" class="m-btn secondary" id="mExportCsv">⬇ Xuất Excel (.csv)</button>
       </div>
     </div>
-    ${renderClassChapterToolbar(`
-      <input class="m-field grow" id="mProgSearch" placeholder="Tìm học sinh…" value="${esc(state.progressSearch)}">
-      <select class="m-field" id="mProgFilter">
-        <option value="all" ${state.progressFilter === 'all' ? 'selected' : ''}>Tất cả HS</option>
-        <option value="completed" ${state.progressFilter === 'completed' ? 'selected' : ''}>Đã đạt chương</option>
-        <option value="incomplete" ${state.progressFilter === 'incomplete' ? 'selected' : ''}>Chưa đạt chương</option>
-        <option value="not_started" ${state.progressFilter === 'not_started' ? 'selected' : ''}>Chưa làm bài nào</option>
-      </select>
-    `)}
-    <div class="m-table-wrap">
-      <table class="m-table">
-        <thead><tr>
-          <th class="sticky-col">Học sinh</th>
-          ${headCols}
-          <th>Ngoại lệ</th>
-        </tr></thead>
-        <tbody>${bodyRows}</tbody>
-      </table>
+    <div class="m-assign-split">
+      <aside class="m-assign-left">
+        <section class="m-assign-box">
+          <div class="m-assign-box-head">
+            <h3>1. Chọn lớp</h3>
+          </div>
+          <div class="m-prog-class-list">${classListHtml}</div>
+        </section>
+        <section class="m-assign-box">
+          <div class="m-assign-box-head">
+            <h3>2. Chương / Chuyên đề</h3>
+          </div>
+          <div class="m-chapter-list">${chapterListHtml}</div>
+        </section>
+      </aside>
+      <section class="m-assign-right">
+        <div class="m-assign-head">
+          <div class="m-assign-head-top">
+            <h2>${esc(activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode)}</h2>
+            ${activeClass ? `<span class="m-target-chip">${esc(activeClass.name)} (${esc(activeClass.schoolYear)})</span>` : ''}
+          </div>
+          <div class="m-prog-stats">
+            <span class="m-badge muted">Tổng: ${totalCount} HS</span>
+            <span class="m-badge ok">✅ Đạt: ${completedCount}</span>
+            <span class="m-badge warn">⏳ Chưa đạt: ${incompleteCount}</span>
+          </div>
+          <div class="m-prog-toolbar">
+            <input class="m-field grow" id="mProgSearch" placeholder="Tìm theo họ tên hoặc email học sinh…" value="${esc(state.progressSearch)}">
+            <select class="m-field" id="mProgFilter">
+              <option value="all" ${state.progressFilter === 'all' ? 'selected' : ''}>Tất cả HS</option>
+              <option value="completed" ${state.progressFilter === 'completed' ? 'selected' : ''}>Đã đạt chương</option>
+              <option value="incomplete" ${state.progressFilter === 'incomplete' ? 'selected' : ''}>Chưa đạt chương</option>
+              <option value="not_started" ${state.progressFilter === 'not_started' ? 'selected' : ''}>Chưa làm bài nào</option>
+            </select>
+          </div>
+        </div>
+        <div class="m-table-wrap">
+          <table class="m-table">
+            <thead><tr>
+              <th class="sticky-col">Học sinh</th>
+              ${headCols}
+              <th>Ngoại lệ</th>
+            </tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+      </section>
     </div>
   `);
 
-  document.getElementById('mSelClass').onchange = async e => {
-    state.selectedClassId = e.target.value;
-    await loadProgress();
-    renderProgressTab();
-  };
-  document.getElementById('mSelChapter').onchange = async e => {
-    state.selectedChapterCode = e.target.value;
-    await loadProgress();
-    renderProgressTab();
-  };
+  root.querySelectorAll('[data-prog-class]').forEach(btn => {
+    btn.onclick = async () => {
+      const cid = btn.dataset.progClass;
+      if (cid === state.selectedClassId) return;
+      state.selectedClassId = cid;
+      await loadProgress();
+      renderProgressTab();
+    };
+  });
+  root.querySelectorAll('[data-prog-chapter]').forEach(btn => {
+    btn.onclick = async () => {
+      const code = btn.dataset.progChapter;
+      if (code === state.selectedChapterCode) return;
+      state.selectedChapterCode = code;
+      await loadProgress();
+      renderProgressTab();
+    };
+  });
   document.getElementById('mProgSearch').oninput = e => {
     state.progressSearch = e.target.value;
     const pos = e.target.selectionStart;
@@ -1019,6 +1485,35 @@ function renderProgressTab() {
     renderProgressTab();
   };
   document.getElementById('mExportCsv').onclick = () => exportProgressCsv(data);
+
+  const openAllBtn = document.getElementById('mOverrideClassOn');
+  if (openAllBtn) {
+    openAllBtn.onclick = async () => {
+      if (!confirm(`Mở khóa ${activeChapter ? chapterLabel(activeChapter) : state.selectedChapterCode} cho toàn bộ học sinh đã duyệt trong lớp ${activeClass ? activeClass.name : ''}?`)) return;
+      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override-class`, {
+        method: 'POST',
+        body: JSON.stringify({ enabled: true })
+      });
+      if (!res.ok) return toast(res.data?.error || 'Không mở khóa được cả lớp.', 'bad');
+      toast(`Đã mở khóa chương cho ${res.data?.count ?? allRows.length} học sinh.`);
+      await loadProgress();
+      renderProgressTab();
+    };
+  }
+  const closeAllBtn = document.getElementById('mOverrideClassOff');
+  if (closeAllBtn) {
+    closeAllBtn.onclick = async () => {
+      if (!confirm(`Gỡ mở khóa thủ công (teacher_override) của chương này cho cả lớp? Các trường hợp giữ mở cũ (grandfathered) sẽ được giữ nguyên.`)) return;
+      const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/override-class`, {
+        method: 'POST',
+        body: JSON.stringify({ enabled: false })
+      });
+      if (!res.ok) return toast(res.data?.error || 'Không gỡ mở khóa được cả lớp.', 'bad');
+      toast(`Đã gỡ mở khóa thủ công cho ${res.data?.count ?? 0} học sinh.`);
+      await loadProgress();
+      renderProgressTab();
+    };
+  }
 
   root.querySelectorAll('[data-override]').forEach(btn => {
     btn.onclick = async () => {

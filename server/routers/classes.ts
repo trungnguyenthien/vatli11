@@ -21,19 +21,44 @@ import {
 } from '../data-loader.js';
 import { sql } from '../db.js';
 import { sendEmail } from '../mailer.js';
+import { grandfatherEligibleStudentsForNextChapter } from '../unlock.js';
 
 const uuidSchema = z.string().uuid();
 
+const schoolYearSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => {
+      const m = /^(\d{4})-(\d{4})$/.exec(val);
+      if (!m) return false;
+      const start = Number(m[1]);
+      const end = Number(m[2]);
+      const nowYear = new Date().getFullYear();
+      return end === start + 1 && start >= nowYear - 1 && start <= nowYear + 1;
+    },
+    () => {
+      const y = new Date().getFullYear();
+      return {
+        message: `Năm học chỉ được chọn năm bắt đầu từ ${y - 1}, ${y} hoặc ${y + 1} (dạng YYYY-YYYY).`,
+      };
+    },
+  );
+
 const createClassSchema = z.object({
-  name: z.string().trim().min(1, 'Vui lòng nhập tên lớp.').max(60),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập tên lớp.')
+    .max(10, 'Tên lớp tối đa 10 ký tự.'),
   schoolName: z.string().trim().max(120).optional(),
-  schoolYear: z.string().trim().min(4, 'Vui lòng nhập năm học.').max(30),
+  schoolYear: schoolYearSchema,
 });
 
 const patchClassSchema = z.object({
-  name: z.string().trim().min(1).max(60).optional(),
+  name: z.string().trim().min(1, 'Vui lòng nhập tên lớp.').max(10, 'Tên lớp tối đa 10 ký tự.').optional(),
   schoolName: z.string().trim().max(120).nullable().optional(),
-  schoolYear: z.string().trim().min(4).max(30).optional(),
+  schoolYear: schoolYearSchema.optional(),
   inviteOpen: z.boolean().optional(),
 });
 
@@ -69,8 +94,17 @@ const saveChapterTestsSchema = z.object({
   ),
 });
 
+const bulkSaveChapterTestsSchema = z.object({
+  classIds: z.array(z.string().uuid()).min(1, 'Vui lòng chọn ít nhất 1 lớp.'),
+  tests: saveChapterTestsSchema.shape.tests,
+});
+
 const overrideSchema = z.object({
   studentId: z.string().uuid(),
+  enabled: z.boolean(),
+});
+
+const classOverrideSchema = z.object({
   enabled: z.boolean(),
 });
 
@@ -244,6 +278,12 @@ classesRouter.post('/classes/join/:token', requireAuth, async (c) => {
   if (!/^0\d{9}$/.test(phone)) {
     return c.json({ error: 'Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng số 0.' }, 400);
   }
+  if (!/^0[35789]\d{8}$/.test(phone)) {
+    return c.json({ error: 'Đầu số chưa đúng chuẩn di động Việt Nam (03, 05, 07, 08, 09).' }, 400);
+  }
+  if (/^0[35789](\d)\1{7}$/.test(phone)) {
+    return c.json({ error: 'Số điện thoại không hợp lệ (các chữ số cuối lặp giống nhau).' }, 400);
+  }
 
   const clsRows = (await sql`
     SELECT id, name, invite_open FROM classes WHERE invite_token = ${token} LIMIT 1
@@ -384,12 +424,30 @@ classesRouter.post('/classes', requireAuth, requireRole('teacher', 'admin'), asy
   }
 
   const user = c.get('user');
-  const inviteToken = generateInviteToken();
+  const className = parsed.data.name.replace(/\s+/g, ' ');
   const schoolName = parsed.data.schoolName ? parsed.data.schoolName : null;
+
+  // Chặn tạo trùng lớp (cùng giáo viên, cùng tên không phân biệt hoa/thường, cùng năm học)
+  const dupRows = (await sql`
+    SELECT id FROM classes
+    WHERE teacher_id = ${user.id}
+      AND LOWER(BTRIM(name)) = LOWER(${className})
+      AND school_year = ${parsed.data.schoolYear}
+    LIMIT 1
+  `) as { id: string }[];
+
+  if (dupRows.length > 0) {
+    return c.json(
+      { error: `Lớp "${className}" (năm học ${parsed.data.schoolYear}) đã tồn tại.` },
+      409,
+    );
+  }
+
+  const inviteToken = generateInviteToken();
 
   const inserted = (await sql`
     INSERT INTO classes (teacher_id, name, school_name, school_year, invite_token, invite_open)
-    VALUES (${user.id}, ${parsed.data.name}, ${schoolName}, ${parsed.data.schoolYear}, ${inviteToken}, TRUE)
+    VALUES (${user.id}, ${className}, ${schoolName}, ${parsed.data.schoolYear}, ${inviteToken}, TRUE)
     RETURNING id, teacher_id, name, school_name, school_year, invite_token, invite_open, created_at, updated_at
   `) as (OwnedClassRow & { created_at: string | Date; updated_at: string | Date })[];
 
@@ -450,11 +508,28 @@ classesRouter.patch('/classes/:classId', requireAuth, requireRole('teacher', 'ad
     return c.json({ error: 'Dữ liệu cập nhật lớp không hợp lệ.' }, 400);
   }
 
-  const nextName = parsed.data.name ?? cls.name;
+  const nextName = (parsed.data.name ?? cls.name).replace(/\s+/g, ' ');
   const nextSchool =
     parsed.data.schoolName !== undefined ? parsed.data.schoolName : cls.school_name;
   const nextYear = parsed.data.schoolYear ?? cls.school_year;
   const nextOpen = parsed.data.inviteOpen ?? cls.invite_open;
+
+  if (nextName.toLowerCase() !== cls.name.toLowerCase() || nextYear !== cls.school_year) {
+    const dupRows = (await sql`
+      SELECT id FROM classes
+      WHERE teacher_id = ${cls.teacher_id}
+        AND LOWER(BTRIM(name)) = LOWER(${nextName})
+        AND school_year = ${nextYear}
+        AND id <> ${cls.id}
+      LIMIT 1
+    `) as { id: string }[];
+    if (dupRows.length > 0) {
+      return c.json(
+        { error: `Lớp "${nextName}" (năm học ${nextYear}) đã tồn tại.` },
+        409,
+      );
+    }
+  }
 
   const updated = (await sql`
     UPDATE classes
@@ -499,6 +574,41 @@ classesRouter.post('/classes/:classId/regenerate-invite', requireAuth, requireRo
     inviteToken: newToken,
     inviteUrl: inviteUrlFor(newToken),
   });
+});
+
+// 6b. Xóa lớp (chỉ cho xóa khi lớp chưa có học sinh approved và chưa có lượt làm bài)
+classesRouter.delete('/classes/:classId', requireAuth, requireRole('teacher', 'admin'), async (c) => {
+  const user = c.get('user');
+  const cls = await assertOwnedClass(user, c.req.param('classId'));
+
+  const approvedRows = (await sql`
+    SELECT 1 FROM class_members
+    WHERE class_id = ${cls.id} AND status = 'approved'
+    LIMIT 1
+  `) as Record<string, unknown>[];
+
+  if (approvedRows.length > 0) {
+    return c.json(
+      { error: 'Không thể xóa lớp đã có học sinh được duyệt vào lớp.' },
+      409,
+    );
+  }
+
+  const attemptRows = (await sql`
+    SELECT 1 FROM attempts
+    WHERE class_id = ${cls.id}
+    LIMIT 1
+  `) as Record<string, unknown>[];
+
+  if (attemptRows.length > 0) {
+    return c.json(
+      { error: 'Không thể xóa lớp đã có dữ liệu bài làm.' },
+      409,
+    );
+  }
+
+  await sql`DELETE FROM classes WHERE id = ${cls.id}`;
+  return c.json({ ok: true, deletedId: cls.id });
 });
 
 // 7. Danh sách học sinh đăng ký của lớp
@@ -723,6 +833,76 @@ classesRouter.get(
   },
 );
 
+// 10a. Lưu cấu hình Giao bài hàng loạt cho nhiều lớp cùng lúc
+classesRouter.put(
+  '/classes/bulk/chapters/:chapterCode/tests',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const chapterCode = c.req.param('chapterCode');
+
+    if (!isValidChapterCode(chapterCode)) {
+      return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+    }
+
+    const parsed = bulkSaveChapterTestsSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message || 'Cấu hình bài tập không hợp lệ.';
+      return c.json({ error: msg }, 400);
+    }
+
+    for (const item of parsed.data.tests) {
+      if (!isValidTestCode(item.testCode) || getChapterCodeForTest(item.testCode) !== chapterCode) {
+        return c.json({ error: `Mã bài test không thuộc chương ${chapterCode}: ${item.testCode}` }, 400);
+      }
+    }
+
+    const uniqueClassIds = Array.from(new Set(parsed.data.classIds));
+    for (const cid of uniqueClassIds) {
+      await assertOwnedClass(user, cid);
+    }
+
+    for (const cid of uniqueClassIds) {
+      await grandfatherEligibleStudentsForNextChapter({
+        classId: cid,
+        chapterCode,
+        grantedBy: user.id,
+      });
+      for (const item of parsed.data.tests) {
+        await sql`
+          INSERT INTO class_chapter_tests (
+            class_id, chapter_code, test_code, pass_score, is_required, sort_order, is_active
+          )
+          VALUES (
+            ${cid}, ${chapterCode}, ${item.testCode}, ${item.passScore},
+            ${item.isRequired}, ${item.sortOrder}, ${item.isActive}
+          )
+          ON CONFLICT (class_id, chapter_code, test_code) DO UPDATE SET
+            pass_score = EXCLUDED.pass_score,
+            is_required = EXCLUDED.is_required,
+            sort_order = EXCLUDED.sort_order,
+            is_active = EXCLUDED.is_active,
+            updated_at = NOW()
+        `;
+      }
+    }
+
+    return c.json({
+      ok: true,
+      classCount: uniqueClassIds.length,
+      testCount: parsed.data.tests.length,
+    });
+  },
+);
+
 // 10. Lưu cấu hình Giao bài (bật/tắt bài test, cờ bắt buộc, điểm đạt tối thiểu)
 classesRouter.put(
   '/classes/:classId/chapters/:chapterCode/tests',
@@ -754,6 +934,12 @@ classesRouter.put(
         return c.json({ error: `Mã bài test không thuộc chương ${chapterCode}: ${item.testCode}` }, 400);
       }
     }
+
+    await grandfatherEligibleStudentsForNextChapter({
+      classId: cls.id,
+      chapterCode,
+      grantedBy: user.id,
+    });
 
     for (const item of parsed.data.tests) {
       await sql`
@@ -1023,5 +1209,59 @@ classesRouter.post(
     }
 
     return c.json({ ok: true, enabled: parsed.data.enabled });
+  },
+);
+
+// 14. Mở khóa / gỡ mở khóa chương cho toàn bộ học sinh đã duyệt trong lớp
+classesRouter.post(
+  '/classes/:classId/chapters/:chapterCode/override-class',
+  requireAuth,
+  requireRole('teacher', 'admin'),
+  async (c) => {
+    const user = c.get('user');
+    const cls = await assertOwnedClass(user, c.req.param('classId'));
+    const chapterCode = c.req.param('chapterCode');
+
+    if (!isValidChapterCode(chapterCode)) {
+      return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+    }
+
+    const parsed = classOverrideSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return c.json({ error: 'Thông tin mở khóa cả lớp không hợp lệ.' }, 400);
+    }
+
+    if (parsed.data.enabled) {
+      const members = (await sql`
+        SELECT student_id FROM class_members
+        WHERE class_id = ${cls.id} AND status = 'approved'
+      `) as { student_id: string }[];
+
+      for (const m of members) {
+        await sql`
+          INSERT INTO class_chapter_overrides (class_id, student_id, chapter_code, reason, granted_by)
+          VALUES (${cls.id}, ${m.student_id}, ${chapterCode}, 'teacher_override', ${user.id})
+          ON CONFLICT (class_id, student_id, chapter_code) DO NOTHING
+        `;
+      }
+      return c.json({ ok: true, enabled: true, count: members.length });
+    }
+
+    const deleted = (await sql`
+      DELETE FROM class_chapter_overrides
+      WHERE class_id = ${cls.id}
+        AND chapter_code = ${chapterCode}
+        AND reason = 'teacher_override'
+      RETURNING student_id
+    `) as { student_id: string }[];
+
+    return c.json({ ok: true, enabled: false, count: deleted.length });
   },
 );

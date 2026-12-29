@@ -72,6 +72,12 @@ async function fetchConfig() {
   return googleClientId;
 }
 
+function notifyAuthChange() {
+  try {
+    window.dispatchEvent(new CustomEvent('vl11:auth-changed', { detail: { user: currentUser } }));
+  } catch (_) {}
+}
+
 async function refresh() {
   try {
     const { ok, data } = await apiJson('/api/auth/me');
@@ -80,6 +86,7 @@ async function refresh() {
     currentUser = null;
   }
   updateButton();
+  notifyAuthChange();
   return currentUser;
 }
 
@@ -87,6 +94,7 @@ async function logout() {
   try { await apiJson('/api/auth/logout', { method: 'POST' }); } catch (_) {}
   currentUser = null;
   updateButton();
+  notifyAuthChange();
 }
 
 function updateButton() {
@@ -155,6 +163,7 @@ async function handleGoogleCredential(response) {
     }
     currentUser = data.user;
     updateButton();
+    notifyAuthChange();
     closeModal();
   } catch (_) {
     setMsg('Không thể kết nối máy chủ. Vui lòng thử lại.', true);

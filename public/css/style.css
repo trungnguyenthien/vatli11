@@ -263,3 +263,22 @@ body:has(.modal.gate){overflow:hidden}
 .draft-st.ok{background:var(--okbg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 28%,transparent)}
 .draft-st.saving{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 25%,transparent)}
 .draft-st.warn{background:var(--badbg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 28%,transparent)}
+
+/* Mở khóa tuần tự theo chương (Solution 05) */
+.ch-card.locked{opacity:.8;filter:grayscale(.22);border-top-color:var(--line)}
+.ch-status-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ch-lock-badge,.ch-done-badge,.ch-override-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.ch-lock-badge{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.ch-done-badge{background:var(--okbg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent)}
+.ch-override-badge{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);border:1px solid color-mix(in srgb,var(--brand) 28%,transparent)}
+[data-theme=dark] .ch-lock-badge{background:rgba(245,158,11,.18);color:#fcd34d;border-color:rgba(245,158,11,.35)}
+.ch-lock-reason{margin:2px 0 0;font-size:12.5px;color:#b45309;line-height:1.4}
+[data-theme=dark] .ch-lock-reason{color:#fbbf24}
+.locked-box{max-width:600px;margin:20px auto;padding:28px 24px;text-align:center}
+.locked-box .lk-ic{font-size:44px;line-height:1;margin-bottom:10px}
+.locked-box h2{margin:0 0 8px}
+.locked-list{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 30px;margin:14px 0 18px;font-size:14px;line-height:1.55}
+.locked-list li{margin:4px 0}
+.locked-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.unlock-banner{background:var(--okbg);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok);border-radius:12px;padding:14px 16px;margin:14px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.unlock-banner b{color:var(--ink)}

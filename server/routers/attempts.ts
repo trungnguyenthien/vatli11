@@ -21,8 +21,28 @@ import {
 } from '../grading.js';
 import { sendEmail } from '../mailer.js';
 import type { TestItem } from '../schemas/content.js';
+import {
+  formatLockedMessage,
+  getStudentChapterUnlock,
+  type ChapterUnlockStatus,
+} from '../unlock.js';
 
 const uuidSchema = z.string().uuid();
+
+const quickSubmitSchema = z.object({
+  classId: z.string().uuid('Mã lớp học không hợp lệ.'),
+  chapterCode: z.string().min(1),
+  testCode: z.string().min(1),
+  answers: z.record(z.string().min(1), z.number().int().nonnegative()),
+});
+
+class ChapterLockedError extends Error {
+  status: ChapterUnlockStatus | null;
+  constructor(status: ChapterUnlockStatus | null) {
+    super(status ? formatLockedMessage(status) : 'Chương học này chưa được mở khóa.');
+    this.status = status;
+  }
+}
 
 const startAttemptSchema = z.object({
   classId: z.string().uuid('Mã lớp học không hợp lệ.'),
@@ -159,21 +179,9 @@ async function checkClassAndChapterAccess(
     throw new HTTPException(403, { message: 'Bạn chưa được duyệt vào lớp học này.' });
   }
 
-  // Tạm mở mặc định ch1 trước khi triển khai luật mở khóa tuần tự đầy đủ ở Solution 05
-  if (chapterCode !== 'ch1') {
-    const overrideRows = (await sql`
-      SELECT 1 FROM class_chapter_overrides
-      WHERE class_id = ${classId}
-        AND student_id = ${user.id}
-        AND chapter_code = ${chapterCode}
-      LIMIT 1
-    `) as Record<string, unknown>[];
-
-    if (overrideRows.length === 0) {
-      throw new HTTPException(403, {
-        message: 'Chương học này chưa được mở khóa.',
-      });
-    }
+  const st = await getStudentChapterUnlock(classId, user.id, chapterCode);
+  if (!st || !st.unlocked) {
+    throw new ChapterLockedError(st);
   }
 
   return {
@@ -214,8 +222,9 @@ async function recordChangeEventAndNotify(params: {
   passScore: number;
   passed: boolean;
   autoSubmitted: boolean;
+  skipEmail?: boolean;
 }) {
-  const { attempt, test, user, classInfo, score, rightCount, totalCount, passScore, passed, autoSubmitted } =
+  const { attempt, test, user, classInfo, score, rightCount, totalCount, passScore, passed, autoSubmitted, skipEmail } =
     params;
 
   let oldBestScore: number | null = null;
@@ -244,8 +253,18 @@ async function recordChangeEventAndNotify(params: {
   const newStatus = passed ? 'passed' : 'failed';
   const newBestScore = oldBestScore === null ? score : Math.max(oldBestScore, score);
 
-  let eventType: 'test_submitted' | 'test_passed' | 'score_improved' = 'test_submitted';
-  if (oldStatus !== 'passed' && newStatus === 'passed') {
+  let chapterCompleted = false;
+  try {
+    const chStatus = await getStudentChapterUnlock(attempt.class_id, attempt.student_id, attempt.chapter_code);
+    chapterCompleted = Boolean(chStatus?.completed);
+  } catch {
+    chapterCompleted = false;
+  }
+
+  let eventType: 'test_submitted' | 'test_passed' | 'score_improved' | 'chapter_completed' = 'test_submitted';
+  if (chapterCompleted && oldStatus !== 'passed' && newStatus === 'passed') {
+    eventType = 'chapter_completed';
+  } else if (oldStatus !== 'passed' && newStatus === 'passed') {
     eventType = 'test_passed';
   } else if (oldBestScore !== null && score > oldBestScore) {
     eventType = 'score_improved';
@@ -261,13 +280,15 @@ async function recordChangeEventAndNotify(params: {
         VALUES (
           ${classInfo.teacher_id}, ${attempt.class_id}, ${attempt.chapter_code}, ${attempt.student_id},
           ${attempt.test_code}, ${attempt.id}, ${eventType}, ${oldStatus}, ${newStatus},
-          ${oldBestScore}, ${newBestScore}, FALSE
+          ${oldBestScore}, ${newBestScore}, ${chapterCompleted}
         )
       `;
     } catch {
       // Không làm hỏng luồng nộp bài nếu ghi sự kiện lỗi
     }
   }
+
+  if (skipEmail) return;
 
   // Bắt buộc await sendEmail hoàn tất trước khi trả response trên Vercel Serverless
   const displayName = classInfo?.member_full_name || user.full_name || user.email;
@@ -491,7 +512,23 @@ attemptsRouter.post('/attempts/start', requireAuth, async (c) => {
   }
 
   const user = c.get('user');
-  await checkClassAndChapterAccess(user, classId, chapterCode);
+  try {
+    await checkClassAndChapterAccess(user, classId, chapterCode);
+  } catch (err) {
+    if (err instanceof ChapterLockedError) {
+      return c.json(
+        {
+          error: err.message,
+          code: 'CHAPTER_LOCKED',
+          blockingChapterCode: err.status?.blockingChapterCode ?? null,
+          blockingChapterTitle: err.status?.blockingChapterTitle ?? null,
+          missingTests: err.status?.blockingMissingTests ?? [],
+        },
+        403,
+      );
+    }
+    throw err;
+  }
 
   const existingRows = (await sql`
     SELECT *
@@ -708,4 +745,98 @@ attemptsRouter.post('/attempts/:id/submit', requireAuth, async (c) => {
   });
 
   return c.json(result);
+});
+
+// 4. Lưu kết quả kiểm tra nhanh bài học (lesson_quiz) khi học sinh hoàn thành cả 5 câu
+attemptsRouter.post('/attempts/quick-submit', requireAuth, async (c) => {
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = quickSubmitSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: 'Thông tin nộp bài kiểm tra nhanh không hợp lệ.' }, 400);
+  }
+
+  const { classId, chapterCode, testCode, answers } = parsed.data;
+  if (!isValidChapterCode(chapterCode)) {
+    return c.json({ error: 'Không tìm thấy chương học.' }, 404);
+  }
+  if (!isValidTestCode(testCode) || getChapterCodeForTest(testCode) !== chapterCode) {
+    return c.json({ error: 'Bài kiểm tra không thuộc chương học này.' }, 400);
+  }
+
+  const test = getTestWithAnswers(testCode);
+  if (!test || test.testType !== 'quiz') {
+    return c.json({ error: 'Chỉ hỗ trợ lưu nhanh cho bài kiểm tra nhanh trong bài học.' }, 400);
+  }
+
+  const user = c.get('user');
+  let classInfo: ClassAccessInfo;
+  try {
+    classInfo = await checkClassAndChapterAccess(user, classId, chapterCode);
+  } catch (err) {
+    if (err instanceof ChapterLockedError) {
+      return c.json(
+        {
+          error: err.message,
+          code: 'CHAPTER_LOCKED',
+          blockingChapterCode: err.status?.blockingChapterCode ?? null,
+          blockingChapterTitle: err.status?.blockingChapterTitle ?? null,
+          missingTests: err.status?.blockingMissingTests ?? [],
+        },
+        403,
+      );
+    }
+    throw err;
+  }
+
+  const passScore = await getConfiguredPassScore(classId, chapterCode, testCode);
+  const graded = gradeAttemptAnswers(test, answers, passScore);
+
+  const inserted = (await sql`
+    INSERT INTO attempts (
+      class_id, chapter_code, test_code, student_id, status,
+      answers_json, grading_detail, score, right_count, total_count,
+      pass_score_snapshot, submitted_at, duration_sec
+    )
+    VALUES (
+      ${classId}, ${chapterCode}, ${testCode}, ${user.id}, 'submitted',
+      ${JSON.stringify(answers)}::jsonb, ${JSON.stringify(graded.gradingDetail)}::jsonb,
+      ${graded.score}, ${graded.rightCount}, ${graded.totalCount},
+      ${graded.passScore}, NOW(), 0
+    )
+    RETURNING *
+  `) as AttemptRow[];
+
+  const savedAttempt = inserted[0];
+  if (savedAttempt) {
+    await recordChangeEventAndNotify({
+      attempt: savedAttempt,
+      test,
+      user,
+      classInfo,
+      score: graded.score,
+      rightCount: graded.rightCount,
+      totalCount: graded.totalCount,
+      passScore: graded.passScore,
+      passed: graded.passed,
+      autoSubmitted: false,
+      skipEmail: true,
+    });
+  }
+
+  const chStatus = await getStudentChapterUnlock(classId, user.id, chapterCode);
+  return c.json({
+    ok: true,
+    score: graded.score,
+    rightCount: graded.rightCount,
+    totalCount: graded.totalCount,
+    passScore: graded.passScore,
+    passed: graded.passed,
+    chapterCompleted: Boolean(chStatus?.completed),
+  });
 });

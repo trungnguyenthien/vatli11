@@ -46,6 +46,25 @@ function loadGsi() {
   return gsiPromise;
 }
 
+function normalizePhone(raw) {
+  return String(raw ?? '').replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0');
+}
+
+function validateVnPhone(raw) {
+  const phone = normalizePhone(raw);
+  if (!phone) return { ok: false, phone, error: 'Vui lòng nhập số điện thoại.' };
+  if (!/^0\d{9}$/.test(phone)) {
+    return { ok: false, phone, error: 'Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng số 0.' };
+  }
+  if (!/^0[35789]\d{8}$/.test(phone)) {
+    return { ok: false, phone, error: 'Đầu số chưa đúng chuẩn di động Việt Nam (03, 05, 07, 08, 09).' };
+  }
+  if (/^0[35789](\d)\1{7}$/.test(phone)) {
+    return { ok: false, phone, error: 'Số điện thoại không hợp lệ (các chữ số cuối lặp giống nhau).' };
+  }
+  return { ok: true, phone, error: '' };
+}
+
 function classHeaderHtml(info) {
   return `<div class="auth-logo" aria-hidden="true">⚛</div>
     <h2 style="text-align:center;margin:0">Đăng ký vào lớp ${esc(info.name)}</h2>
@@ -159,11 +178,12 @@ async function renderJoin() {
       </div>
       <div class="join-row">
         <label for="jFullName">Họ và tên đầy đủ *</label>
-        <input class="fld" id="jFullName" name="fullName" required minlength="2" maxlength="80" placeholder="Ví dụ: Nguyễn Văn An" value="${esc(member?.fullName || user.full_name || '')}">
+        <input class="fld" id="jFullName" name="fullName" required minlength="2" maxlength="80" autocomplete="off" placeholder="Ví dụ: Nguyễn Văn An" value="${esc(member?.fullName || '')}">
       </div>
       <div class="join-row">
-        <label for="jPhone">Số điện thoại (10 chữ số, bắt đầu bằng 0) *</label>
-        <input class="fld" id="jPhone" name="phone" type="tel" required inputmode="tel" maxlength="16" placeholder="Ví dụ: 0912345678" value="${esc(member?.phone || '')}">
+        <label for="jPhone">Số điện thoại di động (10 số: 03, 05, 07, 08, 09) *</label>
+        <input class="fld" id="jPhone" name="phone" type="tel" required inputmode="tel" maxlength="16" autocomplete="off" placeholder="Ví dụ: 0912345678" value="${esc(member?.phone || '')}">
+        <small id="jPhoneErr" style="color:var(--bad);font-size:12.5px;min-height:1em"></small>
       </div>
       <p id="joinErr" class="join-err"></p>
       <button type="submit" class="btn" style="width:100%;justify-content:center;margin-top:14px">
@@ -181,17 +201,45 @@ async function renderJoin() {
   };
 
   const form = document.getElementById('joinForm');
+  const phoneInput = document.getElementById('jPhone');
+  const phoneErr = document.getElementById('jPhoneErr');
+
+  const checkPhoneField = () => {
+    const res = validateVnPhone(phoneInput.value);
+    phoneErr.textContent = res.ok ? '' : res.error;
+    phoneInput.style.borderColor = res.ok || !phoneInput.value.trim() ? '' : 'var(--bad)';
+    return res;
+  };
+  phoneInput.addEventListener('blur', checkPhoneField);
+  phoneInput.addEventListener('input', () => {
+    if (phoneErr.textContent) checkPhoneField();
+  });
+
   form.onsubmit = async e => {
     e.preventDefault();
     const errEl = document.getElementById('joinErr');
     const btn = form.querySelector('button[type="submit"]');
     errEl.textContent = '';
+
+    const fullName = form.elements.fullName.value.trim().replace(/\s+/g, ' ');
+    if (fullName.length < 2) {
+      errEl.textContent = 'Vui lòng nhập đầy đủ họ và tên (ít nhất 2 ký tự).';
+      form.elements.fullName.focus();
+      return;
+    }
+
+    const phoneCheck = checkPhoneField();
+    if (!phoneCheck.ok) {
+      phoneInput.focus();
+      return;
+    }
+
     btn.disabled = true;
     const res = await apiJson(`/api/classes/join/${encodeURIComponent(token)}`, {
       method: 'POST',
       body: JSON.stringify({
-        fullName: form.elements.fullName.value.trim(),
-        phone: form.elements.phone.value.trim()
+        fullName,
+        phone: phoneCheck.phone
       })
     });
     btn.disabled = false;

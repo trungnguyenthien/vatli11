@@ -16,7 +16,27 @@ const bi = () => document.body.classList.contains('bi');
 const cname = c => c.kind === 'cd' ? 'Chuyên đề ' + c.rn : 'Chương ' + c.id;
 const lno = l => l.ch.kind === 'cd' ? l.no : l.id;
 const cshort = id => { if (typeof id === 'string' && id.startsWith('ex:')) return exName(id); if (typeof id === 'string' && id.startsWith('pisa:')) return pisaName(id); const c = CH.find(x => x.id === id); return c && c.kind === 'cd' ? 'CĐ ' + c.rn : String(id); };
-const chCard = c => { const [n, m] = chProg(c); return `<a class="card ch-card" style="--cc:${c.color};color:var(--ink)" href="#/ch/${c.id}"><span class="num">${cname(c).toUpperCase()}</span><h3>${c.icon} ${c.title}</h3>${en(c.en)}<p style="margin:0;color:var(--mute);font-size:14px">${c.desc}</p><div class="bar"><i style="width:${n / m * 100}%"></i></div><small>${n}/${m} bài · 1 bài kiểm tra ${c.kind === 'cd' ? 'chuyên đề' : 'chương'}</small></a>`; };
+const chCard = c => {
+  const [n, m] = chProg(c);
+  const st = typeof getChapterUnlock === 'function' ? getChapterUnlock(c.code) : null;
+  const isLocked = Boolean(st && !st.unlocked);
+  let statusHtml = '';
+  if (isLocked) {
+    const firstMissing = st.blockingMissingTests && st.blockingMissingTests[0];
+    const extraCount = st.blockingMissingTests && st.blockingMissingTests.length > 1
+      ? ` (+${st.blockingMissingTests.length - 1} bài khác)`
+      : '';
+    const reasonText = firstMissing
+      ? `Còn thiếu: ${formatMissingLine(firstMissing)}${extraCount}`
+      : `Cần hoàn thành ${st.blockingChapterTitle || 'chương trước'}`;
+    statusHtml = `<div class="ch-status-row"><span class="ch-lock-badge">🔒 Chưa mở khóa</span></div><p class="ch-lock-reason">${escH(reasonText)}</p>`;
+  } else if (st && st.completed && st.requiredCount > 0) {
+    statusHtml = `<div class="ch-status-row"><span class="ch-done-badge">✅ Đã đạt chương</span></div>`;
+  } else if (st && st.overrideReason) {
+    statusHtml = `<div class="ch-status-row"><span class="ch-override-badge">${st.overrideReason === 'grandfathered' ? '🔓 Giữ mở cũ' : '🔓 GV đã mở khóa'}</span></div>`;
+  }
+  return `<a class="card ch-card${isLocked ? ' locked' : ''}" style="--cc:${c.color};color:var(--ink)" href="#/ch/${c.id}"><span class="num">${cname(c).toUpperCase()}</span><h3>${isLocked ? '🔒 ' : ''}${c.icon} ${c.title}</h3>${en(c.en)}${statusHtml}<p style="margin:0;color:var(--mute);font-size:14px">${c.desc}</p><div class="bar"><i style="width:${n / m * 100}%"></i></div><small>${n}/${m} bài · 1 bài kiểm tra ${c.kind === 'cd' ? 'chuyên đề' : 'chương'}</small></a>`;
+};
 const en = (t) => `<div class="en">${t}</div>`;
 let timerHandle = null;
 let activeTestCleanup = null;
@@ -259,6 +279,41 @@ function pageHome() {
 let chaptersReady = false;
 const chapterContentCache = new Map();
 const publicTestCache = new Map();
+let unlockStatusCache = { classId: null, byCode: new Map(), loaded: false };
+
+function getChapterUnlock(chapterCode) {
+  if (!unlockStatusCache.loaded) return null;
+  return unlockStatusCache.byCode.get(chapterCode) || null;
+}
+
+function formatMissingLine(m) {
+  const passStr = String(m.passScore).replace('.', ',');
+  const curStr = (m.bestScore !== null && m.bestScore !== undefined)
+    ? ` (hiện tại: ${String(m.bestScore).replace('.', ',')} điểm)`
+    : ' (chưa làm)';
+  return `${m.title} – cần ≥ ${passStr} điểm${curStr}`;
+}
+
+function renderChapterLockedView(c, lockInfo) {
+  const blockingTitle = (lockInfo && lockInfo.blockingChapterTitle) || 'chương trước';
+  const blockingCode = lockInfo && lockInfo.blockingChapterCode;
+  const blockingCh = blockingCode ? CH.find(x => x.code === blockingCode) : null;
+  const missing = (lockInfo && (lockInfo.blockingMissingTests || lockInfo.missingTests)) || [];
+  const listHtml = missing.length
+    ? `<ul class="locked-list">${missing.map(m => `<li>${escH(formatMissingLine(m))}</li>`).join('')}</ul>`
+    : `<p style="color:var(--mute)">Em hãy hoàn thành các bài bắt buộc ở <b>${escH(blockingTitle)}</b> để mở khóa chương này.</p>`;
+  const backBtn = blockingCh
+    ? `<a class="btn" href="#/ch/${blockingCh.id}">← Về ${escH(blockingTitle)}</a>`
+    : '';
+  render(`<div class="crumb"><a href="#/">Trang chủ</a> › ${cname(c)}</div>
+  <div class="card locked-box">
+    <div class="lk-ic">🔒</div>
+    <h2>${cname(c)}: ${escH(c.title)} chưa mở khóa</h2>
+    <p style="color:var(--mute);margin:4px 0 0">Cần hoàn thành <b>${escH(blockingTitle)}</b> trước khi học chương này:</p>
+    ${listHtml}
+    <div class="locked-actions">${backBtn}<a class="btn ghost" href="#/">Về trang chủ</a></div>
+  </div>`);
+}
 
 async function fetchApiJson(path, options) {
   const res = await fetch(path, {
@@ -272,10 +327,45 @@ async function fetchApiJson(path, options) {
   let data = null;
   try { data = await res.json(); } catch (_) { data = null; }
   if (!res.ok) {
-    throw new Error((data && data.error) || `Lỗi máy chủ (HTTP ${res.status})`);
+    const err = new Error((data && data.error) || `Lỗi máy chủ (HTTP ${res.status})`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
   return data;
 }
+
+async function loadUnlockStatus(force) {
+  const classId = await getActiveClassId();
+  if (!classId) {
+    unlockStatusCache = { classId: null, byCode: new Map(), loaded: false };
+    return null;
+  }
+  if (!force && unlockStatusCache.loaded && unlockStatusCache.classId === classId) {
+    return unlockStatusCache.byCode;
+  }
+  try {
+    const data = await fetchApiJson(`/api/classes/${encodeURIComponent(classId)}/unlock-status`);
+    const byCode = new Map();
+    if (data && Array.isArray(data.chapters)) {
+      data.chapters.forEach(item => byCode.set(item.chapterCode, item));
+    }
+    unlockStatusCache = { classId, byCode, loaded: true };
+    return byCode;
+  } catch (_) {
+    return null;
+  }
+}
+
+window.addEventListener('vl11:auth-changed', () => {
+  activeClassCache = { userId: null, classId: null, loaded: false };
+  unlockStatusCache = { classId: null, byCode: new Map(), loaded: false };
+  chapterContentCache.clear();
+  if (!chaptersReady) return;
+  loadUnlockStatus(true).then(() => {
+    if (!timerHandle) route();
+  });
+});
 
 async function loadChapters() {
   if (chaptersReady && CH.length) return CH;
@@ -313,7 +403,11 @@ async function loadChapters() {
 
 async function ensureChapterContent(chapterCode) {
   if (chapterContentCache.has(chapterCode)) return chapterContentCache.get(chapterCode);
-  const data = await fetchApiJson(`/api/chapters/${encodeURIComponent(chapterCode)}/content`);
+  const classId = await getActiveClassId();
+  const url = classId
+    ? `/api/classes/${encodeURIComponent(classId)}/chapters/${encodeURIComponent(chapterCode)}/content`
+    : `/api/chapters/${encodeURIComponent(chapterCode)}/content`;
+  const data = await fetchApiJson(url);
   const chapter = data && data.chapter;
   if (!chapter) throw new Error('Không tải được nội dung chương học.');
   chapterContentCache.set(chapterCode, chapter);
@@ -343,6 +437,8 @@ function renderLoading(label) {
 /* ---------- Trang chương ---------- */
 function pageChapter(id) {
   const c = CH.find(x => x.id === id); if (!c) return pageHome();
+  const st = getChapterUnlock(c.code);
+  if (st && !st.unlocked) return renderChapterLockedView(c, st);
   const last = Store.d.tests.filter(t => t.ch === id).slice(-1)[0];
   render(`<div class="crumb"><a href="#/">Trang chủ</a> › ${cname(c)}</div>
   <div class="lhead" style="--cc:${c.color}"><h1>${c.icon} ${cname(c)}. ${c.title}</h1>${bi() ? `<p><i>${c.en}</i></p>` : ''}<p>${c.desc}</p></div>
@@ -369,8 +465,10 @@ function prepQ(q) {
 const enQ = q => q.en ? `<div class="en2">${q.en.q}</div>` : '';
 const enO = (q, j) => (q.en && q.en.o[j]) ? `<span class="en2">${q.en.o[j]}</span>` : '';
 /* ---------- Bài học ---------- */
-function quizWidget(box, testCode, qs, onDone) {
+function quizWidget(box, testCode, qs, onDone, opts) {
   let ans = 0, right = 0; const sq = qs.map(prepQ);
+  const recordedAnswers = {};
+  const chapterCode = opts && opts.chapterCode;
   box.innerHTML = sq.map((q, i) => `<div class="quiz-q" data-i="${i}"><div class="qt">Câu ${i + 1}. ${q.q}${enQ(q)}</div><div class="opts">${q.o.map((o, j) => `<button class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}.</span><span>${o}${enO(q, j)}</span></button>`).join('')}</div><div class="expl"></div></div>`).join('') + '<div id="qres"></div>';
   $$('.quiz-q', box).forEach((qq, i) => $$('.opt', qq).forEach(b => b.onclick = async () => {
     const j = +b.dataset.j, q = sq[i];
@@ -383,6 +481,9 @@ function quizWidget(box, testCode, qs, onDone) {
       const checked = await checkTestAnswers(testCode, { [q.code]: q.origIdx[j] });
       const res = checked.results && checked.results[0];
       if (!res) throw new Error('Không nhận được kết quả chấm.');
+      if (!Object.prototype.hasOwnProperty.call(recordedAnswers, q.code)) {
+        recordedAnswers[q.code] = q.origIdx[j];
+      }
       const rightPos = q.origIdx.indexOf(res.correctIndex);
       if (rightPos >= 0 && buttons[rightPos]) buttons[rightPos].classList.add('right');
       const ok = !!res.isCorrect;
@@ -394,8 +495,17 @@ function quizWidget(box, testCode, qs, onDone) {
       ex.classList.toggle('bad', !ok);
       if (ans === sq.length) {
         $('#qres', box).innerHTML = `<div class="score"><span class="big">${right}/${sq.length}</span><div><b>${right === sq.length ? 'Tuyệt vời! 🎉' : right >= 3 ? 'Khá tốt, xem lại các câu sai nhé.' : 'Hãy đọc lại bài và thử lại.'}</b><br><button class="btn sm" id="retry">Làm lại</button></div></div>`;
-        $('#retry', box).onclick = () => quizWidget(box, testCode, qs, onDone);
+        $('#retry', box).onclick = () => quizWidget(box, testCode, qs, onDone, opts);
         onDone(right);
+        if (chapterCode) {
+          getActiveClassId().then(classId => {
+            if (!classId) return;
+            fetchApiJson('/api/attempts/quick-submit', {
+              method: 'POST',
+              body: JSON.stringify({ classId, chapterCode, testCode, answers: recordedAnswers })
+            }).then(() => loadUnlockStatus(true)).catch(() => {});
+          });
+        }
       }
     } catch (err) {
       buttons.forEach(x => x.disabled = false);
@@ -414,6 +524,8 @@ function lessonGames(id, slidesUrl) {
 async function pageLesson(id) {
   const baseLesson = findLesson(id); if (!baseLesson) return pageHome();
   const c = baseLesson.ch;
+  const st = getChapterUnlock(c.code);
+  if (st && !st.unlocked) return renderChapterLockedView(c, st);
   const reqHash = location.hash;
   if (!chapterContentCache.has(c.code)) renderLoading('Đang tải nội dung bài học…');
   let chapterData, quizTest;
@@ -424,6 +536,9 @@ async function pageLesson(id) {
     ]);
   } catch (err) {
     if (location.hash !== reqHash) return;
+    if (err && err.data && err.data.code === 'CHAPTER_LOCKED') {
+      return renderChapterLockedView(c, err.data);
+    }
     render(`<div class="card"><h2>Không tải được bài học</h2><p style="color:var(--bad)">${escH((err && err.message) || err)}</p><a class="btn ghost" href="#/ch/${c.id}">← Về chương</a></div>`);
     return;
   }
@@ -448,7 +563,7 @@ async function pageLesson(id) {
   <div class="pager">${prev ? `<a class="btn ghost" href="#/lesson/${prev.id}">← Bài ${lno(prev)}</a>` : '<span></span>'}<button class="btn" id="markdone">${Store.d.done[id] ? '✓ Đã hoàn thành bài' : 'Đánh dấu đã học xong'}</button>${next ? `<a class="btn ghost" href="#/lesson/${next.id}">Bài ${lno(next)} →</a>` : `<a class="btn ghost" href="#/test/${c.id}">Làm bài kiểm tra chương →</a>`}</div>`);
   sim.build($('#simbox'));
   $$('.ex', app).forEach(ex => ex.onclick = e => { const t = e.target.dataset.t; if (!t) return; $$('.ex-body', ex).forEach(b => b.classList.toggle('open', b.dataset.b === t ? !b.classList.contains('open') : (t === 's' ? b.classList.contains('open') : false))); });
-  quizWidget($('#quizbox'), L.quizTestCode, quizTest.questions, r => { Store.d.quiz[id] = Math.max(Store.d.quiz[id] || 0, r); if (r >= 4) Store.d.done[id] = true; Store.save(); const m = $('#markdone'); if (Store.d.done[id]) m.textContent = '✓ Đã hoàn thành bài'; });
+  quizWidget($('#quizbox'), L.quizTestCode, quizTest.questions, r => { Store.d.quiz[id] = Math.max(Store.d.quiz[id] || 0, r); if (r >= 4) Store.d.done[id] = true; Store.save(); const m = $('#markdone'); if (Store.d.done[id]) m.textContent = '✓ Đã hoàn thành bài'; }, { chapterCode: c.code });
   $('#markdone').onclick = () => { Store.d.done[id] = true; Store.save(); $('#markdone').textContent = '✓ Đã hoàn thành bài'; };
   $$('.tabs a', app).forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); });
 }
@@ -497,12 +612,16 @@ async function getActiveClassId() {
 }
 
 function renderTestResultView(c, opts) {
-  const { auto, score, right, n, used, qs, A, byCode, passScore, passed } = opts;
+  const { auto, score, right, n, used, qs, A, byCode, passScore, passed, newlyUnlockedChapter } = opts;
   const scoreText = String(score).replace('.', ',');
   const passBadge = typeof passScore === 'number'
     ? ` · Ngưỡng đạt: ${String(passScore).replace('.', ',')} (${passed ? 'Đạt ✅' : 'Chưa đạt'})`
     : '';
+  const unlockBanner = newlyUnlockedChapter
+    ? `<div class="unlock-banner"><span>🎉 <b>Chúc mừng!</b> Em đã mở khóa <b>${escH(cname(newlyUnlockedChapter))}: ${escH(newlyUnlockedChapter.title)}</b>.</span><a class="btn sm" href="#/ch/${newlyUnlockedChapter.id}">Học ngay →</a></div>`
+    : '';
   render(`<div class="lhead" style="--cc:${c.color}"><h1>${auto ? '⏰ Hết giờ (tự nộp)! ' : ''}Kết quả: ${scoreText}/10</h1><p>Đúng ${right}/${n} câu · Thời gian làm bài ${Math.floor(used / 60)} phút ${used % 60} giây${passBadge}${Store.d.name ? ' · ' + escH(Store.d.name) : ''}</p></div>
+  ${unlockBanner}
   <div class="card" style="margin:16px 0"><h3>Bảng câu hỏi</h3><div class="pal">${qs.map((q, i) => { const r = byCode.get(q.code); return `<button class="${r && r.isCorrect ? 'ok' : 'no'}" onclick="document.getElementById('r${i}').scrollIntoView({behavior:'smooth'})">${i + 1}</button>`; }).join('')}</div><p style="color:var(--mute)">Xanh: đúng · Đỏ: sai hoặc bỏ trống</p></div>
   ${qs.map((q, i) => {
     const r = byCode.get(q.code) || {};
@@ -549,6 +668,8 @@ function prepServerQ(q) {
 /* ---------- Bài kiểm tra chương ---------- */
 function pageTest(id) {
   const c = CH.find(x => x.id === id); if (!c) return pageHome();
+  const st = getChapterUnlock(c.code);
+  if (st && !st.unlocked) return renderChapterLockedView(c, st);
   const hist = Store.d.tests.filter(t => t.ch === id).slice(-5).reverse();
   const draft = readLocalDraft(c.chapterTestCode);
   const hasActiveDraft = draft && Array.isArray(draft.qs) && draft.deadlineMs && Date.now() < draft.deadlineMs;
@@ -601,6 +722,9 @@ async function runTest(c) {
         });
         Store.d.tests.push({ ch: c.id, score: started.score, right: started.rightCount, n: started.totalCount, at: Date.now(), used: started.durationSec || 0 });
         Store.save();
+        const prevLocked = new Set(CH.filter(x => { const s = getChapterUnlock(x.code); return s && !s.unlocked; }).map(x => x.code));
+        await loadUnlockStatus(true);
+        const newlyUnlockedChapter = CH.find(x => prevLocked.has(x.code) && (getChapterUnlock(x.code)?.unlocked)) || null;
         renderTestResultView(c, {
           auto: true,
           score: started.score,
@@ -611,7 +735,8 @@ async function runTest(c) {
           A: sA,
           byCode,
           passScore: started.passScore,
-          passed: started.passed
+          passed: started.passed,
+          newlyUnlockedChapter
         });
         return;
       }
@@ -637,6 +762,10 @@ async function runTest(c) {
       deadlineMs = Date.now() + remSec * 1000;
       total = Math.max(remSec, c.test.time * 60);
     } catch (err) {
+      if (err && err.data && err.data.code === 'CHAPTER_LOCKED') {
+        renderChapterLockedView(c, err.data);
+        return;
+      }
       render(`<div class="card"><h2>Không thể bắt đầu bài kiểm tra</h2><p style="color:var(--bad)">${escH((err && err.message) || err)}</p><a class="btn ghost" href="#/test/${c.id}">← Quay lại</a></div>`);
       return;
     }
@@ -788,6 +917,7 @@ async function runTest(c) {
 
     try {
       if (mode === 'server' && attemptId) {
+        const prevLocked = new Set(CH.filter(x => { const s = getChapterUnlock(x.code); return s && !s.unlocked; }).map(x => x.code));
         const res = await fetchApiJson(`/api/attempts/${encodeURIComponent(attemptId)}/submit`, {
           method: 'POST',
           body: JSON.stringify({ answers: answersMap })
@@ -796,6 +926,8 @@ async function runTest(c) {
         const byCode = new Map((res.results || []).map(r => [r.code, r]));
         Store.d.tests.push({ ch: c.id, score: res.score, right: res.rightCount, n: res.totalCount, at: Date.now(), used: res.durationSec || 0 });
         Store.save();
+        await loadUnlockStatus(true);
+        const newlyUnlockedChapter = CH.find(x => prevLocked.has(x.code) && (getChapterUnlock(x.code)?.unlocked)) || null;
         renderTestResultView(c, {
           auto: res.mode === 'auto_submitted' || auto,
           score: res.score,
@@ -806,7 +938,8 @@ async function runTest(c) {
           A,
           byCode,
           passScore: res.passScore,
-          passed: res.passed
+          passed: res.passed,
+          newlyUnlockedChapter
         });
       } else {
         const graded = await checkTestAnswers(c.chapterTestCode, answersMap);
@@ -920,7 +1053,10 @@ function pageProgress() {
   window.addEventListener('hashchange', () => { if (chaptersReady) route(); });
   renderLoading('Đang tải danh mục bài học…');
   const startApp = () => {
-    loadChapters()
+    const authReady = (window.VL11Auth && typeof window.VL11Auth.refresh === 'function')
+      ? window.VL11Auth.refresh().then(() => loadUnlockStatus(true)).catch(() => {})
+      : Promise.resolve();
+    Promise.all([loadChapters(), authReady])
       .then(() => route())
       .catch(err => {
         render(`<div class="card"><h2>Không tải được dữ liệu bài học</h2><p style="color:var(--bad)">${escH((err && err.message) || err)}</p><button class="btn" id="retryLoad">Thử lại</button></div>`);
