@@ -558,6 +558,31 @@ a:hover { text-decoration: underline; }
   color: var(--m-ink);
 }
 
+/* ---- Cột gộp thông tin học sinh ---- */
+.m-stu-info {
+  min-width: 0;
+}
+.m-stu-name {
+  font-weight: 700;
+  color: var(--m-ink);
+  line-height: 1.35;
+}
+.m-stu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--m-muted);
+  word-break: break-word;
+}
+.m-stu-note {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--m-warn);
+  line-height: 1.4;
+}
+
 /* ---- Matrix Cell Button ---- */
 .m-cell-btn {
   border: 1px solid transparent;

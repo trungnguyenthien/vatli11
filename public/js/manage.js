@@ -35,7 +35,7 @@ const state = {
   teacherFilter: 'all',
   classes: [],
   selectedClassId: null,
-  memberTab: 'pending',
+  memberTab: 'all',
   members: [],
   selectedChapterCode: 'ch1',
   assignmentClassIds: [],
@@ -595,12 +595,15 @@ function renderClassesTab() {
 
   if (selectedClass) {
     const counts = {
+      all: state.members.length,
       pending: state.members.filter(m => m.status === 'pending').length,
       needs_revision: state.members.filter(m => m.status === 'needs_revision').length,
       approved: state.members.filter(m => m.status === 'approved').length,
       removed: state.members.filter(m => m.status === 'removed').length
     };
-    const visibleMembers = state.members.filter(m => m.status === state.memberTab);
+    const visibleMembers = state.memberTab === 'all'
+      ? state.members
+      : state.members.filter(m => m.status === state.memberTab);
     const fullInviteUrl = `${location.origin}/join/${selectedClass.inviteToken}`;
     const schoolSuffix = selectedClass.schoolName ? ` - ${selectedClass.schoolName}` : '';
     const inviteTemplate = `Chào các em, đây là link đăng ký vào lớp ${selectedClass.name} (năm học ${selectedClass.schoolYear}${schoolSuffix}):\n${fullInviteUrl}\n\nCác em bấm vào link, đăng nhập bằng tài khoản Google của mình, sau đó điền đầy đủ Họ và tên có dấu và Số điện thoại để thầy/cô duyệt vào lớp nhé!`;
@@ -620,15 +623,22 @@ function renderClassesTab() {
             btns.push(`<button type="button" class="m-btn ok sm" data-approve="${m.id}">Cho vào lại</button>`);
           }
           return `<tr>
-            <td><b>${esc(m.fullName)}</b>${m.revisionNote ? `<div style="font-size:12px;color:var(--m-warn);margin-top:3px">Lời nhắn: ${esc(m.revisionNote)}</div>` : ''}</td>
-            <td>${esc(m.email)}</td>
-            <td>${esc(m.phone)}</td>
-            <td>${fmtDate(m.createdAt)}</td>
+            <td>
+              <div class="m-stu-info">
+                <div class="m-stu-name">${esc(m.fullName)}</div>
+                <div class="m-stu-meta">
+                  <span>✉ ${esc(m.email)}</span>
+                  <span>☎ ${esc(m.phone)}</span>
+                  <span>◷ ${fmtDate(m.createdAt)}</span>
+                </div>
+                ${m.revisionNote ? `<div class="m-stu-note">Lời nhắn: ${esc(m.revisionNote)}</div>` : ''}
+              </div>
+            </td>
             <td><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
             <td><div class="m-actions">${btns.join('')}</div></td>
           </tr>`;
         }).join('')
-      : `<tr><td colspan="6" class="m-empty">Không có học sinh nào ở trạng thái này.</td></tr>`;
+      : `<tr><td colspan="3" class="m-empty">Không có học sinh nào ở trạng thái này.</td></tr>`;
 
     detailHtml = `
       <div class="m-card">
@@ -658,6 +668,7 @@ function renderClassesTab() {
       </div>
 
       <div class="m-tabs">
+        <button type="button" class="m-tab ${state.memberTab === 'all' ? 'active' : ''}" data-mtab="all">Tất cả (${counts.all})</button>
         <button type="button" class="m-tab ${state.memberTab === 'pending' ? 'active' : ''}" data-mtab="pending">Chờ duyệt (${counts.pending})</button>
         <button type="button" class="m-tab ${state.memberTab === 'needs_revision' ? 'active' : ''}" data-mtab="needs_revision">Cần bổ sung (${counts.needs_revision})</button>
         <button type="button" class="m-tab ${state.memberTab === 'approved' ? 'active' : ''}" data-mtab="approved">Đã vào lớp (${counts.approved})</button>
@@ -667,7 +678,7 @@ function renderClassesTab() {
       <div class="m-table-wrap">
         <table class="m-table">
           <thead><tr>
-            <th>Họ và tên</th><th>Email Google</th><th>Số điện thoại</th><th>Ngày gửi</th><th>Trạng thái</th><th>Thao tác</th>
+            <th>Thông tin học sinh</th><th>Trạng thái</th><th>Thao tác</th>
           </tr></thead>
           <tbody>${memberRowsHtml}</tbody>
         </table>
@@ -926,7 +937,7 @@ function openCreateClassModal() {
       }
       closeModal();
       state.selectedClassId = res.data.classItem.id;
-      state.memberTab = 'pending';
+      state.memberTab = 'all';
       toast('Đã tạo lớp học mới.');
       await loadClasses();
       await loadMembers(state.selectedClassId);
