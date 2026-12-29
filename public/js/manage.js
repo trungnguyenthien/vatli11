@@ -1093,10 +1093,13 @@ function renderAssignmentsTab() {
     </label>`;
   }).join('');
 
-  const chapterListHtml = state.chapters.map(ch => `
-    <button type="button" class="m-chapter-btn ${ch.code === state.selectedChapterCode ? 'active' : ''}" data-assign-chapter="${esc(ch.code)}">
-      ${esc(chapterLabel(ch))}
-    </button>`).join('');
+  const chapterListHtml = state.chapters.map(ch => {
+    const label = chapterLabel(ch);
+    return `
+    <button type="button" class="m-chapter-btn ${ch.code === state.selectedChapterCode ? 'active' : ''}" data-assign-chapter="${esc(ch.code)}" title="${esc(label)}">
+      <span class="m-chapter-label">${esc(label)}</span>
+    </button>`;
+  }).join('');
 
   let targetBarHtml = '';
   if (selectedClasses.length === 0) {

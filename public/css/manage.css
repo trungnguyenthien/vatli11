@@ -1068,31 +1068,45 @@ a:hover { text-decoration: underline; }
 }
 
 .m-chapter-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
   margin-top: 10px;
 }
 .m-chapter-btn {
   width: 100%;
-  border: 1px solid transparent;
-  background: transparent;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid var(--m-line);
+  background: var(--m-surface-2);
   color: var(--m-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   text-align: left;
-  padding: 8px 10px;
+  padding: 8px 9px;
   border-radius: 7px;
   cursor: pointer;
   line-height: 1.35;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.m-chapter-btn:hover { background: var(--m-surface-2); }
+.m-chapter-btn:hover {
+  background: var(--m-surface);
+  border-color: color-mix(in srgb, var(--m-accent) 40%, var(--m-line));
+}
 .m-chapter-btn.active {
   background: var(--m-accent-soft);
   color: var(--m-accent);
   font-weight: 700;
-  border-color: color-mix(in srgb, var(--m-accent) 30%, transparent);
+  border-color: color-mix(in srgb, var(--m-accent) 45%, transparent);
+}
+.m-chapter-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
 }
 
 .m-assign-right {
