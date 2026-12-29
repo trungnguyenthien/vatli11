@@ -15,6 +15,11 @@ import {
 } from '../data-loader.js';
 import { sql } from '../db.js';
 import {
+  materializePublicQuestions,
+  type GradedQuestionResult,
+  type QuestionOrderItem,
+} from '../grading.js';
+import {
   buildAllUnlockedStatuses,
   formatChapterLabel,
   formatLockedMessage,
@@ -466,5 +471,124 @@ chaptersRouter.get('/classes/:classId/my-tasks', requireAuth, async (c) => {
       schoolYear: cls.school_year,
     },
     chapters,
+  });
+});
+
+// 8. Xem lại đáp án & lời giải của lượt nộp bài gần nhất (chỉ mở SAU KHI học sinh đã submit)
+chaptersRouter.get('/classes/:classId/my-tasks/:testCode/review', requireAuth, async (c) => {
+  const classId = c.req.param('classId');
+  const testCode = c.req.param('testCode');
+
+  if (!uuidSchema.safeParse(classId).success) {
+    return c.json({ error: 'Mã lớp học không hợp lệ.' }, 400);
+  }
+  if (!isValidTestCode(testCode)) {
+    return c.json({ error: 'Không tìm thấy bài kiểm tra.' }, 404);
+  }
+
+  const user = c.get('user');
+  const classRows = (await sql`
+    SELECT id, teacher_id FROM classes WHERE id = ${classId} LIMIT 1
+  `) as { id: string; teacher_id: string }[];
+  const cls = classRows[0];
+  if (!cls) {
+    return c.json({ error: 'Không tìm thấy lớp học.' }, 404);
+  }
+
+  const isStaff =
+    user.role === 'admin' || (user.role === 'teacher' && cls.teacher_id === user.id);
+  if (!isStaff) {
+    const memberRows = (await sql`
+      SELECT 1 FROM class_members
+      WHERE class_id = ${classId}
+        AND student_id = ${user.id}
+        AND status = 'approved'
+      LIMIT 1
+    `) as Record<string, unknown>[];
+    if (memberRows.length === 0) {
+      return c.json({ error: 'Bạn chưa được duyệt vào lớp học này.' }, 403);
+    }
+  }
+
+  const rows = (await sql`
+    SELECT id, score, right_count, total_count, pass_score_snapshot, duration_sec,
+           submitted_at, question_order, answers_json, grading_detail
+    FROM attempts
+    WHERE class_id = ${classId}
+      AND student_id = ${user.id}
+      AND test_code = ${testCode}
+      AND status = 'submitted'
+    ORDER BY submitted_at DESC
+    LIMIT 1
+  `) as {
+    id: string;
+    score: string | number | null;
+    right_count: number | null;
+    total_count: number | null;
+    pass_score_snapshot: string | number | null;
+    duration_sec: number | null;
+    submitted_at: string | Date;
+    question_order: QuestionOrderItem[] | null;
+    answers_json: Record<string, number> | null;
+    grading_detail: GradedQuestionResult[] | null;
+  }[];
+
+  const attempt = rows[0];
+  if (!attempt) {
+    return c.json({ error: 'Em cần nộp bài trước khi xem đáp án.' }, 404);
+  }
+
+  const test = getTestWithAnswers(testCode);
+  if (!test) {
+    return c.json({ error: 'Không tìm thấy đề kiểm tra.' }, 404);
+  }
+
+  const publicQuestions = materializePublicQuestions(test, attempt.question_order);
+  const fullByCode = new Map(test.questions.map((q) => [q.code, q]));
+  const detailByCode = new Map(
+    (Array.isArray(attempt.grading_detail) ? attempt.grading_detail : []).map((d) => [d.code, d]),
+  );
+
+  const questions = publicQuestions.map((pq) => {
+    const full = fullByCode.get(pq.code);
+    const det = detailByCode.get(pq.code);
+    const fallbackSel =
+      attempt.answers_json && Object.prototype.hasOwnProperty.call(attempt.answers_json, pq.code)
+        ? attempt.answers_json[pq.code]
+        : null;
+    const selectedIndex = det ? det.selectedIndex : fallbackSel;
+    const correctIndex =
+      det?.correctIndex ??
+      (typeof full?.answerKey.correctIndex === 'number' ? full.answerKey.correctIndex : null);
+    const isCorrect =
+      det ? det.isCorrect : selectedIndex !== null && correctIndex !== null && selectedIndex === correctIndex;
+    return {
+      code: pq.code,
+      prompt: pq.prompt,
+      options: pq.options,
+      selectedIndex,
+      correctIndex,
+      isCorrect,
+      explanation: det?.explanation ?? full?.explanation ?? { vi: '', en: null },
+    };
+  });
+
+  const score = Number(attempt.score ?? 0);
+  const passScore = Number(attempt.pass_score_snapshot ?? 5);
+
+  return c.json({
+    testCode: test.code,
+    title: test.title.vi,
+    attempt: {
+      id: attempt.id,
+      score,
+      rightCount: attempt.right_count ?? 0,
+      totalCount: attempt.total_count ?? test.questions.length,
+      passScore,
+      passed: score >= passScore,
+      durationSec: attempt.duration_sec ?? 0,
+      submittedAt: new Date(attempt.submitted_at).toISOString(),
+    },
+    questions,
   });
 });

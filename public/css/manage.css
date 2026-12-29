@@ -623,6 +623,185 @@ a:hover { text-decoration: underline; }
   box-shadow: var(--m-shadow-lg);
 }
 .m-modal.wide { max-width: 620px; }
+.m-modal.xl { max-width: 960px; padding: 20px 22px; overflow: hidden; }
+
+/* ---- Modal Lịch sử làm bài (2 cột: Danh sách lượt + Chi tiết câu hỏi) ---- */
+.m-hist-head {
+  padding-right: 36px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--m-line);
+  margin-bottom: 14px;
+}
+.m-hist-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.m-hist-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--m-muted);
+}
+.m-hist-layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.m-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.m-hist-item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--m-ink);
+  background: var(--m-surface-2);
+  border: 1.5px solid var(--m-line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.m-hist-item:hover { border-color: var(--m-line-strong); }
+.m-hist-item.active {
+  border-color: var(--m-accent);
+  background: var(--m-accent-soft);
+}
+.m-hist-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+.m-hist-item-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+.m-hist-item-score b {
+  font-size: 17px;
+  line-height: 1.1;
+}
+.m-hist-item-time {
+  font-size: 11.5px;
+  color: var(--m-muted);
+  margin-top: 4px;
+}
+.m-hist-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 7px;
+}
+.m-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--m-line-strong);
+}
+.m-dot.ok { background: var(--m-ok); }
+.m-dot.bad { background: var(--m-bad); }
+
+.m-hist-detail {
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.m-hist-summary {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 9px;
+  background: var(--m-surface-2);
+  font-size: 13px;
+}
+.m-hist-filters {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.m-hist-q {
+  border: 1px solid var(--m-line);
+  border-left: 4px solid var(--m-line-strong);
+  border-radius: 9px;
+  padding: 11px 13px;
+  background: var(--m-surface);
+}
+.m-hist-q.is-ok { border-left-color: var(--m-ok); }
+.m-hist-q.is-bad { border-left-color: var(--m-bad); }
+.m-hist-q-head {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+.m-hist-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.m-hist-opt {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--m-line);
+  background: var(--m-surface-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.m-hist-opt.right {
+  background: var(--m-ok-bg);
+  border-color: color-mix(in srgb, var(--m-ok) 35%, transparent);
+  color: var(--m-ok);
+  font-weight: 600;
+}
+.m-hist-opt.wrong {
+  background: var(--m-bad-bg);
+  border-color: color-mix(in srgb, var(--m-bad) 35%, transparent);
+  color: var(--m-bad);
+  font-weight: 600;
+}
+.m-hist-opt-tag {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.m-hist-expl {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--m-surface-2);
+  border: 1px dashed var(--m-line-strong);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--m-muted);
+}
 .m-modal h2 { margin: 0 0 6px; font-size: 18px; }
 .m-modal-close {
   position: absolute;
@@ -1277,4 +1456,8 @@ a:hover { text-decoration: underline; }
     min-width: 185px;
     max-width: 185px;
   }
+  .m-modal.xl { max-height: 92vh; overflow-y: auto; }
+  .m-hist-layout { grid-template-columns: 1fr; }
+  .m-hist-list { max-height: 190px; }
+  .m-hist-detail { max-height: none; overflow-y: visible; }
 }

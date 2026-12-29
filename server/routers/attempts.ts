@@ -214,6 +214,66 @@ async function getConfiguredPassScore(
   return DEFAULT_PASS_SCORE;
 }
 
+function stripHtmlTags(value: string): string {
+  return value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function buildAnswerReviewEmailHtml(test: TestItem, gradingDetail: GradedQuestionResult[]): string {
+  if (!gradingDetail.length) return '';
+  const detailMap = new Map(gradingDetail.map((g) => [g.code, g]));
+  const items = test.questions.map((q, idx) => {
+    const r = detailMap.get(q.code);
+    const selectedOpt =
+      r && typeof r.selectedIndex === 'number'
+        ? q.options.find((o) => o.index === r.selectedIndex)
+        : null;
+    const correctOpt = q.options.find((o) => o.index === (r?.correctIndex ?? q.answerKey.correctIndex));
+    const isCorrect = Boolean(r?.isCorrect);
+    const unanswered = !r || r.selectedIndex === null;
+    const badgeStyle = isCorrect
+      ? 'background:#dcfce7;color:#166534;'
+      : 'background:#fee2e2;color:#991b1b;';
+    const badgeText = isCorrect ? '✅ Đúng' : unanswered ? '⚠ Chưa trả lời' : '❌ Chưa đúng';
+    const selLetter = selectedOpt ? 'ABCDEFGH'[selectedOpt.index] || '' : '';
+    const corLetter = correctOpt ? 'ABCDEFGH'[correctOpt.index] || '' : '';
+    const explVi = q.explanation?.vi || '';
+
+    return `<div style="padding:10px 12px;margin:8px 0;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc">
+      <div style="font-weight:700;margin-bottom:4px">
+        Câu ${idx + 1}. ${q.prompt.vi}
+        <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;${badgeStyle}">${badgeText}</span>
+      </div>
+      ${selectedOpt ? `<div style="font-size:13px;color:#334155">Em chọn: <b>${selLetter ? selLetter + '. ' : ''}${selectedOpt.vi}</b></div>` : ''}
+      ${correctOpt ? `<div style="font-size:13px;color:#166534">Đáp án đúng: <b>${corLetter ? corLetter + '. ' : ''}${correctOpt.vi}</b></div>` : ''}
+      ${explVi ? `<div style="font-size:13px;color:#475569;margin-top:4px"><b>Giải thích:</b> ${explVi}</div>` : ''}
+    </div>`;
+  });
+
+  return `<h3 style="margin:18px 0 6px;color:#0f172a">Đáp án và lời giải chi tiết</h3>${items.join('')}`;
+}
+
+function buildAnswerReviewEmailText(test: TestItem, gradingDetail: GradedQuestionResult[]): string[] {
+  if (!gradingDetail.length) return [];
+  const detailMap = new Map(gradingDetail.map((g) => [g.code, g]));
+  const lines: string[] = ['', 'ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT:'];
+  test.questions.forEach((q, idx) => {
+    const r = detailMap.get(q.code);
+    const selectedOpt =
+      r && typeof r.selectedIndex === 'number'
+        ? q.options.find((o) => o.index === r.selectedIndex)
+        : null;
+    const correctOpt = q.options.find((o) => o.index === (r?.correctIndex ?? q.answerKey.correctIndex));
+    const selLetter = selectedOpt ? 'ABCDEFGH'[selectedOpt.index] || '' : '';
+    const corLetter = correctOpt ? 'ABCDEFGH'[correctOpt.index] || '' : '';
+    const status = r?.isCorrect ? 'Đúng' : !r || r.selectedIndex === null ? 'Chưa trả lời' : 'Sai';
+    lines.push(`Câu ${idx + 1} (${status}): ${stripHtmlTags(q.prompt.vi)}`);
+    if (selectedOpt) lines.push(`  Em chọn: ${selLetter ? selLetter + '. ' : ''}${stripHtmlTags(selectedOpt.vi)}`);
+    if (correctOpt) lines.push(`  Đáp án đúng: ${corLetter ? corLetter + '. ' : ''}${stripHtmlTags(correctOpt.vi)}`);
+    if (q.explanation?.vi) lines.push(`  Giải thích: ${stripHtmlTags(q.explanation.vi)}`);
+  });
+  return lines;
+}
+
 async function recordChangeEventAndNotify(params: {
   attempt: AttemptRow;
   test: TestItem;
@@ -225,9 +285,10 @@ async function recordChangeEventAndNotify(params: {
   passScore: number;
   passed: boolean;
   autoSubmitted: boolean;
+  gradingDetail: GradedQuestionResult[];
   skipEmail?: boolean;
 }) {
-  const { attempt, test, user, classInfo, score, rightCount, totalCount, passScore, passed, autoSubmitted, skipEmail } =
+  const { attempt, test, user, classInfo, score, rightCount, totalCount, passScore, passed, autoSubmitted, gradingDetail, skipEmail } =
     params;
 
   let oldBestScore: number | null = null;
@@ -328,6 +389,10 @@ async function recordChangeEventAndNotify(params: {
       </div>`
     : '';
 
+  const tasksUrl = `${config.APP_BASE_URL.replace(/\/+$/, '')}/#/tasks`;
+  const reviewHtml = buildAnswerReviewEmailHtml(test, gradingDetail);
+  const reviewText = buildAnswerReviewEmailText(test, gradingDetail);
+
   const textLines = [
     `Kết quả bài làm: ${test.title.vi}`,
     `Chào ${displayName}${className ? ` (Lớp ${className})` : ''},`,
@@ -339,14 +404,15 @@ async function recordChangeEventAndNotify(params: {
   if (unlockedNextTitle) {
     textLines.push(`Chúc mừng! Em đã hoàn thành ${chapterTitle} và mở khóa ${unlockedNextTitle}!`);
   }
-  textLines.push(`Xem lại bài làm tại: ${config.APP_BASE_URL}`);
+  textLines.push(...reviewText);
+  textLines.push('', `Xem lại đáp án trong Danh sách bài tập: ${tasksUrl}`);
 
   await sendEmail({
     to: user.email,
     emailType: 'student_result',
     refId: attempt.id,
-    subject: `[Vật lí 11] Kết quả ${test.title.vi}: ${scoreText}/10`,
-    html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b">
+    subject: `[Vật lí 11] Kết quả & Đáp án ${test.title.vi}: ${scoreText}/10`,
+    html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b;max-width:680px">
       <h2 style="margin:0 0 8px">Kết quả bài làm: ${escapeHtml(test.title.vi)}</h2>
       ${autoNote}
       ${unlockHtml}
@@ -357,7 +423,8 @@ async function recordChangeEventAndNotify(params: {
         <li><b>Điểm tối thiểu để đạt:</b> ${passText}</li>
         <li><b>Trạng thái:</b> ${statusLabel}</li>
       </ul>
-      <p>Em có thể mở lại <a href="${escapeHtml(config.APP_BASE_URL)}">trang học Vật lí 11</a> để xem lại chi tiết đáp án và lời giải.</p>
+      ${reviewHtml}
+      <p style="margin-top:16px">Em cũng có thể mở lại <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để xem lại đáp án và lời giải.</p>
     </div>`,
     text: textLines.join('\n'),
   });
@@ -442,6 +509,9 @@ async function finalizeAttempt(params: {
       passScore: graded.passScore,
       passed: graded.passed,
       autoSubmitted,
+      gradingDetail: Array.isArray(finalRow.grading_detail)
+        ? finalRow.grading_detail
+        : graded.gradingDetail,
     });
   }
 
@@ -869,7 +939,7 @@ attemptsRouter.post('/attempts/quick-submit', requireAuth, async (c) => {
       passScore: graded.passScore,
       passed: graded.passed,
       autoSubmitted: false,
-      skipEmail: true,
+      gradingDetail: graded.gradingDetail,
     });
   }
 

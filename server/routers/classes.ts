@@ -14,12 +14,18 @@ import {
 import { config, isSuperAdminEmail } from '../config.js';
 import {
   getChapterCodeForTest,
+  getTestWithAnswers,
   isValidChapterCode,
   isValidTestCode,
   listChapterSummaries,
   listPublicTestsForChapter,
 } from '../data-loader.js';
 import { sql } from '../db.js';
+import {
+  materializePublicQuestions,
+  type GradedQuestionResult,
+  type QuestionOrderItem,
+} from '../grading.js';
 import { sendEmail } from '../mailer.js';
 import { formatChapterLabel, grandfatherEligibleStudentsForNextChapter } from '../unlock.js';
 
@@ -1298,9 +1304,24 @@ classesRouter.get(
       listPublicTestsForChapter(chapterCode).map((t) => [t.code, t.title.vi]),
     );
 
+    type AttemptDetailRow = {
+      id: string;
+      test_code: string;
+      score: string | number;
+      right_count: number;
+      total_count: number;
+      pass_score_snapshot: string | number;
+      duration_sec: number | null;
+      submitted_at: string | Date;
+      question_order: QuestionOrderItem[] | null;
+      answers_json: Record<string, number> | null;
+      grading_detail: GradedQuestionResult[] | null;
+    };
+
     const rows = testFilter
       ? ((await sql`
-          SELECT id, test_code, score, right_count, total_count, pass_score_snapshot, duration_sec, submitted_at
+          SELECT id, test_code, score, right_count, total_count, pass_score_snapshot,
+                 duration_sec, submitted_at, question_order, answers_json, grading_detail
           FROM attempts
           WHERE class_id = ${cls.id}
             AND chapter_code = ${chapterCode}
@@ -1308,47 +1329,78 @@ classesRouter.get(
             AND test_code = ${testFilter}
             AND status = 'submitted'
           ORDER BY submitted_at DESC
-        `) as {
-          id: string;
-          test_code: string;
-          score: string | number;
-          right_count: number;
-          total_count: number;
-          pass_score_snapshot: string | number;
-          duration_sec: number | null;
-          submitted_at: string | Date;
-        }[])
+        `) as AttemptDetailRow[])
       : ((await sql`
-          SELECT id, test_code, score, right_count, total_count, pass_score_snapshot, duration_sec, submitted_at
+          SELECT id, test_code, score, right_count, total_count, pass_score_snapshot,
+                 duration_sec, submitted_at, question_order, answers_json, grading_detail
           FROM attempts
           WHERE class_id = ${cls.id}
             AND chapter_code = ${chapterCode}
             AND student_id = ${studentId}
             AND status = 'submitted'
           ORDER BY submitted_at DESC
-        `) as {
-          id: string;
-          test_code: string;
-          score: string | number;
-          right_count: number;
-          total_count: number;
-          pass_score_snapshot: string | number;
-          duration_sec: number | null;
-          submitted_at: string | Date;
-        }[]);
+        `) as AttemptDetailRow[]);
 
     return c.json({
-      attempts: rows.map((r) => ({
-        id: r.id,
-        testCode: r.test_code,
-        title: testMap.get(r.test_code) || r.test_code,
-        score: Number(r.score),
-        rightCount: r.right_count,
-        totalCount: r.total_count,
-        passScore: Number(r.pass_score_snapshot ?? 5),
-        durationSec: r.duration_sec ?? 0,
-        submittedAt: new Date(r.submitted_at).toISOString(),
-      })),
+      attempts: rows.map((r) => {
+        const test = getTestWithAnswers(r.test_code);
+        let questions: {
+          code: string;
+          prompt: string;
+          options: { index: number; vi: string }[];
+          selectedIndex: number | null;
+          correctIndex: number | null;
+          isCorrect: boolean;
+          explanation: string;
+        }[] = [];
+
+        if (test) {
+          const pubQuestions = materializePublicQuestions(test, r.question_order);
+          const fullByCode = new Map(test.questions.map((q) => [q.code, q]));
+          const detByCode = new Map(
+            (Array.isArray(r.grading_detail) ? r.grading_detail : []).map((d) => [d.code, d]),
+          );
+          questions = pubQuestions.map((pq) => {
+            const full = fullByCode.get(pq.code);
+            const det = detByCode.get(pq.code);
+            const fallbackSel =
+              r.answers_json && Object.prototype.hasOwnProperty.call(r.answers_json, pq.code)
+                ? r.answers_json[pq.code]
+                : null;
+            const selectedIndex = det ? det.selectedIndex : fallbackSel;
+            const correctIndex =
+              det?.correctIndex ??
+              (typeof full?.answerKey.correctIndex === 'number'
+                ? full.answerKey.correctIndex
+                : null);
+            const isCorrect = det
+              ? det.isCorrect
+              : selectedIndex !== null && correctIndex !== null && selectedIndex === correctIndex;
+            return {
+              code: pq.code,
+              prompt: pq.prompt.vi,
+              options: pq.options.map((o) => ({ index: o.index, vi: o.vi })),
+              selectedIndex,
+              correctIndex,
+              isCorrect,
+              explanation: det?.explanation?.vi ?? full?.explanation?.vi ?? '',
+            };
+          });
+        }
+
+        return {
+          id: r.id,
+          testCode: r.test_code,
+          title: testMap.get(r.test_code) || r.test_code,
+          score: Number(r.score),
+          rightCount: r.right_count,
+          totalCount: r.total_count,
+          passScore: Number(r.pass_score_snapshot ?? 5),
+          durationSec: r.duration_sec ?? 0,
+          submittedAt: new Date(r.submitted_at).toISOString(),
+          questions,
+        };
+      }),
     });
   },
 );

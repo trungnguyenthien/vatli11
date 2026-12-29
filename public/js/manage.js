@@ -161,12 +161,13 @@ function loadGsi() {
   return gsiPromise;
 }
 
-function openModal(html, wide = false) {
+function openModal(html, size = false) {
   closeModal();
   const bg = document.createElement('div');
   bg.id = 'mModal';
   bg.className = 'm-modal-bg';
-  bg.innerHTML = `<div class="m-modal ${wide ? 'wide' : ''}">
+  const sizeCls = size === 'xl' ? 'xl' : (size ? 'wide' : '');
+  bg.innerHTML = `<div class="m-modal ${sizeCls}">
     <button type="button" class="m-modal-close" id="mModalClose" aria-label="Đóng">×</button>
     ${html}
   </div>`;
@@ -1674,19 +1675,136 @@ function renderProgressTab() {
       const studentId = btn.dataset.historyStu;
       const name = btn.dataset.historyName;
       const testCode = btn.dataset.historyTest;
-      const m = openModal(`<h2>Lịch sử làm bài: ${esc(name)}</h2><p style="color:var(--m-muted);display:flex;align-items:center;gap:8px"><span class="m-spinner"></span> Đang tải lịch sử làm bài…</p>`, true);
+      const m = openModal(
+        `<div id="mHistRoot">
+          <div class="m-hist-head"><h2>Lịch sử làm bài: ${esc(name)}</h2></div>
+          <p style="color:var(--m-muted);display:flex;align-items:center;gap:8px;margin:0"><span class="m-spinner"></span> Đang tải lịch sử &amp; chi tiết từng câu…</p>
+        </div>`,
+        'xl'
+      );
+      const container = m.querySelector('#mHistRoot');
       const res = await apiJson(`/api/classes/${encodeURIComponent(state.selectedClassId)}/chapters/${encodeURIComponent(state.selectedChapterCode)}/students/${encodeURIComponent(studentId)}/attempts?testCode=${encodeURIComponent(testCode)}`);
+      if (!container.isConnected) return;
       if (!res.ok) {
-        m.querySelector('p').textContent = res.data?.error || 'Không tải được lịch sử.';
+        container.innerHTML = `<div class="m-hist-head"><h2>Lịch sử làm bài: ${esc(name)}</h2></div><p class="m-empty" style="color:var(--m-bad)">${esc(res.data?.error || 'Không tải được lịch sử.')}</p>`;
         return;
       }
       const list = res.data.attempts || [];
-      m.querySelector('p').remove();
-      m.insertAdjacentHTML('beforeend', list.length
-        ? `<div class="m-table-wrap"><table class="m-table"><thead><tr><th>Thời điểm nộp</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Kết quả</th></tr></thead><tbody>
-            ${list.map(a => `<tr><td>${fmtDate(a.submittedAt)}</td><td><b>${fmtScore(a.score)}</b></td><td>${a.rightCount}/${a.totalCount}</td><td>${Math.floor(a.durationSec / 60)}p ${a.durationSec % 60}s</td><td><span class="m-badge ${a.score >= a.passScore ? 'ok' : 'bad'}">${a.score >= a.passScore ? 'Đạt' : 'Chưa đạt'}</span></td></tr>`).join('')}
-          </tbody></table></div>`
-        : `<p class="m-empty">Chưa có lượt nộp bài nào.</p>`);
+      if (!list.length) {
+        container.innerHTML = `<div class="m-hist-head"><h2>Lịch sử làm bài: ${esc(name)}</h2></div><p class="m-empty">Chưa có lượt nộp bài nào.</p>`;
+        return;
+      }
+
+      const bestScore = Math.max(...list.map(a => Number(a.score || 0)));
+      const testTitle = list[0]?.title || testCode;
+      let selectedIdx = 0;
+      let qFilter = 'all';
+
+      const renderHistory = () => {
+        const cur = list[selectedIdx] || list[0];
+        const questions = Array.isArray(cur.questions) ? cur.questions : [];
+        const rightCnt = questions.filter(q => q.isCorrect).length;
+        const wrongCnt = questions.length - rightCnt;
+        const visibleQs = questions.filter(q => {
+          if (qFilter === 'wrong') return !q.isCorrect;
+          if (qFilter === 'right') return q.isCorrect;
+          return true;
+        });
+
+        const listHtml = list.map((a, idx) => {
+          const passed = Number(a.score) >= Number(a.passScore);
+          const attemptNo = list.length - idx;
+          const dur = a.durationSec > 0 ? ` · ${Math.floor(a.durationSec / 60)}p ${a.durationSec % 60}s` : '';
+          const dots = (Array.isArray(a.questions) ? a.questions : [])
+            .map((q, qi) => `<span class="m-dot ${q.isCorrect ? 'ok' : 'bad'}" title="Câu ${qi + 1}: ${q.isCorrect ? 'Đúng' : 'Sai'}"></span>`)
+            .join('');
+          return `<button type="button" class="m-hist-item ${idx === selectedIdx ? 'active' : ''}" data-pick-attempt="${idx}">
+            <div class="m-hist-item-top">
+              <b>Lần ${attemptNo}${idx === 0 ? ' (Mới nhất)' : ''}</b>
+              <span class="m-badge ${passed ? 'ok' : 'bad'}">${passed ? 'Đạt' : 'Chưa đạt'}</span>
+            </div>
+            <div class="m-hist-item-score">
+              <b>${fmtScore(a.score)}<small style="font-size:12px;font-weight:500;color:var(--m-muted)">/10</small></b>
+              <span style="font-size:12.5px;color:var(--m-muted)">${a.rightCount}/${a.totalCount} câu đúng</span>
+            </div>
+            <div class="m-hist-item-time">${fmtDate(a.submittedAt)}${dur}</div>
+            ${dots ? `<div class="m-hist-dots">${dots}</div>` : ''}
+          </button>`;
+        }).join('');
+
+        const detailQsHtml = visibleQs.length
+          ? visibleQs.map((q) => {
+              const origIdx = questions.indexOf(q);
+              const unanswered = q.selectedIndex === null || q.selectedIndex === undefined;
+              const badge = q.isCorrect
+                ? `<span class="m-badge ok">✅ Đúng</span>`
+                : unanswered
+                  ? `<span class="m-badge warn">⚠ Bỏ trống</span>`
+                  : `<span class="m-badge bad">❌ Sai</span>`;
+              const optsHtml = (q.options || []).map((o, oi) => {
+                const isRight = o.index === q.correctIndex;
+                const isSel = o.index === q.selectedIndex;
+                const cls = isRight ? 'right' : (isSel ? 'wrong' : '');
+                const tag = isRight && isSel
+                  ? '✔ Đúng · HS chọn'
+                  : isRight
+                    ? '✔ Đáp án đúng'
+                    : isSel
+                      ? '✘ HS chọn'
+                      : '';
+                return `<div class="m-hist-opt ${cls}">
+                  <span><b>${'ABCDEFGH'[oi] || ''}.</b> ${o.vi}</span>
+                  ${tag ? `<span class="m-hist-opt-tag">${tag}</span>` : ''}
+                </div>`;
+              }).join('');
+              return `<div class="m-hist-q ${q.isCorrect ? 'is-ok' : 'is-bad'}">
+                <div class="m-hist-q-head">Câu ${origIdx + 1}. ${q.prompt} ${badge}</div>
+                <div class="m-hist-opts">${optsHtml}</div>
+                ${q.explanation ? `<div class="m-hist-expl"><b>Giải thích:</b> ${q.explanation}</div>` : ''}
+              </div>`;
+            }).join('')
+          : `<p class="m-empty">${questions.length === 0 ? 'Lượt làm bài này chưa có dữ liệu chi tiết từng câu.' : 'Không có câu hỏi nào khớp bộ lọc.'}</p>`;
+
+        const curPassed = Number(cur.score) >= Number(cur.passScore);
+        container.innerHTML = `
+          <div class="m-hist-head">
+            <h2>Lịch sử làm bài: ${esc(name)}</h2>
+            <div class="m-hist-meta">
+              <span><b>${esc(testTitle)}</b></span>
+              <span class="m-badge muted">${list.length} lượt nộp</span>
+              <span class="m-badge ${bestScore >= Number(cur.passScore) ? 'ok' : 'bad'}">Cao nhất: ${fmtScore(bestScore)}/10</span>
+            </div>
+          </div>
+          <div class="m-hist-layout">
+            <div class="m-hist-list">${listHtml}</div>
+            <div class="m-hist-detail">
+              <div class="m-hist-summary">
+                <span><b>Lần ${list.length - selectedIdx}</b> · ${fmtScore(cur.score)}/10 (${cur.rightCount}/${cur.totalCount} đúng) · <span class="m-badge ${curPassed ? 'ok' : 'bad'}">${curPassed ? 'Đạt' : 'Chưa đạt'}</span></span>
+                <div class="m-hist-filters">
+                  <button type="button" class="m-btn sm ${qFilter === 'all' ? '' : 'secondary'}" data-qfilter="all">Tất cả (${questions.length})</button>
+                  <button type="button" class="m-btn sm ${qFilter === 'wrong' ? '' : 'secondary'}" data-qfilter="wrong">Sai (${wrongCnt})</button>
+                  <button type="button" class="m-btn sm ${qFilter === 'right' ? '' : 'secondary'}" data-qfilter="right">Đúng (${rightCnt})</button>
+                </div>
+              </div>
+              ${detailQsHtml}
+            </div>
+          </div>`;
+
+        container.querySelectorAll('[data-pick-attempt]').forEach(el => {
+          el.onclick = () => {
+            selectedIdx = Number(el.dataset.pickAttempt);
+            renderHistory();
+          };
+        });
+        container.querySelectorAll('[data-qfilter]').forEach(el => {
+          el.onclick = () => {
+            qFilter = el.dataset.qfilter;
+            renderHistory();
+          };
+        });
+      };
+
+      renderHistory();
     };
   });
 }

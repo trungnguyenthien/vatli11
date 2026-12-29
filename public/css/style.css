@@ -330,3 +330,11 @@ body:has(.modal.gate){overflow:hidden}
   .task-row{flex-direction:column;align-items:flex-start}
   .task-row-right{width:100%;justify-content:space-between}
 }
+
+/* Nộp bài kiểm tra nhanh & Modal xem đáp án sau khi nộp */
+.quiz-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.submit-summary{padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.submit-notice{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 9%,transparent);border:1px solid color-mix(in srgb,var(--brand) 24%,transparent);font-size:13.5px;color:var(--ink)}
+.review-modal-box{position:relative;max-width:760px;width:100%;max-height:88vh;overflow-y:auto}
+.review-modal-close{position:sticky;top:0;float:right;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2}
+.review-modal-close:hover{background:var(--bg);color:var(--ink)}
