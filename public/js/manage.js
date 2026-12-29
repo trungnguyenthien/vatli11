@@ -488,12 +488,23 @@ function renderTeachersTab() {
             ? `<button type="button" class="m-btn ok sm" data-teacher-restore="${t.id}" data-email="${esc(t.email)}">Khôi phục quyền</button>`
             : `<button type="button" class="m-btn warn sm" data-teacher-revoke="${t.id}" data-email="${esc(t.email)}">Tạm gỡ quyền</button>`;
         return `<tr>
-          <td><b>${esc(t.fullName || '(Chưa cập nhật tên)')}</b>${roleBadge}</td>
-          <td>${esc(t.email)}</td>
-          <td><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
-          <td>${t.classCount} lớp · ${t.studentCount} HS</td>
-          <td>${fmtDate(t.createdAt)}</td>
-          <td><div class="m-actions">${actionBtn}</div></td>
+          <td class="m-tcol-info">
+            <div class="m-tinfo-name"><b>${esc(t.fullName || '(Chưa cập nhật tên)')}</b>${roleBadge}</div>
+            <div class="m-tinfo-mob">
+              <div class="m-tinfo-email">✉ ${esc(t.email)}</div>
+              <div class="m-tinfo-meta">
+                <span>${t.classCount} lớp · ${t.studentCount} HS</span>
+                <span>·</span>
+                <span>◷ ${fmtDate(t.createdAt)}</span>
+              </div>
+              <div class="m-tinfo-status"><span class="m-badge ${st.cls}">${esc(st.label)}</span></div>
+            </div>
+          </td>
+          <td class="m-tcol-hide-mob">${esc(t.email)}</td>
+          <td class="m-tcol-hide-mob"><span class="m-badge ${st.cls}">${esc(st.label)}</span></td>
+          <td class="m-tcol-hide-mob">${t.classCount} lớp · ${t.studentCount} HS</td>
+          <td class="m-tcol-hide-mob">${fmtDate(t.createdAt)}</td>
+          <td class="m-tcol-act"><div class="m-actions">${actionBtn}</div></td>
         </tr>`;
       }).join('')
     : `<tr><td colspan="6" class="m-empty">Chưa có giáo viên nào khớp điều kiện lọc.</td></tr>`;
@@ -518,9 +529,14 @@ function renderTeachersTab() {
       </select>
     </div>
     <div class="m-table-wrap">
-      <table class="m-table">
+      <table class="m-table m-teachers-table">
         <thead><tr>
-          <th>Họ và tên</th><th>Email Google</th><th>Trạng thái</th><th>Phụ trách</th><th>Ngày cấp</th><th>Thao tác</th>
+          <th class="m-tcol-info"><span class="m-tcol-desk">Họ và tên</span><span class="m-tcol-mob">Thông tin</span></th>
+          <th class="m-tcol-hide-mob">Email Google</th>
+          <th class="m-tcol-hide-mob">Trạng thái</th>
+          <th class="m-tcol-hide-mob">Phụ trách</th>
+          <th class="m-tcol-hide-mob">Ngày cấp</th>
+          <th class="m-tcol-act">Thao tác</th>
         </tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>

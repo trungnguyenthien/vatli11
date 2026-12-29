@@ -476,6 +476,14 @@ a:hover { text-decoration: underline; }
   background: var(--m-surface-2);
   z-index: 4;
 }
+.m-tcol-mob,
+.m-tinfo-mob { display: none; }
+.m-tinfo-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
 
 .m-badge {
   display: inline-flex;
@@ -492,7 +500,8 @@ a:hover { text-decoration: underline; }
   white-space: nowrap;
 }
 .m-class-pill .m-badge,
-.m-table td b + .m-badge {
+.m-table td b + .m-badge,
+.m-tinfo-name .m-badge {
   height: 20px;
   padding: 0 7px;
   font-size: 11px;
@@ -1833,6 +1842,36 @@ a:hover { text-decoration: underline; }
   .m-dirty-bar-inner { padding: 7px 10px 7px 12px; gap: 8px; }
   .m-dirty-bar-msg { font-size: 12px; gap: 6px; }
   .m-dirty-bar-actions .m-btn.sm { padding: 0 9px; font-size: 12px; }
+  .m-tcol-desk,
+  .m-tcol-hide-mob { display: none; }
+  .m-tcol-mob { display: inline; }
+  .m-tinfo-mob {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--m-muted);
+  }
+  .m-tinfo-email { word-break: break-all; }
+  .m-tinfo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+  .m-tinfo-status { margin-top: 2px; }
+  .m-teachers-table th,
+  .m-teachers-table td { padding: 10px; }
+  .m-teachers-table .m-tcol-info { min-width: 0; }
+  .m-teachers-table th.m-tcol-act,
+  .m-teachers-table td.m-tcol-act {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+    vertical-align: middle;
+  }
+  .m-teachers-table td.m-tcol-act .m-actions { justify-content: flex-end; }
   .m-burger { display: grid; place-items: center; }
   .m-user-name, .m-user-role { display: none; }
   .m-main { padding: 16px 14px 40px; }
