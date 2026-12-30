@@ -18,6 +18,7 @@ import {
   dispatchOrRunTeacherDigest,
   runTeacherDigestJob,
 } from './digest.js';
+import { sendEmail } from './mailer.js';
 import { adminRouter } from './routers/admin.js';
 import { attemptsRouter } from './routers/attempts.js';
 import { chaptersRouter } from './routers/chapters.js';
@@ -109,6 +110,36 @@ const digestBatchBodySchema = z.object({
   teacherIds: z.array(z.string().uuid()).min(1).max(TEACHER_DIGEST_BATCH_SIZE),
   batchIndex: z.number().int().positive().optional(),
   totalBatches: z.number().int().positive().optional(),
+});
+
+const sendEmailBodySchema = z.object({
+  to: z.string().email('Địa chỉ email người nhận không hợp lệ.'),
+  subject: z.string().min(1).max(300),
+  html: z.string().min(1),
+  text: z.string().optional(),
+  emailType: z.enum(['student_result', 'student_approved', 'student_revision', 'teacher_digest']),
+  refId: z.string().nullable().optional(),
+});
+
+app.post('/cron/send-email', async (c) => {
+  if (!verifyBearerSecret(c.req.header('authorization'), config.CRON_SECRET)) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const parsed = sendEmailBodySchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json({ error: 'Payload gửi email không hợp lệ.' }, 400);
+  }
+
+  const sent = await sendEmail(parsed.data);
+  return c.json({ ok: sent, sent }, sent ? 200 : 502);
 });
 
 app.post('/cron/teacher-digest', async (c) => {

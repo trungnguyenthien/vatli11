@@ -6,6 +6,12 @@ import {
   chunkTeacherIds,
   type PendingChangeEvent,
 } from '../server/digest.js';
+import {
+  SMTP_FLOW_CONTROL_KEY,
+  SMTP_FLOW_CONTROL_VALUE,
+  buildQStashPublishRequest,
+  isQStashPublishConfigured,
+} from '../server/qstash.js';
 
 // 1. Không có sự kiện -> không gửi email nào
 {
@@ -127,4 +133,50 @@ const sampleEvents: PendingChangeEvent[] = [
   assert.equal(chunks.flat().length, 100);
 }
 
-console.log('✓ All digest grouping, batching & rendering tests passed.');
+// 4. Kiểm tra helper QStash chung kênh Flow Control 'gmail-smtp' cho cả HS & GV
+{
+  assert.equal(isQStashPublishConfigured('', 'https://vatly-songngu.vercel.app'), false);
+  assert.equal(isQStashPublishConfigured('tok_123', 'http://localhost:3000'), false);
+  assert.equal(isQStashPublishConfigured('tok_123', 'http://127.0.0.1:3000'), false);
+  assert.equal(isQStashPublishConfigured('tok_123', 'https://vatly-songngu.vercel.app'), true);
+
+  const studentReq = buildQStashPublishRequest({
+    path: '/api/cron/send-email',
+    body: { to: 'hs@example.com' },
+    qstashUrl: 'https://qstash.upstash.io/',
+    qstashToken: 'tok_test',
+    appBaseUrl: 'https://vatly-songngu.vercel.app/',
+    cronSecret: 'sec_test',
+    flowControlKey: SMTP_FLOW_CONTROL_KEY,
+    flowControlValue: SMTP_FLOW_CONTROL_VALUE,
+    delaySec: 0,
+    deduplicationId: 'student-result-abc',
+  });
+  assert.equal(
+    studentReq.url,
+    'https://qstash.upstash.io/v2/publish/https://vatly-songngu.vercel.app/api/cron/send-email',
+  );
+  assert.equal(studentReq.headers.Authorization, 'Bearer tok_test');
+  assert.equal(studentReq.headers['Upstash-Forward-Authorization'], 'Bearer sec_test');
+  assert.equal(studentReq.headers['Upstash-Flow-Control-Key'], 'gmail-smtp');
+  assert.equal(studentReq.headers['Upstash-Flow-Control-Value'], 'parallelism=1,rate=2,period=1s');
+  assert.equal(studentReq.headers['Upstash-Deduplication-Id'], 'student-result-abc');
+  assert.equal(studentReq.headers['Upstash-Delay'], undefined);
+
+  const batchReq = buildQStashPublishRequest({
+    path: '/api/cron/teacher-digest',
+    body: { teacherIds: ['t1'], batchIndex: 2, totalBatches: 7 },
+    qstashUrl: 'https://qstash.upstash.io',
+    qstashToken: 'tok_test',
+    appBaseUrl: 'https://vatly-songngu.vercel.app',
+    cronSecret: 'sec_test',
+    flowControlKey: SMTP_FLOW_CONTROL_KEY,
+    flowControlValue: SMTP_FLOW_CONTROL_VALUE,
+    delaySec: 30,
+  });
+  assert.equal(batchReq.headers['Upstash-Delay'], '30s');
+  assert.equal(batchReq.headers['Upstash-Flow-Control-Key'], 'gmail-smtp');
+  assert.equal(batchReq.headers['Upstash-Deduplication-Id'], undefined);
+}
+
+console.log('✓ All digest grouping, batching, QStash Flow Control & rendering tests passed.');

@@ -1,6 +1,12 @@
 import nodemailer from 'nodemailer';
 import { config } from './config.js';
 import { sql } from './db.js';
+import {
+  SMTP_FLOW_CONTROL_KEY,
+  SMTP_FLOW_CONTROL_VALUE,
+  isQStashPublishConfigured,
+  publishToQStash,
+} from './qstash.js';
 
 export type EmailType =
   | 'student_result'
@@ -69,4 +75,33 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
   }
 
   return status === 'sent';
+}
+
+export interface EnqueueEmailOptions {
+  deduplicationId?: string;
+  delaySec?: number;
+}
+
+export async function enqueueEmail(
+  input: SendEmailInput,
+  opts?: EnqueueEmailOptions,
+): Promise<{ queued: boolean; sent: boolean; messageId?: string | null }> {
+  if (isQStashPublishConfigured()) {
+    const pub = await publishToQStash({
+      path: '/api/cron/send-email',
+      body: input,
+      flowControlKey: SMTP_FLOW_CONTROL_KEY,
+      flowControlValue: SMTP_FLOW_CONTROL_VALUE,
+      retries: 3,
+      delaySec: opts?.delaySec,
+      deduplicationId: opts?.deduplicationId,
+    });
+    if (pub.ok) {
+      return { queued: true, sent: false, messageId: pub.messageId };
+    }
+    // Fallback gửi trực tiếp nếu QStash tạm lỗi kết nối
+  }
+
+  const sent = await sendEmail(input);
+  return { queued: false, sent };
 }

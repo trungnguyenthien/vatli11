@@ -3,6 +3,12 @@ import { config } from './config.js';
 import { listChapterSummaries, listPublicTestsForChapter } from './data-loader.js';
 import { ensureClassArchivedColumn, sql } from './db.js';
 import { sendEmail } from './mailer.js';
+import {
+  SMTP_FLOW_CONTROL_KEY,
+  SMTP_FLOW_CONTROL_VALUE,
+  isQStashPublishConfigured,
+  publishToQStash,
+} from './qstash.js';
 import { formatChapterLabel } from './unlock.js';
 
 export interface PendingChangeEvent {
@@ -540,7 +546,7 @@ export async function runTeacherDigestJob(
   }
 
   return {
-    ok: true,
+    ok: teachersFailed === 0,
     mode,
     skipped: false,
     teachersNotified,
@@ -578,88 +584,65 @@ export async function dispatchOrRunTeacherDigest(): Promise<DigestJobResult> {
     };
   }
 
-  if (teacherIds.length <= TEACHER_DIGEST_BATCH_SIZE) {
-    const result = await runTeacherDigestJob({ teacherIds });
-    return {
-      ...result,
-      mode: 'direct',
-      totalTeachers: teacherIds.length,
-      batchSize: TEACHER_DIGEST_BATCH_SIZE,
-      batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
-    };
-  }
-
   const chunks = chunkTeacherIds(teacherIds, TEACHER_DIGEST_BATCH_SIZE);
 
-  // Fallback an toàn nếu thiếu QSTASH_TOKEN: chỉ gửi lô đầu 15 GV để tránh timeout 30s
-  if (!config.QSTASH_TOKEN) {
-    const result = await runTeacherDigestJob({
-      teacherIds: chunks[0],
-      batchIndex: 1,
-      totalBatches: chunks.length,
-    });
-    return {
-      ...result,
-      mode: 'direct',
-      totalTeachers: teacherIds.length,
-      batchSize: TEACHER_DIGEST_BATCH_SIZE,
-      batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
-      remainingTeachers: teacherIds.length - chunks[0].length,
-      warning: `Thiếu QSTASH_TOKEN nên chỉ gửi lô đầu ${TEACHER_DIGEST_BATCH_SIZE} giáo viên.`,
-    };
-  }
+  // Khi có QStash (trên Vercel), luôn đẩy mọi lô qua chung kênh Flow Control 'gmail-smtp' với email học sinh
+  if (isQStashPublishConfigured()) {
+    let batchesScheduled = 0;
+    let batchesFailed = 0;
 
-  const qstashBaseUrl = (config.QSTASH_URL || 'https://qstash.upstash.io').replace(/\/+$/, '');
-  const destinationUrl = `${config.APP_BASE_URL.replace(/\/+$/, '')}/api/cron/teacher-digest`;
-
-  let batchesScheduled = 0;
-  let batchesFailed = 0;
-
-  for (let i = 0; i < chunks.length; i++) {
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${config.QSTASH_TOKEN}`,
-      'Content-Type': 'application/json',
-      'Upstash-Method': 'POST',
-      'Upstash-Forward-Authorization': `Bearer ${config.CRON_SECRET}`,
-      'Upstash-Forward-Content-Type': 'application/json',
-      'Upstash-Retries': '3',
-    };
-    const delaySec = i * TEACHER_DIGEST_BATCH_DELAY_SEC;
-    if (delaySec > 0) {
-      headers['Upstash-Delay'] = `${delaySec}s`;
-    }
-
-    try {
-      const resp = await fetch(`${qstashBaseUrl}/v2/publish/${destinationUrl}`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
+    for (let i = 0; i < chunks.length; i++) {
+      const pub = await publishToQStash({
+        path: '/api/cron/teacher-digest',
+        body: {
           teacherIds: chunks[i],
           batchIndex: i + 1,
           totalBatches: chunks.length,
-        }),
+        },
+        delaySec: i * TEACHER_DIGEST_BATCH_DELAY_SEC,
+        flowControlKey: SMTP_FLOW_CONTROL_KEY,
+        flowControlValue: SMTP_FLOW_CONTROL_VALUE,
+        retries: 3,
       });
-      if (resp.ok) {
+      if (pub.ok) {
         batchesScheduled++;
       } else {
         batchesFailed++;
       }
-    } catch {
-      batchesFailed++;
     }
+
+    return {
+      ok: batchesFailed === 0,
+      mode: 'dispatched',
+      skipped: false,
+      teachersNotified: 0,
+      teachersFailed: 0,
+      eventsProcessed: 0,
+      totalTeachers: teacherIds.length,
+      batchSize: TEACHER_DIGEST_BATCH_SIZE,
+      batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
+      batchesScheduled,
+      batchesFailed,
+    };
   }
 
+  // Fallback an toàn ở local hoặc khi thiếu QSTASH_TOKEN: chỉ gửi lô đầu tối đa 15 GV
+  const result = await runTeacherDigestJob({
+    teacherIds: chunks[0],
+    batchIndex: 1,
+    totalBatches: chunks.length,
+  });
   return {
-    ok: batchesFailed === 0,
-    mode: 'dispatched',
-    skipped: false,
-    teachersNotified: 0,
-    teachersFailed: 0,
-    eventsProcessed: 0,
+    ...result,
+    mode: 'direct',
     totalTeachers: teacherIds.length,
     batchSize: TEACHER_DIGEST_BATCH_SIZE,
     batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
-    batchesScheduled,
-    batchesFailed,
+    ...(chunks.length > 1
+      ? {
+          remainingTeachers: teacherIds.length - chunks[0].length,
+          warning: `Thiếu QSTASH_TOKEN (hoặc đang chạy localhost) nên chỉ gửi lô đầu ${TEACHER_DIGEST_BATCH_SIZE} giáo viên.`,
+        }
+      : {}),
   };
 }

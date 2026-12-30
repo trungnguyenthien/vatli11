@@ -26,7 +26,7 @@ import {
   type GradedQuestionResult,
   type QuestionOrderItem,
 } from '../grading.js';
-import { sendEmail } from '../mailer.js';
+import { enqueueEmail } from '../mailer.js';
 import { formatChapterLabel, grandfatherEligibleStudentsForNextChapter } from '../unlock.js';
 
 const uuidSchema = z.string().uuid();
@@ -950,7 +950,7 @@ classesRouter.patch('/classes/:classId/members/:memberId', requireAuth, requireR
   `;
 
   if (action === 'approve') {
-    await sendEmail({
+    await enqueueEmail({
       to: member.email,
       emailType: 'student_approved',
       refId: member.id,
@@ -964,7 +964,7 @@ classesRouter.patch('/classes/:classId/members/:memberId', requireAuth, requireR
     });
   } else if (action === 'request_revision' && nextNote) {
     const joinLink = inviteUrlFor(cls.invite_token);
-    await sendEmail({
+    await enqueueEmail({
       to: member.email,
       emailType: 'student_revision',
       refId: member.id,

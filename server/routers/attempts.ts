@@ -20,7 +20,7 @@ import {
   type GradedQuestionResult,
   type QuestionOrderItem,
 } from '../grading.js';
-import { sendEmail } from '../mailer.js';
+import { enqueueEmail } from '../mailer.js';
 import type { TestItem } from '../schemas/content.js';
 import {
   formatChapterLabel,
@@ -410,12 +410,13 @@ async function recordChangeEventAndNotify(params: {
       : `Mở Danh sách bài tập để tiếp tục hoàn thành chương: ${tasksUrl}`,
   );
 
-  await sendEmail({
-    to: user.email,
-    emailType: 'student_result',
-    refId: attempt.id,
-    subject: `[Vật lí 11] Kết quả bài làm ${test.title.vi}: ${scoreText}/10`,
-    html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b;max-width:680px">
+  await enqueueEmail(
+    {
+      to: user.email,
+      emailType: 'student_result',
+      refId: attempt.id,
+      subject: `[Vật lí 11] Kết quả bài làm ${test.title.vi}: ${scoreText}/10`,
+      html: `<div style="font-family:sans-serif;line-height:1.6;color:#1e293b;max-width:680px">
       <h2 style="margin:0 0 8px">Kết quả bài làm: ${escapeHtml(test.title.vi)}</h2>
       ${autoNote}
       ${unlockHtml}
@@ -433,8 +434,10 @@ async function recordChangeEventAndNotify(params: {
           : `Mở <a href="${escapeHtml(tasksUrl)}">Danh sách bài tập</a> để tiếp tục hoàn thành các bài bắt buộc của chương.`
       }</p>
     </div>`,
-    text: textLines.join('\n'),
-  });
+      text: textLines.join('\n'),
+    },
+    { deduplicationId: `student-result-${attempt.id}` },
+  );
   return chapterCompleted;
 }
 
