@@ -13,7 +13,11 @@ import {
 } from './auth.js';
 import { config, isSuperAdminEmail } from './config.js';
 import { sql } from './db.js';
-import { runTeacherDigestJob } from './digest.js';
+import {
+  TEACHER_DIGEST_BATCH_SIZE,
+  dispatchOrRunTeacherDigest,
+  runTeacherDigestJob,
+} from './digest.js';
 import { adminRouter } from './routers/admin.js';
 import { attemptsRouter } from './routers/attempts.js';
 import { chaptersRouter } from './routers/chapters.js';
@@ -101,11 +105,37 @@ app.get('/auth/me', requireAuth, (c) => {
   return c.json({ user: toPublicUser(c.get('user')) });
 });
 
+const digestBatchBodySchema = z.object({
+  teacherIds: z.array(z.string().uuid()).min(1).max(TEACHER_DIGEST_BATCH_SIZE),
+  batchIndex: z.number().int().positive().optional(),
+  totalBatches: z.number().int().positive().optional(),
+});
+
 app.post('/cron/teacher-digest', async (c) => {
   if (!verifyBearerSecret(c.req.header('authorization'), config.CRON_SECRET)) {
     return c.json({ error: 'Unauthorized' }, 401);
   }
 
-  const summary = await runTeacherDigestJob();
-  return c.json(summary);
+  let rawBody: unknown = null;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    rawBody = null;
+  }
+
+  if (
+    rawBody &&
+    typeof rawBody === 'object' &&
+    Object.prototype.hasOwnProperty.call(rawBody, 'teacherIds')
+  ) {
+    const parsed = digestBatchBodySchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return c.json({ error: 'Payload lô giáo viên không hợp lệ.' }, 400);
+    }
+    const summary = await runTeacherDigestJob(parsed.data);
+    return c.json(summary, summary.ok ? 200 : 502);
+  }
+
+  const summary = await dispatchOrRunTeacherDigest();
+  return c.json(summary, summary.ok ? 200 : 502);
 });

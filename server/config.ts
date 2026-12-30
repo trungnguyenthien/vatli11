@@ -12,6 +12,8 @@ const envSchema = z.object({
   CRON_SECRET: z.string().min(16, 'CRON_SECRET phải có ít nhất 16 ký tự'),
   ADMIN_EMAILS: z.string().default(''),
   APP_BASE_URL: z.string().min(1).default('http://localhost:3000'),
+  QSTASH_URL: z.string().trim().default('https://qstash.upstash.io'),
+  QSTASH_TOKEN: z.string().trim().default(''),
   NODE_ENV: z.string().default('production'),
   PORT: z.coerce.number().int().positive().default(3000),
 });

@@ -18,6 +18,11 @@ export interface SendEmailInput {
 }
 
 const transporter = nodemailer.createTransport({
+  pool: true,
+  maxConnections: 1,
+  maxMessages: 100,
+  rateDelta: 1000,
+  rateLimit: 3,
   host: config.SMTP_HOST,
   port: config.SMTP_PORT,
   secure: config.SMTP_PORT === 465,

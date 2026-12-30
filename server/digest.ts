@@ -40,12 +40,50 @@ export interface BuiltTeacherDigest {
   text: string;
 }
 
+export const TEACHER_DIGEST_BATCH_SIZE = 15;
+export const TEACHER_DIGEST_BATCH_DELAY_SEC = 30;
+
+export function chunkTeacherIds(
+  teacherIds: string[],
+  batchSize = TEACHER_DIGEST_BATCH_SIZE,
+): string[][] {
+  const size = Math.max(1, Math.floor(batchSize));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const id of teacherIds) {
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    unique.push(id);
+  }
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += size) {
+    chunks.push(unique.slice(i, i + size));
+  }
+  return chunks;
+}
+
+export interface DigestJobOptions {
+  teacherIds?: string[];
+  batchIndex?: number;
+  totalBatches?: number;
+}
+
 export interface DigestJobResult {
-  ok: true;
+  ok: boolean;
+  mode: 'direct' | 'batch' | 'dispatched';
   skipped: boolean;
   teachersNotified: number;
   teachersFailed: number;
   eventsProcessed: number;
+  batchIndex?: number;
+  totalBatches?: number;
+  totalTeachers?: number;
+  batchSize?: number;
+  batchDelaySec?: number;
+  batchesScheduled?: number;
+  batchesFailed?: number;
+  remainingTeachers?: number;
+  warning?: string;
 }
 
 interface ConsolidatedRow {
@@ -329,40 +367,81 @@ export function buildTeacherDigests(
   return out;
 }
 
-export async function runTeacherDigestJob(): Promise<DigestJobResult> {
+export async function runTeacherDigestJob(
+  options?: DigestJobOptions,
+): Promise<DigestJobResult> {
   await ensureClassArchivedColumn();
-  const rows = (await sql`
-    SELECT
-      e.id::text AS id,
-      e.teacher_id,
-      t.email AS teacher_email,
-      t.full_name AS teacher_name,
-      e.class_id,
-      c.name AS class_name,
-      c.school_year,
-      e.chapter_code,
-      e.student_id,
-      COALESCE(m.full_name, s.full_name, s.email) AS student_name,
-      COALESCE(e.test_code, '') AS test_code,
-      e.event_type,
-      e.old_status,
-      e.new_status,
-      e.old_best_score,
-      e.new_best_score,
-      e.chapter_completed,
-      e.created_at
-    FROM chapter_change_events e
-    JOIN users t ON t.id = e.teacher_id
-    JOIN classes c ON c.id = e.class_id
-    JOIN users s ON s.id = e.student_id
-    LEFT JOIN class_members m
-      ON m.class_id = e.class_id AND m.student_id = e.student_id
-    WHERE e.digest_batch_id IS NULL
-      AND t.is_active = TRUE
-      AND t.teacher_revoked_at IS NULL
-      AND c.archived_at IS NULL
-    ORDER BY e.created_at ASC, e.id ASC
-  `) as {
+  const filterTeacherIds = options?.teacherIds?.length
+    ? Array.from(new Set(options.teacherIds))
+    : null;
+  const mode: 'direct' | 'batch' = filterTeacherIds ? 'batch' : 'direct';
+
+  const rows = (filterTeacherIds
+    ? await sql`
+        SELECT
+          e.id::text AS id,
+          e.teacher_id,
+          t.email AS teacher_email,
+          t.full_name AS teacher_name,
+          e.class_id,
+          c.name AS class_name,
+          c.school_year,
+          e.chapter_code,
+          e.student_id,
+          COALESCE(m.full_name, s.full_name, s.email) AS student_name,
+          COALESCE(e.test_code, '') AS test_code,
+          e.event_type,
+          e.old_status,
+          e.new_status,
+          e.old_best_score,
+          e.new_best_score,
+          e.chapter_completed,
+          e.created_at
+        FROM chapter_change_events e
+        JOIN users t ON t.id = e.teacher_id
+        JOIN classes c ON c.id = e.class_id
+        JOIN users s ON s.id = e.student_id
+        LEFT JOIN class_members m
+          ON m.class_id = e.class_id AND m.student_id = e.student_id
+        WHERE e.digest_batch_id IS NULL
+          AND e.teacher_id = ANY(${filterTeacherIds}::uuid[])
+          AND t.is_active = TRUE
+          AND t.teacher_revoked_at IS NULL
+          AND c.archived_at IS NULL
+        ORDER BY e.created_at ASC, e.id ASC
+      `
+    : await sql`
+        SELECT
+          e.id::text AS id,
+          e.teacher_id,
+          t.email AS teacher_email,
+          t.full_name AS teacher_name,
+          e.class_id,
+          c.name AS class_name,
+          c.school_year,
+          e.chapter_code,
+          e.student_id,
+          COALESCE(m.full_name, s.full_name, s.email) AS student_name,
+          COALESCE(e.test_code, '') AS test_code,
+          e.event_type,
+          e.old_status,
+          e.new_status,
+          e.old_best_score,
+          e.new_best_score,
+          e.chapter_completed,
+          e.created_at
+        FROM chapter_change_events e
+        JOIN users t ON t.id = e.teacher_id
+        JOIN classes c ON c.id = e.class_id
+        JOIN users s ON s.id = e.student_id
+        LEFT JOIN class_members m
+          ON m.class_id = e.class_id AND m.student_id = e.student_id
+        WHERE e.digest_batch_id IS NULL
+          AND t.is_active = TRUE
+          AND t.teacher_revoked_at IS NULL
+          AND c.archived_at IS NULL
+        ORDER BY e.created_at ASC, e.id ASC
+      `) as {
     id: string;
     teacher_id: string;
     teacher_email: string;
@@ -386,10 +465,13 @@ export async function runTeacherDigestJob(): Promise<DigestJobResult> {
   if (rows.length === 0) {
     return {
       ok: true,
+      mode,
       skipped: true,
       teachersNotified: 0,
       teachersFailed: 0,
       eventsProcessed: 0,
+      ...(options?.batchIndex ? { batchIndex: options.batchIndex } : {}),
+      ...(options?.totalBatches ? { totalBatches: options.totalBatches } : {}),
     };
   }
 
@@ -459,9 +541,125 @@ export async function runTeacherDigestJob(): Promise<DigestJobResult> {
 
   return {
     ok: true,
+    mode,
     skipped: false,
     teachersNotified,
     teachersFailed,
     eventsProcessed,
+    ...(options?.batchIndex ? { batchIndex: options.batchIndex } : {}),
+    ...(options?.totalBatches ? { totalBatches: options.totalBatches } : {}),
+  };
+}
+
+export async function dispatchOrRunTeacherDigest(): Promise<DigestJobResult> {
+  await ensureClassArchivedColumn();
+  const pendingRows = (await sql`
+    SELECT e.teacher_id
+    FROM chapter_change_events e
+    JOIN users t ON t.id = e.teacher_id
+    JOIN classes c ON c.id = e.class_id
+    WHERE e.digest_batch_id IS NULL
+      AND t.is_active = TRUE
+      AND t.teacher_revoked_at IS NULL
+      AND c.archived_at IS NULL
+    GROUP BY e.teacher_id
+    ORDER BY MIN(e.created_at) ASC, e.teacher_id ASC
+  `) as { teacher_id: string }[];
+
+  const teacherIds = pendingRows.map((r) => r.teacher_id);
+  if (teacherIds.length === 0) {
+    return {
+      ok: true,
+      mode: 'direct',
+      skipped: true,
+      teachersNotified: 0,
+      teachersFailed: 0,
+      eventsProcessed: 0,
+    };
+  }
+
+  if (teacherIds.length <= TEACHER_DIGEST_BATCH_SIZE) {
+    const result = await runTeacherDigestJob({ teacherIds });
+    return {
+      ...result,
+      mode: 'direct',
+      totalTeachers: teacherIds.length,
+      batchSize: TEACHER_DIGEST_BATCH_SIZE,
+      batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
+    };
+  }
+
+  const chunks = chunkTeacherIds(teacherIds, TEACHER_DIGEST_BATCH_SIZE);
+
+  // Fallback an toàn nếu thiếu QSTASH_TOKEN: chỉ gửi lô đầu 15 GV để tránh timeout 30s
+  if (!config.QSTASH_TOKEN) {
+    const result = await runTeacherDigestJob({
+      teacherIds: chunks[0],
+      batchIndex: 1,
+      totalBatches: chunks.length,
+    });
+    return {
+      ...result,
+      mode: 'direct',
+      totalTeachers: teacherIds.length,
+      batchSize: TEACHER_DIGEST_BATCH_SIZE,
+      batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
+      remainingTeachers: teacherIds.length - chunks[0].length,
+      warning: `Thiếu QSTASH_TOKEN nên chỉ gửi lô đầu ${TEACHER_DIGEST_BATCH_SIZE} giáo viên.`,
+    };
+  }
+
+  const qstashBaseUrl = (config.QSTASH_URL || 'https://qstash.upstash.io').replace(/\/+$/, '');
+  const destinationUrl = `${config.APP_BASE_URL.replace(/\/+$/, '')}/api/cron/teacher-digest`;
+
+  let batchesScheduled = 0;
+  let batchesFailed = 0;
+
+  for (let i = 0; i < chunks.length; i++) {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${config.QSTASH_TOKEN}`,
+      'Content-Type': 'application/json',
+      'Upstash-Method': 'POST',
+      'Upstash-Forward-Authorization': `Bearer ${config.CRON_SECRET}`,
+      'Upstash-Forward-Content-Type': 'application/json',
+      'Upstash-Retries': '3',
+    };
+    const delaySec = i * TEACHER_DIGEST_BATCH_DELAY_SEC;
+    if (delaySec > 0) {
+      headers['Upstash-Delay'] = `${delaySec}s`;
+    }
+
+    try {
+      const resp = await fetch(`${qstashBaseUrl}/v2/publish/${destinationUrl}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          teacherIds: chunks[i],
+          batchIndex: i + 1,
+          totalBatches: chunks.length,
+        }),
+      });
+      if (resp.ok) {
+        batchesScheduled++;
+      } else {
+        batchesFailed++;
+      }
+    } catch {
+      batchesFailed++;
+    }
+  }
+
+  return {
+    ok: batchesFailed === 0,
+    mode: 'dispatched',
+    skipped: false,
+    teachersNotified: 0,
+    teachersFailed: 0,
+    eventsProcessed: 0,
+    totalTeachers: teacherIds.length,
+    batchSize: TEACHER_DIGEST_BATCH_SIZE,
+    batchDelaySec: TEACHER_DIGEST_BATCH_DELAY_SEC,
+    batchesScheduled,
+    batchesFailed,
   };
 }

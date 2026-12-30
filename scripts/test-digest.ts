@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
-import { buildTeacherDigests, type PendingChangeEvent } from '../server/digest.js';
+import {
+  TEACHER_DIGEST_BATCH_DELAY_SEC,
+  TEACHER_DIGEST_BATCH_SIZE,
+  buildTeacherDigests,
+  chunkTeacherIds,
+  type PendingChangeEvent,
+} from '../server/digest.js';
 
 // 1. Không có sự kiện -> không gửi email nào
 {
@@ -105,4 +111,20 @@ const sampleEvents: PendingChangeEvent[] = [
   assert.ok(!d2.html.includes('Nguyễn Văn A'));
 }
 
-console.log('✓ All digest grouping & rendering tests passed.');
+// 3. Kiểm tra hằng số phân lô & hàm chunkTeacherIds (100 GV -> 7 lô: 6×15 + 1×10, cách nhau 30s)
+{
+  assert.equal(TEACHER_DIGEST_BATCH_SIZE, 15);
+  assert.equal(TEACHER_DIGEST_BATCH_DELAY_SEC, 30);
+  assert.deepEqual(chunkTeacherIds([]), []);
+  assert.deepEqual(chunkTeacherIds(['a', 'b', 'a', '', 'c'], 2), [['a', 'b'], ['c']]);
+
+  const hundred = Array.from({ length: 100 }, (_, i) => `t-${i + 1}`);
+  const chunks = chunkTeacherIds(hundred);
+  assert.deepEqual(
+    chunks.map((c) => c.length),
+    [15, 15, 15, 15, 15, 15, 10],
+  );
+  assert.equal(chunks.flat().length, 100);
+}
+
+console.log('✓ All digest grouping, batching & rendering tests passed.');
