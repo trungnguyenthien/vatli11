@@ -1,7 +1,7 @@
 import { config } from './config.js';
 
 export const SMTP_FLOW_CONTROL_KEY = 'gmail-smtp';
-export const SMTP_FLOW_CONTROL_VALUE = 'parallelism=1,rate=2,period=1s';
+export const SMTP_FLOW_CONTROL_VALUE = 'parallelism=1,rate=1,period=2s';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '0.0.0.0']);
 

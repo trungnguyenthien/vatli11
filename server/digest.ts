@@ -46,8 +46,9 @@ export interface BuiltTeacherDigest {
   text: string;
 }
 
-export const TEACHER_DIGEST_BATCH_SIZE = 15;
+export const TEACHER_DIGEST_BATCH_SIZE = 10;
 export const TEACHER_DIGEST_BATCH_DELAY_SEC = 30;
+export const TEACHER_DIGEST_EMAIL_INTERVAL_MS = 2000;
 
 export function chunkTeacherIds(
   teacherIds: string[],
@@ -518,7 +519,10 @@ export async function runTeacherDigestJob(
   let teachersFailed = 0;
   let eventsProcessed = 0;
 
+  let lastEmailStartedAt = 0;
+
   for (const digest of digests) {
+    lastEmailStartedAt = Date.now();
     const batchId = randomUUID();
     const sent = await sendEmail({
       to: digest.teacherEmail,
@@ -542,6 +546,14 @@ export async function runTeacherDigestJob(
     } else {
       // Giữ nguyên digest_batch_id IS NULL để QStash retry hoặc lần chạy kế tiếp gửi bù
       teachersFailed++;
+    }
+  }
+
+  // Giữ slot parallelism=1 đủ 2s sau email cuối của lô để email kế tiếp (HS hoặc lô GV sau) luôn cách >= 2s
+  if (lastEmailStartedAt > 0) {
+    const remainingMs = TEACHER_DIGEST_EMAIL_INTERVAL_MS - (Date.now() - lastEmailStartedAt);
+    if (remainingMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, remainingMs));
     }
   }
 

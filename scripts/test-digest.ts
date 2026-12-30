@@ -117,9 +117,9 @@ const sampleEvents: PendingChangeEvent[] = [
   assert.ok(!d2.html.includes('Nguyễn Văn A'));
 }
 
-// 3. Kiểm tra hằng số phân lô & hàm chunkTeacherIds (100 GV -> 7 lô: 6×15 + 1×10, cách nhau 30s)
+// 3. Kiểm tra hằng số phân lô & hàm chunkTeacherIds (100 GV -> 10 lô × 10 GV, cách nhau 30s)
 {
-  assert.equal(TEACHER_DIGEST_BATCH_SIZE, 15);
+  assert.equal(TEACHER_DIGEST_BATCH_SIZE, 10);
   assert.equal(TEACHER_DIGEST_BATCH_DELAY_SEC, 30);
   assert.deepEqual(chunkTeacherIds([]), []);
   assert.deepEqual(chunkTeacherIds(['a', 'b', 'a', '', 'c'], 2), [['a', 'b'], ['c']]);
@@ -128,7 +128,7 @@ const sampleEvents: PendingChangeEvent[] = [
   const chunks = chunkTeacherIds(hundred);
   assert.deepEqual(
     chunks.map((c) => c.length),
-    [15, 15, 15, 15, 15, 15, 10],
+    [10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
   );
   assert.equal(chunks.flat().length, 100);
 }
@@ -159,7 +159,7 @@ const sampleEvents: PendingChangeEvent[] = [
   assert.equal(studentReq.headers.Authorization, 'Bearer tok_test');
   assert.equal(studentReq.headers['Upstash-Forward-Authorization'], 'Bearer sec_test');
   assert.equal(studentReq.headers['Upstash-Flow-Control-Key'], 'gmail-smtp');
-  assert.equal(studentReq.headers['Upstash-Flow-Control-Value'], 'parallelism=1,rate=2,period=1s');
+  assert.equal(studentReq.headers['Upstash-Flow-Control-Value'], 'parallelism=1,rate=1,period=2s');
   assert.equal(studentReq.headers['Upstash-Deduplication-Id'], 'student-result-abc');
   assert.equal(studentReq.headers['Upstash-Delay'], undefined);
 
